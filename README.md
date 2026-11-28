@@ -96,6 +96,12 @@ Both apps check this page for new versions and update themselves.
 - Design inspired by [PixelPlayer](https://github.com/PixelPlayerHQ/PixelPlayer) by theovilardo.
 - Typeface: Google Sans Flex (SIL Open Font License 1.1).
 
+## Privacy
+
+No account with us, no ads, no analytics and no trackers. Your library, history, stats and settings stay on your device; voice commands, auto subtitles and translations are processed on your phone. Online features (YouTube, lyrics, song recognition…) talk directly to the service you use, and the Web Player relay keeps only what's needed to connect your phone and browser, for a limited time.
+
+Full details: **[Privacy policy](https://zeroplayer.pages.dev/privacy/)**
+
 ## Support the project
 
 If you like ZeroPlayer, a ⭐ on this repository helps a lot: it's free, takes one second and helps more people discover the app.
