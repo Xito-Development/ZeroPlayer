@@ -10,8 +10,8 @@
 # ZeroPlayer
 
 <p align="center">
-  <a href="https://zeroplayer.pages.dev/assets/demo.mp4"><img src="assets/readme/demo-preview.gif" alt="ZeroPlayer demo" width="100%"></a><br>
-  <b><a href="https://zeroplayer.pages.dev/assets/demo.mp4">▶ Watch the full demo (48 s, with sound)</a></b>
+  <a href="https://zeroplayer.pages.dev/#demo"><img src="assets/readme/demo-preview.gif" alt="ZeroPlayer demo" width="100%"></a><br>
+  <b><a href="https://zeroplayer.pages.dev/#demo">▶ Watch the full demo (48 s, with sound)</a></b>
 </p>
 
 **Website:** https://zeroplayer.pages.dev/ · **Download:** https://zeroplayer.pages.dev/download/ · **Web Player:** https://zeroplayer.pages.dev/web-player/

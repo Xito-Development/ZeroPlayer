@@ -1,5 +1,23 @@
 [
  {
+  "version": "2.15.2",
+  "date": "2026-11-28",
+  "title": {
+   "es": "Vídeo de demostración en la web",
+   "en": "Demo video on the website"
+  },
+  "items": [
+   {
+    "es": "La web tiene una nueva sección «Míralo en acción» con el vídeo de demostración.",
+    "en": "The website has a new “See it in action” section with the demo video."
+   },
+   {
+    "es": "El enlace del vídeo en GitHub ahora lleva a esa sección de la web.",
+    "en": "The video link on GitHub now goes to that section of the website."
+   }
+  ]
+ },
+ {
   "version": "2.15.1",
   "date": "2026-11-28",
   "title": {
