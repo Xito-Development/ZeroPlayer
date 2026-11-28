@@ -264,7 +264,7 @@ const actions = {
     await limit(db, req, 'pair', 12, 600);
     // Freno general: si alguien prueba códigos a lo loco desde muchas direcciones, se cierra un rato para todos.
     const g = await db.prepare("INSERT INTO rate (k, n, t) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind('pairall:' + Math.floor(now() / 3600), now()).first();
-    if (g && g.n > 400) throw new Fail(429, 'slow_down');
+    if (g && g.n > 150) throw new Fail(429, 'slow_down');
     const b = await readBody(req);
     if (!(await checkCaptcha(db, b.cid, b.cans))) throw new Fail(403, 'captcha');
     const code = String(b.code || '').replace(/\D/g, '');

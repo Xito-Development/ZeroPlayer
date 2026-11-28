@@ -14,7 +14,7 @@
   <b><a href="https://zeroplayer.pages.dev/#demo">▶ Watch the full demo (48 s, with sound)</a></b>
 </p>
 
-**Website:** https://zeroplayer.pages.dev/ · **Download:** https://zeroplayer.pages.dev/download/ · **Web Player:** https://zeroplayer.pages.dev/web-player/
+**Website:** https://zeroplayer.pages.dev/ · **Download:** https://zeroplayer.pages.dev/download/ · **Web Player:** https://zeroplayer.pages.dev/web-player/ · **Source code (GPL-3.0):** https://github.com/Xito-Development/ZeroPlayer-src
 
 <p align="center"><img src="assets/screenshots.png" alt="ZeroPlayer on Windows, Android and the Web Player" width="100%"></p>
 
@@ -90,11 +90,13 @@ Both apps check this page for new versions and update themselves.
 
 ## Credits
 
+- **ZeroPlayer is open source** under the GPL-3.0: [source code](https://github.com/Xito-Development/ZeroPlayer-src) · [third-party licenses](https://github.com/Xito-Development/ZeroPlayer-src/blob/main/THIRD_PARTY_NOTICES.md).
 - Playback engine: [libVLC](https://www.videolan.org/vlc/libvlc.html) by VideoLAN (LGPL 2.1). ZeroPlayer is not an official VideoLAN or VLC product.
 - Internet links: [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense). Segments: [SponsorBlock](https://sponsor.ajay.app). Lyrics: [LRCLIB](https://lrclib.net).
 - Windows version: [vlcj](https://github.com/caprica/vlcj) (GPL 3) and Compose Multiplatform.
 - Design inspired by [PixelPlayer](https://github.com/PixelPlayerHQ/PixelPlayer) by theovilardo.
 - Typeface: Google Sans Flex (SIL Open Font License 1.1).
+- ZeroPlayer is an independent project, not affiliated with or endorsed by VideoLAN, Google or YouTube. YouTube and YouTube Music are trademarks of Google LLC.
 
 ## Privacy
 

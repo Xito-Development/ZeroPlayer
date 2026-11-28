@@ -1,5 +1,35 @@
 [
  {
+  "version": "2.16.2",
+  "date": "2026-11-28",
+  "title": {
+   "es": "Más seguridad y código abierto",
+   "en": "More security, and open source"
+  },
+  "items": [
+   {
+    "es": "La sesión de YouTube Music, la de Discord, el token de ListenBrainz, la clave de AudD y la clave del Web Player se guardan cifradas con el almacén seguro de Android.",
+    "en": "Your YouTube Music and Discord sessions, ListenBrainz token, AudD key and Web Player key are now stored encrypted with Android's secure Keystore."
+   },
+   {
+    "es": "Los datos de la app ya no se copian a otro móvil al cambiar de teléfono (antes tampoco iban a la nube).",
+    "en": "The app's data is no longer copied to another phone when you switch devices (it was already excluded from cloud backups)."
+   },
+   {
+    "es": "Al entrar en YouTube Music, el navegador interno borra sus cookies: la sesión solo queda guardada, cifrada, en la app.",
+    "en": "After signing in to YouTube Music, the built-in browser clears its cookies: the session is kept only once, encrypted, in the app."
+   },
+   {
+    "es": "Web Player: más protección contra quien intente adivinar el PIN o el código de vinculación.",
+    "en": "Web Player: stronger protection against guessing the PIN or the pairing code."
+   },
+   {
+    "es": "ZeroPlayer es ahora de código abierto (GPL-3.0). Las notas de cada versión incluyen las huellas SHA-256 de las descargas.",
+    "en": "ZeroPlayer is now open source (GPL-3.0). Every release's notes include the SHA-256 hashes of the downloads."
+   }
+  ]
+ },
+ {
   "version": "2.16.1",
   "date": "2026-11-28",
   "title": {
