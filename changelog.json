@@ -1,5 +1,27 @@
 [
  {
+  "version": "2.16.0",
+  "date": "2026-11-28",
+  "title": {
+   "es": "Tu cuenta de YouTube Music, completa",
+   "en": "Your full YouTube Music account"
+  },
+  "items": [
+   {
+    "es": "Con tu cuenta de YouTube Music conectada, la biblioteca enseña tus álbumes, tus artistas y lo último que has escuchado en cualquier dispositivo, además de tus listas y tus «Me gusta».",
+    "en": "With your YouTube Music account connected, the library shows your albums, your artists and what you played last on any device, plus your playlists and liked songs."
+   },
+   {
+    "es": "«Importar todo a ZeroPlayer»: tus listas, tus álbumes y tus «Me gusta» se guardan como listas en la app.",
+    "en": "“Import everything to ZeroPlayer”: your playlists, albums and liked songs are saved as lists in the app."
+   },
+   {
+    "es": "Web Player: la pestaña YouTube Music muestra tu cuenta con tus listas, álbumes, artistas y lo último escuchado.",
+    "en": "Web Player: the YouTube Music tab shows your account with your playlists, albums, artists and recently played."
+   }
+  ]
+ },
+ {
   "version": "2.15.2",
   "date": "2026-11-28",
   "title": {

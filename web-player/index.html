@@ -283,6 +283,11 @@ body.paused #mesh,body.paused #bg{animation-play-state:paused}
 .sleepmenu{position:absolute;z-index:5;right:0;top:46px;display:none;flex-wrap:wrap;gap:8px;width:270px;padding:12px;border-radius:18px;background:rgba(24,24,28,.92);border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .sleepmenu.on{display:flex}
 .sleepmenu .k{width:100%;color:var(--muted);font-size:12px;font-weight:600}
+/* Cuenta de YouTube Music */
+.acct{display:flex;align-items:center;gap:14px;margin:6px 4px 4px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,rgba(255,0,60,.16),rgba(255,255,255,.05));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.acct .av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ff2d55,#ff7a45);font-weight:800;font-size:18px;color:#fff;flex:none}
+.acct b{display:block;font-size:16px}.acct small{color:var(--muted);font-size:12.5px}
+.acct.off{background:rgba(255,255,255,.05)}.acct.off .av{background:rgba(255,255,255,.12)}
 /* Tu resumen */
 .hero{margin:4px 4px 14px;padding:22px;border-radius:26px;position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--dyn,#19c37d) 78%,#000),color-mix(in srgb,var(--dyn3,#5b4bff) 68%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 18px 50px rgba(0,0,0,.35)}
 .hero::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 20% 0%,rgba(255,255,255,.22),transparent 70%);pointer-events:none}
@@ -950,7 +955,7 @@ function syncLyrics() {
 }
 
 // ---------------------------------------------------------------- YouTube Music
-let ytmStack = [], ytmQ = '', HOME = null, MINE = null;
+let ytmStack = [], ytmQ = '', HOME = null, MINE = null, YLIB = null;
 const ytmActs = () => `<div class="acts"><button class="ib" data-act="next" title="${T('A continuación', 'Play next')}">${svg('next')}</button><button class="ib" data-act="queue" title="${T('Añadir a la cola', 'Add to queue')}">${svg('add')}</button><button class="ib" data-act="radio" title="${T('Radio', 'Radio')}">${svg('radio')}</button></div>`;
 const cardHtml = (c, k) => `<div class="card ${c.kind === 'ARTIST' ? 'round' : ''}" data-k="${k}"><div class="im" style='${bgImg(c.thumb || c.th || c.art)}'></div><div class="c1">${esc(c.title || c.t)}</div><div class="c2">${esc(c.subtitle || c.a || (c.count ? c.count + ' ' + T('canciones', 'songs') : ''))}</div></div>`;
 const tracksHtml = list => { const k = reg(list); return list.map((t, i) => rowHtml(t, i, { acts: ytmActs(), list: k })).join(''); };
@@ -1000,14 +1005,23 @@ async function ytmView() {
   try {
     if (!top) {
       // Lo tuyo primero (lo último que escuchaste y tu mix), luego el inicio de YouTube Music.
-      const [mine, home] = await Promise.all([
+      const [mine, home, lib] = await Promise.all([
         MINE || Promise.all([api('/api/ytm/recent').catch(() => ({ tracks: [] })), api('/api/ytm/mix').catch(() => ({ tracks: [] }))]),
         HOME || api('/api/ytm/home'),
+        YLIB || api('/api/ytm/library').catch(() => ({ signed: false })),
       ]);
-      MINE = mine; HOME = home;
+      MINE = mine; HOME = home; YLIB = lib;
       if (tab !== 'ytm' || ytmStack.length) return;
       const [recent, mix] = mine;
-      box.innerHTML = (W.favs.length ? shelfHtml(T('Tus favoritas (en este navegador)', 'Your favorites (this browser)'), W.favs.slice(0, 40)) : '') + (mix.tracks.length ? shelfHtml(T('Tu mix', 'Your mix'), mix.tracks) : '') + (recent.tracks.length ? shelfHtml(T('Escuchado hace poco', 'Recently played'), recent.tracks) : '') +
+      // Tu cuenta de YouTube Music (si la has conectado en el móvil): lo último, tus listas, álbumes y artistas.
+      const liked = { id: 'VLLM', title: T('Canciones que te gustan', 'Liked songs'), subtitle: 'YouTube Music', kind: 'PLAYLIST', thumb: "data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ff2d55%27/%3E%3Cstop offset=%271%27 stop-color=%27%237a3cff%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%27100%27 height=%27100%27 fill=%27url(%23g)%27/%3E%3Cpath d=%27M50 74 26 51a13 13 0 0 1 24-17 13 13 0 0 1 24 17z%27 fill=%27white%27/%3E%3C/svg%3E" };
+      const libHtml = lib.signed ? `<div class="acct"><span class="av">${esc((lib.account || 'Y')[0].toUpperCase())}</span><div><b>${esc(lib.account || T('Tu cuenta', 'Your account'))}</b><small>${T('Tu YouTube Music', 'Your YouTube Music')}</small></div></div>`
+        + (lib.history.length ? shelfHtml(T('Escuchado hace poco en YouTube Music', 'Recently played on YouTube Music'), lib.history) : '')
+        + shelfHtml(T('Tus listas', 'Your playlists'), [], [liked].concat(lib.playlists))
+        + (lib.albums.length ? shelfHtml(T('Tus álbumes', 'Your albums'), [], lib.albums) : '')
+        + (lib.artists.length ? shelfHtml(T('Tus artistas', 'Your artists'), [], lib.artists) : '')
+        : `<div class="acct off"><span class="av">♪</span><div><b>${T('Conecta tu YouTube Music', 'Connect your YouTube Music')}</b><small>${T('En el móvil: YouTube Music › Biblioteca › Entrar con Google. Verás aquí tus listas, álbumes y artistas.', 'On the phone: YouTube Music › Library › Sign in with Google. Your playlists, albums and artists will show up here.')}</small></div></div>`;
+      box.innerHTML = libHtml + (W.favs.length ? shelfHtml(T('Tus favoritas (en este navegador)', 'Your favorites (this browser)'), W.favs.slice(0, 40)) : '') + (mix.tracks.length ? shelfHtml(T('Tu mix', 'Your mix'), mix.tracks) : '') + (recent.tracks.length ? shelfHtml(T('Escuchado hace poco', 'Recently played'), recent.tracks) : '') +
         (home.shelves.length ? home.shelves.map(s => shelfHtml(s.title, s.tracks, s.collections)).join('') : `<div class="empty">${T('YouTube Music no responde ahora', 'YouTube Music is not responding')}</div>`);
     } else if (top.type === 'search') {
       const r = await api('/api/ytm/search?q=' + encodeURIComponent(top.q));
