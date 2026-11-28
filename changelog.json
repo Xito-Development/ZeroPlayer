@@ -1,5 +1,23 @@
 [
  {
+  "version": "2.15.1",
+  "date": "2026-11-28",
+  "title": {
+   "es": "Vídeo de demostración y retoques",
+   "en": "Demo video and small fixes"
+  },
+  "items": [
+   {
+    "es": "Nuevo vídeo de demostración y capturas nuevas en la página de GitHub.",
+    "en": "New demo video and new screenshots on the GitHub page."
+   },
+   {
+    "es": "«Tu resumen»: la pestaña «Siempre» ahora se llama «Desde siempre» (en inglés, «All time»).",
+    "en": "“Your stats”: the “Always” tab is now called “All time”."
+   }
+  ]
+ },
+ {
   "version": "2.15.0",
   "date": "2026-11-27",
   "title": {

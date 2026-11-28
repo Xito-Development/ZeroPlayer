@@ -9,15 +9,42 @@
 
 # ZeroPlayer
 
-<p align="center"><img src="assets/screenshots.png" alt="ZeroPlayer screenshots" width="100%"></p>
+<p align="center">
+  <a href="https://zeroplayer.pages.dev/assets/demo.mp4"><img src="assets/readme/demo-preview.gif" alt="ZeroPlayer demo" width="100%"></a><br>
+  <b><a href="https://zeroplayer.pages.dev/assets/demo.mp4">▶ Watch the full demo (48 s, with sound)</a></b>
+</p>
 
-**Website:** https://Xito-Development.github.io/ZeroPlayer/
+**Website:** https://zeroplayer.pages.dev/ · **Download:** https://zeroplayer.pages.dev/download/ · **Web Player:** https://zeroplayer.pages.dev/web-player/
+
+<p align="center"><img src="assets/screenshots.png" alt="ZeroPlayer on Windows, Android and the Web Player" width="100%"></p>
 
 A video and music player for Android and Windows built on the **libVLC** engine, with a fresh
 **Material You** interface: wallpaper-based colours, a wavy progress bar,
 shape-morphing buttons and smooth transitions. Design inspired by [PixelPlayer](https://github.com/PixelPlayerHQ/PixelPlayer).
 
+## Screenshots
+
+| | |
+|:---:|:---:|
+| <img src="assets/readme/app-2-now-playing.jpg" alt="Now playing with living artwork"> **Living artwork & Liquid Glass** | <img src="assets/readme/d-lyrics.jpg" alt="Word-by-word lyrics"> **Word-by-word lyrics** |
+| <img src="assets/readme/d-video-subs.jpg" alt="Video with subtitles"> **Plays almost any video, with subtitles** | <img src="assets/readme/app-3-stats.jpg" alt="Your stats on Windows"> **Your stats** |
+| <img src="assets/readme/web-9-web-fullscreen.jpg" alt="Web Player in fullscreen"> **Web Player for your car's browser** | <img src="assets/readme/web-6-web-ytm.jpg" alt="Web Player YouTube Music tab"> **Mixes and search in the Web Player** |
+| <img src="assets/readme/app-1-music.jpg" alt="Music library"> **Your music library** | <img src="assets/readme/d-settings.jpg" alt="Settings"> **Themes, accent colours and Liquid Glass** |
+
+<p align="center">
+  <img src="assets/readme/android-stats.jpg" alt="Your stats on Android" width="48%">
+  <img src="assets/readme/android-lyrics-card.jpg" alt="Lyrics shared as an image" width="38%">
+</p>
+<p align="center"><sub>"Your stats" on Android · lyrics shared as an image</sub></p>
+
 ## Features
+
+**New**
+- **Your stats:** minutes listened, listening streak, top songs and artists and the hours you listen most, for 7 days, 30 days, this year or all time.
+- **Auto subtitles:** your phone listens to the video and writes subtitles offline (6 languages), with optional translation.
+- **Living artwork** player background and more detailed **Liquid Glass** (the reflection follows your phone's tilt, or the mouse on Windows).
+- **Share lyrics as an image**, and "Forgotten favorites" with songs you haven't played in weeks.
+- **Web Player:** open https://zeroplayer.pages.dev/web-player/ in your car (Tesla), tablet or PC to control the phone's music or play music in the browser, with word-by-word lyrics, stats and a sleep timer.
 
 **Video**
 - Grid or list library, folders, sorting and "continue watching".
@@ -68,5 +95,11 @@ Both apps check this page for new versions and update themselves.
 - Windows version: [vlcj](https://github.com/caprica/vlcj) (GPL 3) and Compose Multiplatform.
 - Design inspired by [PixelPlayer](https://github.com/PixelPlayerHQ/PixelPlayer) by theovilardo.
 - Typeface: Google Sans Flex (SIL Open Font License 1.1).
+
+## Support the project
+
+If you like ZeroPlayer, a ⭐ on this repository helps a lot: it's free, takes one second and helps more people discover the app.
+
+<sub>Demo music: Robin Hustin x TobiMorrow - Light It Up (feat. Jex) [NCS Release]. Music provided by NoCopyrightSounds. Free Download/Stream: https://ncs.io/lightitup</sub>
 
 <p align="center"><img src="assets/logo.png" alt="" width="96"></p>
