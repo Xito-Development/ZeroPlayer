@@ -1,0 +1,98 @@
+Actualización|Update|Atualização|Mise à jour|Update|Aggiornamento
+Actualizando…|Updating…|Atualizando…|Mise à jour…|Wird aktualisiert…|Aggiornamento…
+Actualizar ahora|Update now|Atualizar agora|Mettre à jour|Jetzt aktualisieren|Aggiorna ora
+Android necesita que permitas instalar actualizaciones desde ZeroPlayer.|Android needs you to allow installing updates from ZeroPlayer.|O Android precisa que você permita instalar atualizações pelo ZeroPlayer.|Android doit vous autoriser à installer des mises à jour depuis ZeroPlayer.|Android muss erlauben, dass ZeroPlayer Updates installiert.|Android deve consentire l'installazione degli aggiornamenti da ZeroPlayer.
+Autopromoción|Self-promotion|Autopromoção|Autopromotion|Eigenwerbung|Autopromozione
+Avances y resúmenes|Previews and recaps|Prévias e resumos|Aperçus et résumés|Vorschauen und Rückblicke|Anteprime e riassunti
+Buscando Chromecast y otros dispositivos en tu wifi…|Looking for Chromecast and other devices on your Wi-Fi…|Procurando Chromecast e outros dispositivos no seu Wi-Fi…|Recherche de Chromecast et d'autres appareils sur votre Wi-Fi…|Suche nach Chromecast und anderen Geräten im WLAN…|Ricerca di Chromecast e altri dispositivi sul Wi-Fi…
+Búsqueda, traducción, tamaño|Search, translation, size|Busca, tradução, tamanho|Recherche, traduction, taille|Suche, Übersetzung, Größe|Ricerca, traduzione, dimensione
+Calidad de vídeo en internet|Online video quality|Qualidade de vídeo online|Qualité vidéo en ligne|Online-Videoqualität|Qualità video online
+Calidad, descargas, yt-dlp|Quality, downloads, yt-dlp|Qualidade, downloads, yt-dlp|Qualité, téléchargements, yt-dlp|Qualität, Downloads, yt-dlp|Qualità, download, yt-dlp
+Canciones reconocidas|Recognized songs|Músicas reconhecidas|Chansons reconnues|Erkannte Songs|Brani riconosciuti
+Clave propia de AudD (opcional)|Your own AudD key (optional)|Sua própria chave AudD (opcional)|Votre propre clé AudD (facultatif)|Eigener AudD-Schlüssel (optional)|Chiave AudD personale (facoltativa)
+Comparte un enlace con ZeroPlayer desde YouTube o el navegador para reproducirlo o descargarlo. Los vídeos van a Películas/ZeroPlayer y la música a Música/ZeroPlayer.|Share a link with ZeroPlayer from YouTube or your browser to play or download it. Videos go to Movies/ZeroPlayer and music to Music/ZeroPlayer.|Compartilhe um link com o ZeroPlayer pelo YouTube ou navegador para reproduzir ou baixar. Vídeos vão para Filmes/ZeroPlayer e músicas para Música/ZeroPlayer.|Partagez un lien avec ZeroPlayer depuis YouTube ou le navigateur pour le lire ou le télécharger. Les vidéos vont dans Films/ZeroPlayer et la musique dans Musique/ZeroPlayer.|Teile einen Link aus YouTube oder dem Browser mit ZeroPlayer, um ihn abzuspielen oder herunterzuladen. Videos landen in Filme/ZeroPlayer, Musik in Musik/ZeroPlayer.|Condividi un link con ZeroPlayer da YouTube o dal browser per riprodurlo o scaricarlo. I video vanno in Film/ZeroPlayer e la musica in Musica/ZeroPlayer.
+Con la mejor calidad disponible|In the best available quality|Na melhor qualidade disponível|Dans la meilleure qualité disponible|In der besten verfügbaren Qualität|Nella migliore qualità disponibile
+Créditos finales|End credits|Créditos finais|Générique de fin|Abspann|Titoli di coda
+Descarga terminada|Download finished|Download concluído|Téléchargement terminé|Download abgeschlossen|Download completato
+Descargando… lo verás en Explorar|Downloading… you'll see it in Explore|Baixando… você verá em Explorar|Téléchargement… vous le verrez dans Explorer|Wird heruntergeladen… du findest es unter Entdecken|Download in corso… lo vedrai in Esplora
+Descargando… {0} %|Downloading… {0} %|Baixando… {0} %|Téléchargement… {0} %|Wird heruntergeladen… {0} %|Download… {0} %
+Descargar audio (MP3)|Download audio (MP3)|Baixar áudio (MP3)|Télécharger l'audio (MP3)|Audio herunterladen (MP3)|Scarica audio (MP3)
+Descargar vídeo|Download video|Baixar vídeo|Télécharger la vidéo|Video herunterladen|Scarica video
+Descargas|Downloads|Downloads|Téléchargements|Downloads|Download
+Deslizar, doble toque, zoom|Swipe, double tap, zoom|Deslizar, toque duplo, zoom|Glisser, double appui, zoom|Wischen, Doppeltippen, Zoom|Scorrimento, doppio tocco, zoom
+En lugar de la duración total|Instead of the total length|Em vez da duração total|Au lieu de la durée totale|Statt der Gesamtdauer|Invece della durata totale
+En vídeos, con AudD|In videos, with AudD|Em vídeos, com AudD|Dans les vidéos, avec AudD|In Videos, mit AudD|Nei video, con AudD
+Enlace|Link|Link|Lien|Link|Link
+Enviar a TV o altavoz|Cast to TV or speaker|Transmitir para TV ou alto-falante|Caster sur TV ou enceinte|An TV oder Lautsprecher senden|Trasmetti a TV o altoparlante
+Envía unos segundos del sonido al servicio AudD para saber qué canción suena|Sends a few seconds of audio to AudD to find out which song is playing|Envia alguns segundos do som ao AudD para saber qual música está tocando|Envoie quelques secondes du son à AudD pour savoir quelle chanson passe|Sendet ein paar Sekunden Ton an AudD, um den Song zu erkennen|Invia alcuni secondi di audio ad AudD per sapere quale brano sta suonando
+Este teléfono|This phone|Este telefone|Ce téléphone|Dieses Handy|Questo telefono
+Fundido, silencios, analizador, biblioteca|Crossfade, silences, analyzer, library|Crossfade, silêncios, analisador, biblioteca|Fondu, silences, analyseur, bibliothèque|Überblendung, Stille, Analyzer, Mediathek|Dissolvenza, silenzi, analizzatore, libreria
+Gestos|Gestures|Gestos|Gestes|Gesten|Gesti
+Giro de pantalla|Screen rotation|Rotação da tela|Rotation de l'écran|Bildschirmdrehung|Rotazione schermo
+Guardado|Saved|Salvo|Enregistré|Gespeichert|Salvato
+Hardware, sincronización, ecualizador|Hardware, sync, equalizer|Hardware, sincronização, equalizador|Matériel, synchro, égaliseur|Hardware, Sync, Equalizer|Hardware, sincronizzazione, equalizzatore
+Horizontal|Landscape|Paisagem|Paysage|Querformat|Orizzontale
+Idioma y tutorial|Language and tutorial|Idioma e tutorial|Langue et tutoriel|Sprache und Tutorial|Lingua e tutorial
+Imagen, giro, velocidad, salir|Picture, rotation, speed, leaving|Imagem, rotação, velocidade, sair|Image, rotation, vitesse, sortie|Bild, Drehung, Tempo, Verlassen|Immagine, rotazione, velocità, uscita
+Internet y YouTube|Internet and YouTube|Internet e YouTube|Internet et YouTube|Internet und YouTube|Internet e YouTube
+Intros y anuncios|Intros and sponsors|Aberturas e patrocínios|Intros et sponsors|Intros und Sponsoren|Intro e sponsor
+La app ya trae una clave. Pon la tuya solo si quieres usar tu propia cuenta.|The app already includes a key. Add yours only if you want to use your own account.|O app já tem uma chave. Coloque a sua só se quiser usar sua própria conta.|L'app inclut déjà une clé. Ajoutez la vôtre seulement pour utiliser votre compte.|Die App hat bereits einen Schlüssel. Trage deinen nur ein, wenn du dein eigenes Konto nutzen willst.|L'app include già una chiave. Inserisci la tua solo se vuoi usare il tuo account.
+Letras|Lyrics|Letras|Paroles|Songtexte|Testi
+Libre|Free|Livre|Libre|Frei|Libera
+Listo. Abriendo el instalador…|Done. Opening the installer…|Pronto. Abrindo o instalador…|Terminé. Ouverture du programme d'installation…|Fertig. Installer wird geöffnet…|Fatto. Apertura del programma di installazione…
+Mostrar tiempo restante|Show remaining time|Mostrar tempo restante|Afficher le temps restant|Restzeit anzeigen|Mostra tempo rimanente
+Motor de enlaces (yt-dlp)|Link engine (yt-dlp)|Motor de links (yt-dlp)|Moteur de liens (yt-dlp)|Link-Engine (yt-dlp)|Motore dei link (yt-dlp)
+Motor, licencias|Engine, licenses|Motor, licenças|Moteur, licences|Engine, Lizenzen|Motore, licenze
+Máxima|Highest|Máxima|Maximale|Maximal|Massima
+No muestra notas de voz ni audios de menos de 30 segundos|Hides voice notes and audio shorter than 30 seconds|Oculta notas de voz e áudios com menos de 30 segundos|Masque les notes vocales et audios de moins de 30 secondes|Blendet Sprachnachrichten und Audios unter 30 Sekunden aus|Nasconde note vocali e audio sotto i 30 secondi
+No se pudo descargar|Couldn't download|Não foi possível baixar|Échec du téléchargement|Download fehlgeschlagen|Impossibile scaricare
+Ocultar audios cortos|Hide short audio|Ocultar áudios curtos|Masquer les audios courts|Kurze Audios ausblenden|Nascondi audio brevi
+Otros componentes|Other components|Outros componentes|Autres composants|Weitere Komponenten|Altri componenti
+Partes sin música (en vídeos musicales)|Non-music parts (in music videos)|Partes sem música (em clipes)|Parties sans musique (clips)|Teile ohne Musik (Musikvideos)|Parti senza musica (video musicali)
+Patrocinios|Sponsors|Patrocínios|Sponsors|Sponsoren|Sponsor
+Pellizca para acercar y arrastra con dos dedos para mover|Pinch to zoom in and drag with two fingers to move|Faça pinça para ampliar e arraste com dois dedos para mover|Pincez pour zoomer et glissez à deux doigts pour déplacer|Mit zwei Fingern zoomen und verschieben|Pizzica per ingrandire e trascina con due dita per spostare
+Permitir e instalar|Allow and install|Permitir e instalar|Autoriser et installer|Erlauben und installieren|Consenti e installa
+Pestaña al abrir|Start tab|Aba inicial|Onglet au démarrage|Start-Tab|Scheda iniziale
+Preparando el enlace…|Preparing the link…|Preparando o link…|Préparation du lien…|Link wird vorbereitet…|Preparazione del link…
+Qué saltar|What to skip|O que pular|Quoi passer|Was überspringen|Cosa saltare
+Reconocer canciones|Song recognition|Reconhecer músicas|Reconnaître les chansons|Songs erkennen|Riconosci brani
+Recordatorios de suscribirse|Subscribe reminders|Lembretes de inscrição|Rappels d'abonnement|Abo-Erinnerungen|Promemoria di iscrizione
+Relleno|Filler|Enrolação|Remplissage|Füllmaterial|Riempitivo
+Reproduciendo en {0}|Playing on {0}|Reproduzindo em {0}|Lecture sur {0}|Wiedergabe auf {0}|In riproduzione su {0}
+Reproductor de vídeo|Video player|Player de vídeo|Lecteur vidéo|Videoplayer|Lettore video
+Saca el vídeo de YouTube y de más de mil webs. Se actualiza solo cada día. Versión: {0}|Gets videos from YouTube and over a thousand sites. Updates itself daily. Version: {0}|Obtém vídeos do YouTube e de mais de mil sites. Atualiza sozinho todo dia. Versão: {0}|Récupère les vidéos de YouTube et de plus de mille sites. Mise à jour quotidienne automatique. Version : {0}|Holt Videos von YouTube und über tausend Seiten. Aktualisiert sich täglich. Version: {0}|Prende i video da YouTube e oltre mille siti. Si aggiorna da solo ogni giorno. Versione: {0}
+Salta solos los tramos que marca la comunidad|Automatically skips segments marked by the community|Pula sozinho os trechos marcados pela comunidade|Passe automatiquement les segments signalés par la communauté|Überspringt automatisch von der Community markierte Abschnitte|Salta automaticamente i tratti segnalati dalla community
+Saltado: {0}|Skipped: {0}|Pulado: {0}|Passé : {0}|Übersprungen: {0}|Saltato: {0}
+Saltar intro, siguiente vídeo, SponsorBlock|Skip intro, next video, SponsorBlock|Pular abertura, próximo vídeo, SponsorBlock|Passer l'intro, vidéo suivante, SponsorBlock|Intro überspringen, nächstes Video, SponsorBlock|Salta intro, video successivo, SponsorBlock
+Saltar silencios|Skip silences|Pular silêncios|Passer les silences|Stille überspringen|Salta i silenzi
+Se guarda en Música/ZeroPlayer|Saved to Music/ZeroPlayer|Salvo em Música/ZeroPlayer|Enregistré dans Musique/ZeroPlayer|Wird in Musik/ZeroPlayer gespeichert|Salvato in Musica/ZeroPlayer
+Se guarda en Películas/ZeroPlayer|Saved to Movies/ZeroPlayer|Salvo em Filmes/ZeroPlayer|Enregistré dans Films/ZeroPlayer|Wird in Filme/ZeroPlayer gespeichert|Salvato in Film/ZeroPlayer
+Se salta el silencio al principio y al final de las canciones|Skips silence at the start and end of songs|Pula o silêncio no início e no fim das músicas|Passe le silence au début et à la fin des chansons|Überspringt Stille am Anfang und Ende von Songs|Salta il silenzio all'inizio e alla fine dei brani
+Según el vídeo|By video|Conforme o vídeo|Selon la vidéo|Je nach Video|In base al video
+SponsorBlock en YouTube|SponsorBlock on YouTube|SponsorBlock no YouTube|SponsorBlock sur YouTube|SponsorBlock auf YouTube|SponsorBlock su YouTube
+Tamaño de la letra|Lyrics size|Tamanho da letra|Taille des paroles|Textgröße|Dimensione del testo
+Tamaño, fondo, idioma preferido|Size, background, preferred language|Tamanho, fundo, idioma preferido|Taille, fond, langue préférée|Größe, Hintergrund, bevorzugte Sprache|Dimensione, sfondo, lingua preferita
+Tema, colores, negro puro|Theme, colors, pure black|Tema, cores, preto puro|Thème, couleurs, noir pur|Design, Farben, reines Schwarz|Tema, colori, nero puro
+Usa el chip de vídeo del teléfono. Si un archivo falla o se ve negro, se reintenta solo por software|Uses the phone's video chip. If a file fails or shows black, it retries in software automatically|Usa o chip de vídeo do telefone. Se um arquivo falhar ou ficar preto, tenta de novo por software|Utilise la puce vidéo du téléphone. Si un fichier échoue ou reste noir, il réessaie en logiciel|Nutzt den Videochip des Handys. Wenn eine Datei fehlschlägt oder schwarz bleibt, wird per Software neu versucht|Usa il chip video del telefono. Se un file non va o resta nero, riprova via software
+Velocidad predeterminada|Default speed|Velocidade padrão|Vitesse par défaut|Standardtempo|Velocità predefinita
+Versión y novedades|Version and what's new|Versão e novidades|Version et nouveautés|Version und Neuigkeiten|Versione e novità
+YouTube y otras webs. Más calidad gasta más datos|YouTube and other sites. Higher quality uses more data|YouTube e outros sites. Mais qualidade gasta mais dados|YouTube et autres sites. Plus de qualité consomme plus de données|YouTube und andere Seiten. Mehr Qualität verbraucht mehr Daten|YouTube e altri siti. Più qualità consuma più dati
+YouTube, emisiones en directo y más de mil webs. Desde ahí también puedes descargarlo.|YouTube, live streams and over a thousand sites. You can also download from there.|YouTube, transmissões ao vivo e mais de mil sites. Dali também dá para baixar.|YouTube, directs et plus de mille sites. Vous pouvez aussi télécharger depuis là.|YouTube, Livestreams und über tausend Seiten. Dort kannst du auch herunterladen.|YouTube, dirette e oltre mille siti. Da lì puoi anche scaricare.
+Zoom %.1f×|Zoom %.1f×|Zoom %.1f×|Zoom %.1f×|Zoom %.1f×|Zoom %.1f×
+Zoom con dos dedos|Two-finger zoom|Zoom com dois dedos|Zoom à deux doigts|Zwei-Finger-Zoom|Zoom con due dita
+{0} canciones|{0} songs|{0} músicas|{0} chansons|{0} Songs|{0} brani
+Órdenes manos libres|Hands-free commands|Comandos sem as mãos|Commandes mains libres|Freihändige Befehle|Comandi a mani libere
+Apariencia|Appearance|Aparência|Apparence|Darstellung|Aspetto
+Música|Music|Música|Musique|Musik|Musica
+Asistente de voz|Voice assistant|Assistente de voz|Assistant vocal|Sprachassistent|Assistente vocale
+Calidad y sonido|Quality and sound|Qualidade e som|Qualité et son|Qualität und Ton|Qualità e suono
+Subtítulos|Subtitles|Legendas|Sous-titres|Untertitel|Sottotitoli
+Idioma de la app|App language|Idioma do app|Langue de l'app|App-Sprache|Lingua dell'app
+Actualizaciones|Updates|Atualizações|Mises à jour|Updates|Aggiornamenti
+Acerca de|About|Sobre|À propos|Über|Informazioni
+Atrás|Back|Voltar|Retour|Zurück|Indietro
+Diseño|Design|Design|Design|Design|Design
+Estética inspirada en PixelPlayer|Design inspired by PixelPlayer|Estética inspirada no PixelPlayer|Esthétique inspirée de PixelPlayer|Design inspiriert von PixelPlayer|Estetica ispirata a PixelPlayer
+Preparando la descarga…|Preparing the download…|Preparando o download…|Préparation du téléchargement…|Download wird vorbereitet…|Preparazione del download…
+{0} descargas|{0} downloads|{0} downloads|{0} téléchargements|{0} Downloads|{0} download
+Descargando…|Downloading…|Baixando…|Téléchargement…|Wird heruntergeladen…|Download in corso…

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_files">Enviar para outro dispositivo</string>
+    <string name="recognize_tile">O que está tocando?</string>
+    <string name="play_shared">Reproduzir com o ZeroPlayer</string>
+</resources>

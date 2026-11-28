@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ZeroPlayer</string>
+    <string name="send_files">Enviar a otro dispositivo</string>
+    <string name="recognize_tile">¿Qué suena?</string>
+    <string name="play_shared">Reproducir con ZeroPlayer</string>
+</resources>

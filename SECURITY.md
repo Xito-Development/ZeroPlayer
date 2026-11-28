@@ -16,6 +16,6 @@ If you find a security issue in ZeroPlayer, please **do not open a public issue*
 
 ## Privacy
 
-ZeroPlayer has no accounts, ads or tracking. It only contacts these services when you use the matching feature:
-GitHub (updates), LRCLIB (lyrics), SponsorBlock (segments of YouTube videos), AudD (song recognition),
-alphacephei.com (offline voice model, downloaded once) and the websites you open links from.
+ZeroPlayer has no accounts, ads, analytics or trackers. Sign-in sessions you add (YouTube Music, Discord, ListenBrainz)
+are stored encrypted with the Android Keystore and are excluded from backups. Everything the app sends, and to whom,
+is listed in the [privacy policy](https://zeroplayer.pages.dev/privacy/).

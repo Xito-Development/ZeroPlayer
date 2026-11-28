@@ -1,0 +1,9 @@
+Seguir usando la app|Keep using the app|Continuar usando o app|Continuer à utiliser l'app|App weiter benutzen|Continua a usare l'app
+Reintentar|Retry|Tentar de novo|Réessayer|Erneut versuchen|Riprova
+¡Lista!|Ready!|Pronta!|Prête !|Fertig!|Pronta!
+Abriendo el instalador…|Opening the installer…|Abrindo o instalador…|Ouverture du programme d'installation…|Installer wird geöffnet…|Apertura del programma di installazione…
+{0} de {1} MB|{0} of {1} MB|{0} de {1} MB|{0} sur {1} Mo|{0} von {1} MB|{0} di {1} MB
+quedan {0} s|{0} s left|faltam {0} s|encore {0} s|noch {0} s|mancano {0} s
+Novedades|What's new|Novidades|Nouveautés|Neuigkeiten|Novità
+Actualizada a la {0}|Updated to {0}|Atualizado para {0}|Mis à jour vers {0}|Aktualisiert auf {0}|Aggiornata alla {0}
+¡Genial!|Great!|Ótimo!|Super !|Super!|Fantastico!

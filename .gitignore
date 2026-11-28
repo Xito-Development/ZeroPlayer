@@ -1,0 +1,17 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+
+# Escritorio: VLC y yt-dlp se descargan en GitHub Actions
+desktop/resources/windows/vlc/
+desktop/resources/windows/*.exe
+desktop/build/
+*.exe
+
+# Claves de firma: nunca en el repositorio
+*.keystore
+*.jks

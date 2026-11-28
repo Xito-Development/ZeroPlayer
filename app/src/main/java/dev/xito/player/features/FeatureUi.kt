@@ -1,0 +1,266 @@
+package dev.xito.player.features
+
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.rounded.Cast
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.rounded.CastConnected
+import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.Speaker
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import dev.xito.player.data.I18n
+import dev.xito.player.ui.components.scallopShape
+
+/** Estado de la tarjeta de canción reconocida en el vídeo. */
+sealed interface SongCard {
+    data object Listening : SongCard
+    data class Found(val match: SongId.Match) : SongCard
+    data class Message(val text: String) : SongCard
+}
+
+/** Tarjeta que entra por la derecha con la canción reconocida (o el disco girando mientras escucha). */
+@Composable
+fun SongIdCard(card: SongCard?, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val last = remember { mutableStateOf<SongCard?>(null) }
+    if (card != null) last.value = card
+    AnimatedVisibility(card != null, modifier, enter = slideInHorizontally(spring(0.65f, 320f)) { it } + fadeIn(), exit = slideOutHorizontally(tween(260)) { it } + fadeOut()) {
+        val c = last.value ?: return@AnimatedVisibility
+        val spin by rememberInfiniteTransition(label = "disc").animateFloat(0f, 360f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "spin")
+        Row(
+            Modifier.widthIn(max = 320.dp).clip(RoundedCornerShape(28.dp)).background(Color.Black.copy(alpha = 0.78f))
+                .clickable(enabled = c is SongCard.Found) { (c as? SongCard.Found)?.let { SongId.openInMusicApp(context, it.match) } }
+                .padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(52.dp).graphicsLayer { rotationZ = if (c is SongCard.Listening) spin else 0f }.clip(if (c is SongCard.Found) RoundedCornerShape(16.dp) else CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
+                Icon(if (c is SongCard.Listening) Icons.Rounded.Album else Icons.Rounded.MusicNote, null, tint = MaterialTheme.colorScheme.onPrimary)
+                (c as? SongCard.Found)?.match?.art?.let { AsyncImage(it, null, Modifier.size(52.dp), contentScale = ContentScale.Crop) }
+            }
+            Column(Modifier.weight(1f, fill = false).padding(horizontal = 12.dp)) {
+                when (c) {
+                    SongCard.Listening -> {
+                        Text(I18n.L("Escuchando…"), color = Color.White, style = MaterialTheme.typography.titleSmall)
+                        Text(I18n.L("Buscando qué canción suena"), color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
+                    }
+                    is SongCard.Found -> {
+                        Text(I18n.L("CANCIÓN DETECTADA"), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                        Text(c.match.title, color = Color.White, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(c.match.artist, color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    is SongCard.Message -> Text(c.text, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
+                }
+            }
+            if (c is SongCard.Found) {
+                Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.16f)).clickable { SongId.searchGoogle(context, c.match) }, contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Search, I18n.L("Buscar en Google"), Modifier.size(20.dp), tint = Color.White)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Indicador del asistente de voz: un botoncito redondo en una esquina que late mientras escucha.
+ * Al tocarlo se despliega con la palabra de activación y ejemplos; al reconocer una orden se abre un momento
+ * con lo que ha entendido y vuelve a plegarse solo.
+ */
+@Composable
+fun VoiceIndicator(modifier: Modifier = Modifier, alignEnd: Boolean = true) {
+    val st by VoiceAssistant.state.collectAsState()
+    val visible = st is VoiceAssistant.State.Listening || st is VoiceAssistant.State.Heard || st is VoiceAssistant.State.Downloading || st is VoiceAssistant.State.Loading
+    var open by remember { mutableStateOf(false) }
+    val heard = st as? VoiceAssistant.State.Heard
+    val busy = st is VoiceAssistant.State.Downloading || st is VoiceAssistant.State.Loading
+    // Se pliega solo a los pocos segundos.
+    LaunchedEffect(open) { if (open) { kotlinx.coroutines.delay(5000); open = false } }
+    val expanded = open || heard != null || busy
+    val pulse by rememberInfiniteTransition(label = "mic").animateFloat(0.9f, 1.08f, infiniteRepeatable(tween(1100), androidx.compose.animation.core.RepeatMode.Reverse), label = "p")
+    AnimatedVisibility(visible, modifier, enter = scaleIn(spring(0.55f, 400f)) + fadeIn(), exit = scaleOut() + fadeOut()) {
+        Row(
+            Modifier.clip(CircleShape)
+                .background(if (heard != null) MaterialTheme.colorScheme.primary else Color.Black.copy(alpha = if (expanded) 0.62f else 0.38f))
+                .clickable { open = !open }
+                .animateContentSize(spring(0.75f, 420f))
+                .padding(5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            @Composable fun Orb() {
+                Box(
+                    Modifier.size(26.dp).graphicsLayer { if (heard == null && !busy) { scaleX = pulse; scaleY = pulse } }
+                        .clip(remember { scallopShape(8, 0.1f) })
+                        .background(if (heard != null) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary.copy(alpha = if (expanded) 1f else 0.85f)),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Rounded.Mic, I18n.L("Asistente de voz"), Modifier.size(15.dp), tint = if (heard != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary) }
+            }
+            @Composable fun Label() {
+                Column(Modifier.padding(horizontal = 8.dp)) {
+                    Text(
+                        when (st) {
+                            is VoiceAssistant.State.Heard -> "«${heard!!.text}»"
+                            is VoiceAssistant.State.Downloading -> I18n.L("Descargando voz… {0} %", ((st as VoiceAssistant.State.Downloading).progress * 100).toInt())
+                            VoiceAssistant.State.Loading -> I18n.L("Preparando…")
+                            else -> I18n.L("Di «{0}…»", VoiceAssistant.wakeWord)
+                        },
+                        color = if (heard != null) MaterialTheme.colorScheme.onPrimary else Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1,
+                    )
+                    if (open && heard == null && !busy) {
+                        Text(VoiceAssistant.examples.take(3).joinToString(" · ") { "«$it»" }, color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.labelSmall, maxLines = 2)
+                    }
+                }
+            }
+            // En la esquina derecha, el texto sale hacia la izquierda.
+            if (alignEnd) { if (expanded) Label(); Orb() } else { Orb(); if (expanded) Label() }
+        }
+    }
+}
+
+/** Mientras esta pantalla esté visible y [active] sea cierto, el asistente de voz escucha. */
+@Composable
+fun VoiceAssistantEffect(active: Boolean) {
+    val context = LocalContext.current
+    androidx.compose.runtime.DisposableEffect(active) {
+        if (active) VoiceAssistant.acquire(context)
+        onDispose { if (active) VoiceAssistant.release() }
+    }
+}
+
+/** Lista de televisores y altavoces de la red a los que se puede enviar, con un radar mientras busca. */
+@Composable
+fun CastSheet(onDismiss: () -> Unit) {
+    val devices by Cast.devices.collectAsState()
+    val current by Cast.current.collectAsState()
+    val state by dev.xito.player.playback.Player.state.collectAsState()
+    androidx.compose.runtime.DisposableEffect(Unit) { Cast.startDiscovery(); onDispose { Cast.stopDiscovery() } }
+    dev.xito.player.ui.components.XitoSheet(I18n.L("Enviar a TV o altavoz"), onDismiss) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            current?.let { d ->
+                // Conectado: tarjeta con lo que suena, ondas y botón para volver al móvil.
+                Row(
+                    Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.primaryContainer).padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CastWaves(Modifier.size(56.dp), MaterialTheme.colorScheme.primary)
+                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                        Text(I18n.L("Reproduciendo en {0}", d.name), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(state.current?.title.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f), maxLines = 1)
+                        Text(I18n.L("Los botones de volumen del móvil cambian el de la tele"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f))
+                    }
+                }
+                dev.xito.player.ui.components.ExpressiveTextButton(I18n.L("Desconectar y seguir en el móvil"), androidx.compose.material.icons.Icons.Rounded.PhoneAndroid, { Cast.select(null); onDismiss() }, Modifier.fillMaxWidth(), primary = false)
+            }
+            if (current == null) dev.xito.player.ui.components.MenuRow(androidx.compose.material.icons.Icons.Rounded.PhoneAndroid, I18n.L("Este teléfono"), highlighted = true) { onDismiss() }
+            devices.forEach { d ->
+                val speaker = d.name.contains("speaker", true) || d.name.contains("altavoz", true) || d.name.contains("home mini", true) || d.name.contains("nest audio", true) || d.name.contains("audio", true)
+                dev.xito.player.ui.components.MenuRow(
+                    if (speaker) androidx.compose.material.icons.Icons.Rounded.Speaker else androidx.compose.material.icons.Icons.Rounded.Tv,
+                    d.name, if (current?.item == d.item) I18n.L("Conectado") else null, highlighted = current?.item == d.item,
+                ) { Cast.select(d); onDismiss() }
+            }
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                CastRadar(Modifier.size(34.dp), MaterialTheme.colorScheme.primary)
+                Text(
+                    if (devices.isEmpty()) I18n.L("Buscando Chromecast y otros dispositivos en tu wifi…") else I18n.L("Buscando más dispositivos…"),
+                    Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+/** Radar que gira mientras se buscan dispositivos. */
+@Composable
+fun CastRadar(modifier: Modifier, color: Color) {
+    val t by rememberInfiniteTransition(label = "radar").animateFloat(0f, 1f, infiniteRepeatable(tween(1600, easing = androidx.compose.animation.core.LinearEasing)), label = "r")
+    androidx.compose.foundation.Canvas(modifier) {
+        val r = size.minDimension / 2
+        for (i in 0..2) {
+            val k = (t + i / 3f) % 1f
+            drawCircle(color.copy(alpha = 0.5f * (1f - k)), r * k, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+        }
+        drawArc(androidx.compose.ui.graphics.Brush.sweepGradient(listOf(Color.Transparent, color.copy(alpha = 0.6f)), center), t * 360f - 60f, 60f, true)
+        drawCircle(color, 3.dp.toPx())
+    }
+}
+
+/** Ondas que salen del icono de envío mientras suena en la tele. */
+@Composable
+fun CastWaves(modifier: Modifier, color: Color) {
+    val t by rememberInfiniteTransition(label = "waves").animateFloat(0f, 1f, infiniteRepeatable(tween(2000, easing = androidx.compose.animation.core.LinearEasing)), label = "w")
+    Box(modifier, contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+            val r = size.minDimension / 2
+            for (i in 0..2) {
+                val k = (t + i / 3f) % 1f
+                drawCircle(color.copy(alpha = 0.45f * (1f - k)), r * (0.45f + 0.55f * k), style = androidx.compose.ui.graphics.drawscope.Stroke(2.5.dp.toPx()))
+            }
+        }
+        Icon(androidx.compose.material.icons.Icons.Rounded.CastConnected, null, Modifier.size(24.dp), tint = color)
+    }
+}
+
+/** Canciones reconocidas en los vídeos: toca para abrirlas en tu app de música. */
+@Composable
+fun DetectedSheet(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val list by dev.xito.player.data.Library.detected.collectAsState()
+    dev.xito.player.ui.components.XitoSheet(I18n.L("Canciones reconocidas"), onDismiss) {
+        Column(Modifier.heightIn(max = 460.dp).verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            list.forEach { k ->
+                val title = k.substringBefore('\u0001'); val artist = k.substringAfter('\u0001')
+                dev.xito.player.ui.components.MenuRow(Icons.Rounded.MusicNote, title, artist) { SongId.openInMusicApp(context, SongId.Match(title, artist, "", null, null)) }
+            }
+        }
+    }
+}
+

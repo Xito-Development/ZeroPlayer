@@ -1,0 +1,207 @@
+La app se reinicia para aplicarlo|The app restarts to apply it|A app reinicia para aplicar|L'app redémarre pour l'appliquer|Die App startet neu, um es anzuwenden|L'app si riavvia per applicarlo
+La barra de progreso ondula mientras suena|The progress bar waves while playing|A barra de progresso ondula enquanto toca|La barre de progression ondule pendant la lecture|Die Fortschrittsleiste wellt sich beim Abspielen|La barra di avanzamento ondeggia durante la riproduzione
+La búsqueda de letras en internet está desactivada en Ajustes|Online lyrics search is turned off in Settings|A busca de letras na internet está desativada nas Definições|La recherche de paroles en ligne est désactivée dans les Réglages|Die Online-Songtextsuche ist in den Einstellungen aus|La ricerca dei testi online è disattivata nelle Impostazioni
+La descarga se ha interrumpido|The download was interrupted|O download foi interrompido|Le téléchargement a été interrompu|Der Download wurde unterbrochen|Il download si è interrotto
+La letra ya está en tu idioma|The lyrics are already in your language|A letra já está no seu idioma|Les paroles sont déjà dans votre langue|Der Songtext ist schon in deiner Sprache|Il testo è già nella tua lingua
+Las actualizaciones llegan desde GitHub|Updates come from GitHub|As atualizações vêm do GitHub|Les mises à jour viennent de GitHub|Updates kommen von GitHub|Gli aggiornamenti arrivano da GitHub
+Letra|Lyrics|Letra|Paroles|Songtext|Testo
+Letras más gruesas|Thicker letters|Letras mais grossas|Lettres plus épaisses|Dickere Schrift|Lettere più spesse
+Letras sincronizadas de LRCLIB. También lee archivos .lrc junto a la canción|Synced lyrics from LRCLIB. Also reads .lrc files next to the song|Letras sincronizadas do LRCLIB. Também lê arquivos .lrc junto à música|Paroles synchronisées de LRCLIB. Lit aussi les fichiers .lrc à côté du titre|Synchronisierte Songtexte von LRCLIB. Liest auch .lrc-Dateien neben dem Song|Testi sincronizzati da LRCLIB. Legge anche i file .lrc accanto al brano
+Letras sincronizadas y traducidas|Synced and translated lyrics|Letras sincronizadas e traduzidas|Paroles synchronisées et traduites|Synchronisierte und übersetzte Songtexte|Testi sincronizzati e tradotti
+Letras, ecualizador y fundido entre canciones.|Lyrics, equalizer and crossfade.|Letras, equalizador e transição entre músicas.|Paroles, égaliseur et fondu enchaîné.|Songtexte, Equalizer und Überblendung.|Testi, equalizzatore e dissolvenza tra brani.
+Lista|Playlist|Playlist|Playlist|Playlist|Playlist
+Listas|Playlists|Playlists|Playlists|Playlists|Playlist
+Luego|Later|Depois|Plus tard|Später|Più tardi
+Manos libres en el vídeo y el reproductor de música. Funciona sin internet|Hands-free in video and music player. Works offline|Mãos livres no vídeo e no leitor de música. Funciona sem internet|Mains libres dans la vidéo et le lecteur de musique. Fonctionne hors ligne|Freihändig im Video- und Musikplayer. Funktioniert offline|Mani libere nel video e nel lettore musicale. Funziona offline
+Manos libres: «{0}, pausa»|Hands-free: “{0}, pause”|Mãos livres: «{0}, pausa»|Mains libres : « {0}, pause »|Freihändig: „{0}, Pause“|Mani libere: «{0}, pausa»
+Mantener pulsado para acelerar|Hold to speed up|Manter premido para acelerar|Maintenir pour accélérer|Gedrückt halten zum Beschleunigen|Tieni premuto per accelerare
+Mantén pulsado para ir más rápido|Hold to go faster|Mantenha premido para ir mais rápido|Maintenez pour aller plus vite|Gedrückt halten für schneller|Tieni premuto per andare più veloce
+Marcar dónde empiezan los créditos|Mark where the credits start|Marcar onde começam os créditos|Marquer le début du générique|Abspannbeginn markieren|Segna l'inizio dei titoli di coda
+Marcar la intro de esta serie|Mark this series' intro|Marcar a intro desta série|Marquer l'intro de cette série|Intro dieser Serie markieren|Segna l'intro di questa serie
+Material You: la app se tiñe con tu fondo|Material You: the app takes your wallpaper's colours|Material You: a app usa as cores do seu fundo|Material You : l'app prend les couleurs de votre fond|Material You: Die App übernimmt deine Hintergrundfarben|Material You: l'app prende i colori dello sfondo
+Menos|Less|Menos|Moins|Weniger|Meno
+Mi fondo de pantalla|My wallpaper|Meu papel de parede|Mon fond d'écran|Mein Hintergrund|Il mio sfondo
+Mientras dejas el dedo en la pantalla|While your finger stays on the screen|Enquanto mantém o dedo no ecrã|Tant que le doigt reste sur l'écran|Solange der Finger auf dem Bildschirm bleibt|Finché tieni il dito sullo schermo
+Minimizar|Minimize|Minimizar|Réduire|Minimieren|Riduci
+Minutos|Minutes|Minutos|Minutes|Minuten|Minuti
+Modo|Mode|Modo|Mode|Modus|Modalità
+Monocromo|Monochrome|Monocromático|Monochrome|Monochrom|Monocromatico
+Motor de reproducción|Playback engine|Motor de reprodução|Moteur de lecture|Wiedergabe-Engine|Motore di riproduzione
+Más|More|Mais|Plus|Mehr|Più
+Más opciones|More options|Mais opções|Plus d'options|Weitere Optionen|Altre opzioni
+Más recientes|Newest|Mais recentes|Plus récents|Neueste|Più recenti
+Máxima calidad|Maximum quality|Qualidade máxima|Qualité maximale|Höchste Qualität|Qualità massima
+Música|Music|Música|Musique|Musik|Musica
+Nada|Nothing|Nada|Rien|Nichts|Niente
+Negrita|Bold|Negrito|Gras|Fett|Grassetto
+Negro puro|Pure black|Preto puro|Noir pur|Reines Schwarz|Nero puro
+Neutro|Neutral|Neutro|Neutre|Neutral|Neutro
+No|No|Não|Non|Nein|No
+No hay música|No music|Sem música|Aucune musique|Keine Musik|Nessuna musica
+No hay vídeos|No videos|Sem vídeos|Aucune vidéo|Keine Videos|Nessun video
+No queda nada aquí.|Nothing left here.|Não resta nada aqui.|Il ne reste rien ici.|Hier ist nichts mehr.|Qui non c'è più niente.
+No se ha encontrado la letra de esta canción|No lyrics found for this song|Não foi encontrada a letra desta música|Aucunes paroles trouvées pour ce titre|Kein Songtext für diesen Song gefunden|Nessun testo trovato per questo brano
+No se ha encontrado ningún servidor multimedia. Comprueba que estás en la wifi o añade uno con su dirección.|No media server found. Make sure you're on Wi-Fi or add one by its address.|Nenhum servidor multimédia encontrado. Verifique se está no Wi-Fi ou adicione um pelo endereço.|Aucun serveur multimédia trouvé. Vérifiez le Wi-Fi ou ajoutez-en un avec son adresse.|Kein Medienserver gefunden. Prüfe das WLAN oder füge einen per Adresse hinzu.|Nessun server multimediale trovato. Controlla il Wi-Fi o aggiungine uno con il suo indirizzo.
+No se ha reconocido ninguna canción|No song recognised|Nenhuma música reconhecida|Aucun titre reconnu|Kein Song erkannt|Nessuna canzone riconosciuta
+No se pudo abrir|Couldn't open|Não foi possível abrir|Impossible d'ouvrir|Konnte nicht geöffnet werden|Impossibile aprire
+No se pudo abrir el instalador|Couldn't open the installer|Não foi possível abrir o instalador|Impossible d'ouvrir l'installateur|Installer konnte nicht geöffnet werden|Impossibile aprire il programma di installazione
+No se pudo activar el asistente de voz|Couldn't start the voice assistant|Não foi possível ativar o assistente de voz|Impossible d'activer l'assistant vocal|Sprachassistent konnte nicht gestartet werden|Impossibile attivare l'assistente vocale
+No se pudo comprobar: sin conexión o GitHub no responde|Couldn't check: offline or GitHub isn't responding|Não foi possível verificar: sem ligação ou o GitHub não responde|Vérification impossible : hors ligne ou GitHub ne répond pas|Prüfung fehlgeschlagen: offline oder GitHub antwortet nicht|Controllo non riuscito: offline o GitHub non risponde
+No se pudo eliminar|Couldn't delete|Não foi possível eliminar|Suppression impossible|Konnte nicht gelöscht werden|Impossibile eliminare
+No se pudo traducir (hace falta conexión la primera vez)|Couldn't translate (needs internet the first time)|Não foi possível traduzir (precisa de ligação na primeira vez)|Traduction impossible (connexion requise la première fois)|Übersetzung fehlgeschlagen (beim ersten Mal Internet nötig)|Traduzione non riuscita (serve la connessione la prima volta)
+No se puede leer el sonido de este archivo|Can't read the audio of this file|Não é possível ler o som deste arquivo|Impossible de lire le son de ce fichier|Ton dieser Datei kann nicht gelesen werden|Impossibile leggere l'audio di questo file
+No se puede reproducir|Can't play|Não é possível reproduzir|Lecture impossible|Wiedergabe nicht möglich|Impossibile riprodurre
+Nombre|Name|Nome|Nom|Name|Nome
+Normal|Normal|Normal|Normal|Normal|Normale
+Nueva lista|New playlist|Nova playlist|Nouvelle playlist|Neue Playlist|Nuova playlist
+Nueva lista…|New playlist…|Nova playlist…|Nouvelle playlist…|Neue Playlist…|Nuova playlist…
+Ocultar los controles|Hide controls|Ocultar os controlos|Masquer les commandes|Steuerung ausblenden|Nascondi i controlli
+Ondas|Wave|Ondas|Ondes|Welle|Onde
+Ordenadores, discos en red (NAS) y servidores multimedia|Computers, network drives (NAS) and media servers|Computadores, discos em rede (NAS) e servidores multimédia|Ordinateurs, disques réseau (NAS) et serveurs multimédias|Computer, Netzlaufwerke (NAS) und Medienserver|Computer, dischi di rete (NAS) e server multimediali
+Ordenar|Sort|Ordenar|Trier|Sortieren|Ordina
+Ordenar canciones|Sort songs|Ordenar músicas|Trier les titres|Songs sortieren|Ordina brani
+Ordenar por|Sort by|Ordenar por|Trier par|Sortieren nach|Ordina per
+Original|Original|Original|Original|Original|Originale
+Oscuro|Dark|Escuro|Sombre|Dunkel|Scuro
+Palabra de activación: «{0}». Ejemplos:|Wake word: “{0}”. Examples:|Palavra de ativação: «{0}». Exemplos:|Mot d'activation : « {0} ». Exemples :|Aktivierungswort: „{0}“. Beispiele:|Parola di attivazione: «{0}». Esempi:
+Pantalla completa|Full screen|Ecrã inteiro|Plein écran|Vollbild|Schermo intero
+Para elegir la pista de audio y los subtítulos. Se aplica al siguiente vídeo|Used to choose audio track and subtitles. Applies to the next video|Para escolher a faixa de áudio e as legendas. Aplica-se ao próximo vídeo|Pour choisir la piste audio et les sous-titres. S'applique à la vidéo suivante|Für Audiospur und Untertitel. Gilt ab dem nächsten Video|Per scegliere traccia audio e sottotitoli. Vale dal video successivo
+Para mostrar tus {0}, ZeroPlayer necesita acceso a los archivos multimedia del teléfono.|To show your {0}, ZeroPlayer needs access to the phone's media files.|Para mostrar os seus {0}, o ZeroPlayer precisa de acesso aos arquivos multimédia do telefone.|Pour afficher vos {0}, ZeroPlayer a besoin d'accéder aux fichiers multimédias du téléphone.|Um deine {0} anzuzeigen, braucht ZeroPlayer Zugriff auf die Mediendateien.|Per mostrare i tuoi {0}, ZeroPlayer ha bisogno di accedere ai file multimediali del telefono.
+Pasar solo al siguiente|Auto-play next|Passar sozinho ao próximo|Passer automatiquement au suivant|Automatisch zum nächsten|Passa da solo al successivo
+Pausar|Pause|Pausar|Pause|Pause|Pausa
+Pequeño|Small|Pequeno|Petit|Klein|Piccolo
+Pista {0}|Track {0}|Faixa {0}|Piste {0}|Spur {0}|Traccia {0}
+Plano|Flat|Plano|Plat|Linear|Piatto
+Ponte donde empieza la intro y toca. Vale para todos los vídeos de la carpeta|Go to where the intro starts and tap. Applies to every video in the folder|Vá até onde começa a intro e toque. Vale para todos os vídeos da pasta|Allez au début de l'intro et touchez. Valable pour toutes les vidéos du dossier|Spule zum Intro-Beginn und tippe. Gilt für alle Videos im Ordner|Vai dove inizia l'intro e tocca. Vale per tutti i video della cartella
+Ponte donde empiezan los créditos y toca|Go to where the credits start and tap|Vá até onde começam os créditos e toque|Allez au début du générique et touchez|Spule zum Abspann und tippe|Vai dove iniziano i titoli di coda e tocca
+Preparando…|Preparing…|Preparando…|Préparation…|Vorbereiten…|Preparazione…
+Puedes cambiarlo cuando quieras en Ajustes.|You can change it anytime in Settings.|Pode mudar quando quiser nas Definições.|Vous pouvez le changer à tout moment dans les Réglages.|Du kannst es jederzeit in den Einstellungen ändern.|Puoi cambiarlo quando vuoi nelle Impostazioni.
+Quitar|Remove|Remover|Retirer|Entfernen|Rimuovi
+Quitar de esta lista|Remove from this playlist|Remover desta playlist|Retirer de cette playlist|Aus dieser Playlist entfernen|Rimuovi da questa playlist
+Quitar de favoritas|Remove from favourites|Remover dos favoritos|Retirer des favoris|Aus Favoriten entfernen|Rimuovi dai preferiti
+Quitar de la cola|Remove from queue|Remover da fila|Retirer de la file|Aus Warteschlange entfernen|Rimuovi dalla coda
+Qué hace arrastrar el dedo a izquierda o derecha|What dragging left or right does|O que faz arrastar o dedo para a esquerda ou direita|Ce que fait un glissement à gauche ou à droite|Was Wischen nach links oder rechts macht|Cosa fa trascinare il dito a sinistra o a destra
+Qué pasa si vas al inicio o cambias de app mientras se reproduce|What happens if you go home or switch apps while playing|O que acontece se for ao início ou mudar de app durante a reprodução|Ce qui se passe si vous allez à l'accueil ou changez d'app pendant la lecture|Was passiert, wenn du beim Abspielen zum Startbildschirm oder in eine andere App wechselst|Cosa succede se vai alla home o cambi app durante la riproduzione
+REPRODUCIENDO|NOW PLAYING|A TOCAR|EN COURS|LÄUFT GERADE|IN RIPRODUZIONE
+Reanudar vídeos|Resume videos|Retomar vídeos|Reprendre les vidéos|Videos fortsetzen|Riprendi i video
+Reconoce la música de este momento del vídeo|Identifies the music at this point in the video|Reconhece a música deste momento do vídeo|Identifie la musique à ce moment de la vidéo|Erkennt die Musik an dieser Stelle im Video|Riconosce la musica in questo punto del video
+Reconocer canciones en vídeos|Recognise songs in videos|Reconhecer músicas em vídeos|Reconnaître les titres dans les vidéos|Songs in Videos erkennen|Riconosci canzoni nei video
+Recordar la última cola|Remember last queue|Lembrar a última fila|Mémoriser la dernière file|Letzte Warteschlange merken|Ricorda l'ultima coda
+Recorre las carpetas del teléfono, la tarjeta SD o un USB|Browse folders on your phone, SD card or USB|Percorra as pastas do telefone, cartão SD ou USB|Parcourez les dossiers du téléphone, de la carte SD ou d'une clé USB|Ordner auf Handy, SD-Karte oder USB durchsuchen|Sfoglia le cartelle del telefono, della scheda SD o di una USB
+Recortar|Crop|Recortar|Rogner|Zuschneiden|Ritaglia
+Red local|Local network|Rede local|Réseau local|Lokales Netzwerk|Rete locale
+Relación de aspecto|Aspect ratio|Proporção|Format d'image|Seitenverhältnis|Proporzioni
+Repetir|Repeat|Repetir|Répéter|Wiederholen|Ripeti
+Repetir un tramo (A-B)|Repeat a section (A-B)|Repetir um trecho (A-B)|Répéter un passage (A-B)|Abschnitt wiederholen (A-B)|Ripeti un tratto (A-B)
+Repitiendo de {0} a {1} · toca para quitar|Repeating {0} to {1} · tap to remove|A repetir de {0} a {1} · toque para remover|Répétition de {0} à {1} · touchez pour retirer|Wiederhole {0} bis {1} · tippen zum Entfernen|Ripeto da {0} a {1} · tocca per rimuovere
+Repitiendo {0} – {1}|Repeating {0} – {1}|A repetir {0} – {1}|Répétition {0} – {1}|Wiederhole {0} – {1}|Ripeto {0} – {1}
+Reproducción|Playback|Reprodução|Lecture|Wiedergabe|Riproduzione
+Reproducido hace poco|Recently played|Reproduzido recentemente|Lu récemment|Kürzlich abgespielt|Riprodotti di recente
+Reproducir|Play|Reproduzir|Lire|Abspielen|Riproduci
+Reproducir a continuación|Play next|Reproduzir a seguir|Lire ensuite|Als Nächstes spielen|Riproduci dopo
+Reproducir solo el sonido|Play audio only|Reproduzir só o som|Lire uniquement le son|Nur Ton abspielen|Riproduci solo l'audio
+Reproducir todo|Play all|Reproduzir tudo|Tout lire|Alle abspielen|Riproduci tutto
+Retrasa (+) o adelanta (−) el sonido en todos los archivos|Delays (+) or advances (−) the sound in every file|Atrasa (+) ou adianta (−) o som em todos os arquivos|Retarde (+) ou avance (−) le son de tous les fichiers|Verzögert (+) oder beschleunigt (−) den Ton in allen Dateien|Ritarda (+) o anticipa (−) l'audio in tutti i file
+Retraso de los subtítulos|Subtitle delay|Atraso das legendas|Décalage des sous-titres|Untertitelverzögerung|Ritardo sottotitoli
+Retraso del audio|Audio delay|Atraso do áudio|Décalage audio|Audioverzögerung|Ritardo audio
+Retroceder|Rewind|Retroceder|Reculer|Zurückspulen|Indietro
+Rock suave|Soft rock|Rock suave|Soft rock|Soft Rock|Soft rock
+Sala grande|Large hall|Sala grande|Grande salle|Großer Saal|Sala grande
+Salta intros y pasa al siguiente capítulo|Skip intros and move to the next episode|Pule intros e passe ao próximo episódio|Passez les intros et l'épisode suivant|Intros überspringen und zur nächsten Folge|Salta le intro e passa all'episodio successivo
+Saltar|Skip|Pular|Passer|Überspringen|Salta
+Saltar intro|Skip intro|Pular intro|Passer l'intro|Intro überspringen|Salta intro
+Saltar sola|Auto-skip|Pular sozinho|Passer automatiquement|Automatisch|Salta da sola
+Salto con doble toque|Double-tap skip|Salto com toque duplo|Saut par double touche|Sprung per Doppeltippen|Salto con doppio tocco
+Se borrará la lista «{0}». Las canciones no se tocan.|The playlist “{0}” will be deleted. Songs aren't affected.|A playlist «{0}» será apagada. As músicas não são afetadas.|La playlist « {0} » sera supprimée. Les titres ne sont pas touchés.|Die Playlist „{0}“ wird gelöscht. Die Songs bleiben.|La playlist «{0}» verrà eliminata. I brani restano.
+Se detectan por los capítulos del archivo o marcándolas una vez por serie (menú ⋮ del vídeo)|Detected from file chapters or by marking them once per series (video ⋮ menu)|Detetadas pelos capítulos do arquivo ou marcando-as uma vez por série (menu ⋮ do vídeo)|Détectées via les chapitres du fichier ou en les marquant une fois par série (menu ⋮ de la vidéo)|Erkannt über Kapitel der Datei oder einmal pro Serie markiert (⋮-Menü)|Rilevate dai capitoli del file o segnandole una volta per serie (menu ⋮ del video)
+Se ha agotado el uso gratuito de AudD: añade tu clave en Ajustes|AudD free usage is used up: add your key in Settings|O uso gratuito do AudD esgotou: adicione a sua chave nas Definições|L'usage gratuit d'AudD est épuisé : ajoutez votre clé dans les Réglages|Kostenloses AudD-Kontingent aufgebraucht: Schlüssel in den Einstellungen eintragen|Uso gratuito di AudD esaurito: aggiungi la tua chiave nelle Impostazioni
+Se pausará al terminar esta pista|Will pause after this track|Vai pausar no fim desta faixa|Pause à la fin de ce titre|Pausiert nach diesem Titel|Si fermerà alla fine di questo brano
+Se pausará en {0}|Pausing in {0}|Vai pausar em {0}|Pause dans {0}|Pausiert in {0}|Pausa tra {0}
+Se suma cuando hay auriculares o altavoz Bluetooth|Added when Bluetooth headphones or speakers are connected|Soma-se quando há fones ou coluna Bluetooth|S'ajoute avec un casque ou une enceinte Bluetooth|Wird bei Bluetooth-Kopfhörern oder -Lautsprechern addiert|Si aggiunge con cuffie o altoparlante Bluetooth
+Se traducen en el teléfono a tu idioma. La primera vez descarga el idioma (~30 MB)|Translated on your phone into your language. The first time it downloads the language (~30 MB)|São traduzidas no telefone para o seu idioma. Na primeira vez baixa o idioma (~30 MB)|Traduites sur le téléphone dans votre langue. La première fois, la langue est téléchargée (~30 Mo)|Werden auf dem Handy übersetzt. Beim ersten Mal wird die Sprache geladen (~30 MB)|Tradotti sul telefono nella tua lingua. La prima volta scarica la lingua (~30 MB)
+Se vaciará la lista de canciones escuchadas hace poco.|Your recently played list will be cleared.|A lista de músicas ouvidas recentemente será esvaziada.|La liste des titres écoutés récemment sera vidée.|Die Liste der kürzlich gehörten Songs wird geleert.|L'elenco dei brani ascoltati di recente verrà svuotato.
+Seguir solo con el sonido|Continue with audio only|Continuar só com o som|Continuer avec le son seul|Nur mit Ton weiter|Continua solo con l'audio
+Seguir viendo|Keep watching|Continuar a ver|Continuer à regarder|Weiterschauen|Continua a guardare
+Segundos|Seconds|Segundos|Secondes|Sekunden|Secondi
+Servidores y carpetas compartidas de tu wifi|Servers and shared folders on your Wi-Fi|Servidores e pastas partilhadas do seu Wi-Fi|Serveurs et dossiers partagés de votre Wi-Fi|Server und freigegebene Ordner in deinem WLAN|Server e cartelle condivise del tuo Wi-Fi
+Sigue deslizando para cambiar de vídeo|Keep swiping to change video|Continue a deslizar para mudar de vídeo|Continuez à glisser pour changer de vidéo|Weiter wischen, um das Video zu wechseln|Continua a scorrere per cambiare video
+Siguiente|Next|Seguinte|Suivant|Weiter|Successivo
+Sin atajos al decodificar y la mejor variante en emisiones por internet. Gasta algo más de batería y datos|No decoding shortcuts and the best variant for online streams. Uses a bit more battery and data|Sem atalhos na decodificação e a melhor variante em transmissões. Gasta um pouco mais de bateria e dados|Aucun raccourci au décodage et la meilleure variante en streaming. Consomme un peu plus de batterie et de données|Keine Dekodier-Abkürzungen und beste Variante bei Streams. Braucht etwas mehr Akku und Daten|Nessuna scorciatoia nella decodifica e la variante migliore negli stream. Consuma un po' più batteria e dati
+Sin clave hay pocos usos gratis al día. Consíguela gratis en audd.io|Without a key there are few free uses per day. Get one free at audd.io|Sem chave há poucos usos grátis por dia. Obtenha-a grátis em audd.io|Sans clé, peu d'usages gratuits par jour. Obtenez-en une gratuitement sur audd.io|Ohne Schlüssel gibt es wenige Gratis-Nutzungen pro Tag. Kostenlos auf audd.io|Senza chiave ci sono pochi usi gratuiti al giorno. Ottienila gratis su audd.io
+Sin conexión con el servicio de reconocimiento|No connection to the recognition service|Sem ligação ao serviço de reconhecimento|Pas de connexion au service de reconnaissance|Keine Verbindung zum Erkennungsdienst|Nessuna connessione al servizio di riconoscimento
+Sin pistas de audio|No audio tracks|Sem faixas de áudio|Aucune piste audio|Keine Audiospuren|Nessuna traccia audio
+Sin resultados|No results|Sem resultados|Aucun résultat|Keine Ergebnisse|Nessun risultato
+Sincronización de audio|Audio sync|Sincronização de áudio|Synchronisation audio|Audio-Synchronisation|Sincronizzazione audio
+Sistema|System|Sistema|Système|System|Sistema
+Solo sonido|Audio only|Só som|Son seul|Nur Ton|Solo audio
+Suave|Soft|Suave|Doux|Sanft|Morbido
+Subir|Move up|Subir|Monter|Nach oben|Sposta su
+Subtítulo {0}|Subtitle {0}|Legenda {0}|Sous-titre {0}|Untertitel {0}|Sottotitolo {0}
+Subtítulos|Subtitles|Legendas|Sous-titres|Untertitel|Sottotitoli
+Subtítulos e idioma|Subtitles & language|Legendas e idioma|Sous-titres et langue|Untertitel und Sprache|Sottotitoli e lingua
+Suena como música, con la pantalla apagada si quieres|Plays like music, with the screen off if you like|Toca como música, com o ecrã desligado se quiser|Se lit comme de la musique, écran éteint si vous voulez|Läuft wie Musik, auf Wunsch mit ausgeschaltetem Bildschirm|Suona come musica, anche a schermo spento
+Tamaño|Size|Tamanho|Taille|Größe|Dimensione
+Tamaño de los subtítulos|Subtitle size|Tamanho das legendas|Taille des sous-titres|Untertitelgröße|Dimensione sottotitoli
+Tarjeta SD o USB ({0})|SD card or USB ({0})|Cartão SD ou USB ({0})|Carte SD ou USB ({0})|SD-Karte oder USB ({0})|Scheda SD o USB ({0})
+Tema|Theme|Tema|Thème|Design|Tema
+Temporizador|Sleep timer|Temporizador|Minuterie|Timer|Timer
+Temporizador de apagado|Sleep timer|Temporizador para desligar|Minuterie de mise en veille|Schlaf-Timer|Timer di spegnimento
+Tiempo sin tocar la pantalla|Time without touching the screen|Tempo sem tocar no ecrã|Temps sans toucher l'écran|Zeit ohne Berührung|Tempo senza toccare lo schermo
+Tienes la última versión|You're up to date|Tem a versão mais recente|Vous avez la dernière version|Du hast die neueste Version|Hai l'ultima versione
+Tipografía|Typeface|Tipografia|Police|Schrift|Carattere
+Toca para marcar el inicio (A)|Tap to set the start (A)|Toque para marcar o início (A)|Touchez pour marquer le début (A)|Tippen, um den Anfang (A) zu setzen|Tocca per segnare l'inizio (A)
+Todo con gestos, configurable en Ajustes.|All with gestures, configurable in Settings.|Tudo com gestos, configurável nas Definições.|Tout par gestes, configurable dans les Réglages.|Alles per Gesten, anpassbar in den Einstellungen.|Tutto con i gesti, configurabile nelle Impostazioni.
+Todos|All|Todos|Tous|Alle|Tutti
+Tonos más intensos y botones que resaltan más|Richer tones and buttons that stand out more|Tons mais intensos e botões que se destacam mais|Tons plus intenses et boutons plus visibles|Kräftigere Töne und auffälligere Tasten|Toni più intensi e pulsanti più evidenti
+Traduciendo…|Translating…|Traduzindo…|Traduction…|Übersetze…|Traduzione…
+Traducir|Translate|Traduzir|Traduire|Übersetzen|Traduci
+Traducir letras|Translate lyrics|Traduzir letras|Traduire les paroles|Songtexte übersetzen|Traduci i testi
+Tu estilo|Your style|Seu estilo|Votre style|Dein Stil|Il tuo stile
+Tu música, mejor|Your music, better|Sua música, melhor|Votre musique, en mieux|Deine Musik, besser|La tua musica, migliore
+Título|Title|Título|Titre|Titel|Titolo
+Ubicación|Location|Localização|Emplacement|Speicherort|Posizione
+Una canción se mezcla con la siguiente al terminar|Each song blends into the next as it ends|Uma música mistura-se com a seguinte no fim|Chaque titre se fond dans le suivant à la fin|Ein Song geht am Ende in den nächsten über|Ogni brano sfuma nel successivo alla fine
+Una franja detrás del texto para leerlo mejor|A strip behind the text for easier reading|Uma faixa atrás do texto para ler melhor|Un bandeau derrière le texte pour mieux lire|Ein Balken hinter dem Text für bessere Lesbarkeit|Una fascia dietro il testo per leggerlo meglio
+Usa el chip de vídeo del teléfono. Si un archivo falla, se reintenta solo por software|Uses the phone's video chip. If a file fails, it retries in software automatically|Usa o chip de vídeo do telefone. Se um arquivo falhar, tenta de novo por software|Utilise la puce vidéo du téléphone. En cas d'échec, réessaie en logiciel|Nutzt den Videochip des Handys. Bei Fehlern automatisch per Software|Usa il chip video del telefono. Se un file non va, riprova via software
+Usuario (opcional)|User (optional)|Utilizador (opcional)|Utilisateur (facultatif)|Benutzer (optional)|Utente (facoltativo)
+Vacío o sin acceso. Revisa la dirección, el usuario y la contraseña.|Empty or no access. Check the address, user and password.|Vazio ou sem acesso. Verifique o endereço, utilizador e senha.|Vide ou sans accès. Vérifiez l'adresse, l'utilisateur et le mot de passe.|Leer oder kein Zugriff. Prüfe Adresse, Benutzer und Passwort.|Vuoto o senza accesso. Controlla indirizzo, utente e password.
+Varios artistas|Various artists|Vários artistas|Artistes divers|Verschiedene Künstler|Artisti vari
+Velocidad|Speed|Velocidade|Vitesse|Geschwindigkeit|Velocità
+Velocidad al mantener pulsado|Speed while holding|Velocidade ao manter premido|Vitesse en maintenant|Tempo beim Gedrückthalten|Velocità tenendo premuto
+Velocidad {0}×|Speed {0}×|Velocidade {0}×|Vitesse {0}×|Tempo {0}×|Velocità {0}×
+Ventana dentro de la app|In-app window|Janela dentro da app|Fenêtre dans l'app|Fenster in der App|Finestra nell'app
+Ventana flotante|Picture-in-picture|Janela flutuante|Fenêtre flottante|Bild-in-Bild|Finestra mobile
+Ver el tutorial otra vez|Show the tutorial again|Ver o tutorial de novo|Revoir le tutoriel|Tutorial erneut zeigen|Rivedi il tutorial
+Ver el vídeo|Watch video|Ver o vídeo|Voir la vidéo|Video ansehen|Guarda il video
+Versión {0}|Version {0}|Versão {0}|Version {0}|Version {0}|Versione {0}
+Vivo|Vibrant|Vivo|Vif|Lebhaft|Vivace
+Volumen deslizando|Swipe for volume|Volume ao deslizar|Volume par glissement|Lautstärke per Wischen|Volume scorrendo
+Volver|Back|Voltar|Retour|Zurück|Indietro
+Voz descargada y lista|Voice downloaded and ready|Voz baixada e pronta|Voix téléchargée et prête|Stimme geladen und bereit|Voce scaricata e pronta
+Vídeo|Video|Vídeo|Vidéo|Video|Video
+Vídeo a tu manera|Video your way|Vídeo à sua maneira|La vidéo à votre façon|Video, wie du willst|Video a modo tuo
+Vídeo anterior|Previous video|Vídeo anterior|Vidéo précédente|Vorheriges Video|Video precedente
+Vídeo o audio de cualquier app o carpeta|Video or audio from any app or folder|Vídeo ou áudio de qualquer app ou pasta|Vidéo ou audio depuis n'importe quelle app ou dossier|Video oder Audio aus jeder App oder jedem Ordner|Video o audio da qualsiasi app o cartella
+Vídeo siguiente|Next video|Próximo vídeo|Vidéo suivante|Nächstes Video|Video successivo
+Vídeo y música con el motor de VLC y un diseño que se adapta a ti.|Video and music on the VLC engine, with a design that adapts to you.|Vídeo e música com o motor do VLC e um design que se adapta a si.|Vidéo et musique avec le moteur VLC et un design qui s'adapte à vous.|Video und Musik mit der VLC-Engine und einem Design, das sich dir anpasst.|Video e musica con il motore VLC e un design che si adatta a te.
+Vídeo · solo sonido|Video · audio only|Vídeo · só som|Vidéo · son seul|Video · nur Ton|Video · solo audio
+Vídeos|Videos|Vídeos|Vidéos|Videos|Video
+Ya está en favoritas|Already in favourites|Já está nos favoritos|Déjà dans les favoris|Schon in Favoriten|Già nei preferiti
+ZeroPlayer {0}|ZeroPlayer {0}|ZeroPlayer {0}|ZeroPlayer {0}|ZeroPlayer {0}|ZeroPlayer {0}
+canción|song|música|titre|Song|brano
+crédito|credit|crédito|générique|Abspann|titoli
+estéreo|stereo|estéreo|stéréo|Stereo|stereo
+libVLC {0}, de VideoLAN (licencia LGPL 2.1). ZeroPlayer no es un producto oficial de VideoLAN ni de VLC.|libVLC {0} by VideoLAN (LGPL 2.1). ZeroPlayer is not an official VideoLAN or VLC product.|libVLC {0}, da VideoLAN (licença LGPL 2.1). O ZeroPlayer não é um produto oficial da VideoLAN nem do VLC.|libVLC {0}, de VideoLAN (licence LGPL 2.1). ZeroPlayer n'est pas un produit officiel de VideoLAN ni de VLC.|libVLC {0} von VideoLAN (LGPL 2.1). ZeroPlayer ist kein offizielles Produkt von VideoLAN oder VLC.|libVLC {0}, di VideoLAN (licenza LGPL 2.1). ZeroPlayer non è un prodotto ufficiale di VideoLAN né di VLC.
+vídeo|video|vídeo|vidéo|Video|video
+vídeos|videos|vídeos|vidéos|Videos|video
+{0} canales|{0} channels|{0} canais|{0} canaux|{0} Kanäle|{0} canali
+{0} capítulos|{0} chapters|{0} capítulos|{0} chapitres|{0} Kapitel|{0} capitoli
+«{0}» se borrará del almacenamiento. No se puede deshacer.|“{0}” will be deleted from storage. This can't be undone.|«{0}» será apagado do armazenamento. Não é possível desfazer.|« {0} » sera supprimé du stockage. Action irréversible.|„{0}“ wird aus dem Speicher gelöscht. Das kann nicht rückgängig gemacht werden.|«{0}» verrà eliminato dalla memoria. Non si può annullare.
+¿Borrar el historial?|Clear history?|Apagar o histórico?|Effacer l'historique ?|Verlauf löschen?|Cancellare la cronologia?
+¿Eliminar del teléfono?|Delete from phone?|Eliminar do telefone?|Supprimer du téléphone ?|Vom Handy löschen?|Eliminare dal telefono?
+¿Eliminar la lista?|Delete playlist?|Eliminar a playlist?|Supprimer la playlist ?|Playlist löschen?|Eliminare la playlist?
+¿Qué canción suena?|What song is this?|Que música é esta?|Quel est ce titre ?|Welcher Song ist das?|Che canzone è?
+Álbum|Album|Álbum|Album|Album|Album
+Álbum desconocido|Unknown album|Álbum desconhecido|Album inconnu|Unbekanntes Album|Album sconosciuto
+Álbumes|Albums|Álbuns|Albums|Alben|Album
+Órdenes por voz|Voice commands|Comandos de voz|Commandes vocales|Sprachbefehle|Comandi vocali

@@ -1,0 +1,7 @@
+Esta canción no tiene página de álbum|This song has no album page|Esta música não tem página de álbum|Ce titre n'a pas de page d'album|Dieser Song hat keine Albumseite|Questo brano non ha una pagina dell'album
+Ir al artista|Go to artist|Ir para o artista|Aller à l'artiste|Zum Künstler|Vai all'artista
+Ir al canal|Go to channel|Ir para o canal|Aller à la chaîne|Zum Kanal|Vai al canale
+Ir al álbum|Go to album|Ir para o álbum|Aller à l'album|Zum Album|Vai all'album
+No se ha encontrado la página del artista|Couldn't find the artist's page|Não foi encontrada a página do artista|Page de l'artiste introuvable|Künstlerseite nicht gefunden|Pagina dell'artista non trovata
+Solo con canciones y vídeos de YouTube|Only for YouTube songs and videos|Só com músicas e vídeos do YouTube|Uniquement pour les titres et vidéos YouTube|Nur bei Songs und Videos von YouTube|Solo con brani e video di YouTube
+Vídeos del canal|Channel videos|Vídeos do canal|Vidéos de la chaîne|Videos des Kanals|Video del canale

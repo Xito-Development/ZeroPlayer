@@ -1,0 +1,1542 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZeroPlayer Web Player — Mando y reproductor para el coche, la tablet y el PC</title>
+<meta name="description" content="Controla ZeroPlayer desde el navegador del coche (Tesla), una tablet o el ordenador: escucha YouTube Music en el propio navegador o manda la música del móvil por Bluetooth. Letras sincronizadas, cola, biblioteca y temporizador. Gratis y sin anuncios.">
+<meta name="keywords" content="ZeroPlayer, web player, Tesla, navegador del coche, YouTube Music, mando a distancia, control remoto, Bluetooth, reproductor de música, letras sincronizadas">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Xito Development">
+<meta name="application-name" content="ZeroPlayer Web Player">
+<link rel="canonical" href="https://zeroplayer.pages.dev/web-player/">
+<link rel="alternate" hreflang="es" href="https://zeroplayer.pages.dev/web-player/">
+<link rel="alternate" hreflang="en" href="https://zeroplayer.pages.dev/web-player/">
+<link rel="alternate" hreflang="x-default" href="https://zeroplayer.pages.dev/web-player/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZeroPlayer">
+<meta property="og:url" content="https://zeroplayer.pages.dev/web-player/">
+<meta property="og:title" content="ZeroPlayer Web Player — tu música en el coche">
+<meta property="og:description" content="YouTube Music en el navegador del coche o la música del móvil por Bluetooth, con un mando precioso para la pantalla grande.">
+<meta property="og:image" content="https://zeroplayer.pages.dev/assets/social.png">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ZeroPlayer Web Player — tu música en el coche">
+<meta name="twitter:description" content="YouTube Music en el navegador del coche o la música del móvil por Bluetooth.">
+<meta name="twitter:image" content="https://zeroplayer.pages.dev/assets/social.png">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZeroPlayer">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"ZeroPlayer Web Player","url":"https://zeroplayer.pages.dev/web-player/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","inLanguage":["es","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Mando a distancia y reproductor web de ZeroPlayer: YouTube Music en el navegador del coche o la música del móvil por Bluetooth, con letras, cola y biblioteca.","author":{"@type":"Organization","name":"Xito Development"},"isPartOf":{"@type":"WebSite","name":"ZeroPlayer","url":"https://zeroplayer.pages.dev/"}}
+</script>
+<style>
+:root{--bg:#0b0b0d;--fg:#f5f5f7;--muted:#a1a1a6;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.12);--line:rgba(255,255,255,.1);--accent:#19c37d;--accent2:#5df2b0;--r:22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Google Sans",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input{font:inherit;color:var(--fg)}
+img{display:block}
+#bg{position:fixed;inset:-60px;background-size:cover;background-position:center;filter:blur(70px) saturate(1.4);opacity:.55;transition:background-image .6s,opacity .6s;z-index:0}
+#shade{position:fixed;inset:0;background:radial-gradient(120% 90% at 20% 10%,rgba(0,0,0,.15),rgba(0,0,0,.65));z-index:0}
+.app{position:relative;z-index:1;height:100%;display:grid;grid-template-columns:minmax(320px,46%) 1fr;gap:24px;padding:24px max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left))}
+@media (max-width:860px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:14px;padding:14px}}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(30px) saturate(1.3);-webkit-backdrop-filter:blur(30px) saturate(1.3)}
+/* Ahora suena */
+.now{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0}
+.brand{position:absolute;top:22px;left:26px;display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px;opacity:.9}
+.brand img{width:28px;height:28px;border-radius:8px}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.brand .dot.off{background:#e5484d;box-shadow:0 0 10px #e5484d}
+.art{width:min(100%,46vh,520px);aspect-ratio:1;border-radius:28px;background:var(--card2) center/cover;box-shadow:0 30px 80px rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.art.paused{transform:scale(.92)}
+.art.empty{display:grid;place-items:center;font-size:64px;color:var(--muted)}
+.meta{width:min(100%,520px);margin-top:26px}
+.title{font-size:clamp(20px,2.6vw,30px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artist{color:var(--muted);font-size:17px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{position:relative;height:28px;margin-top:16px;cursor:pointer;touch-action:none}
+.bar .track{position:absolute;left:0;right:0;top:12px;height:5px;border-radius:5px;background:rgba(255,255,255,.18)}
+.bar .fill{position:absolute;left:0;top:12px;height:5px;border-radius:5px;background:#fff}
+.bar .knob{position:absolute;top:7px;width:15px;height:15px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4);transform:scale(0);transition:transform .15s}
+.bar:hover .knob,.bar.drag .knob{transform:scale(1)}
+.times{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.ib{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;transition:background .2s,transform .15s,opacity .2s}
+.ib:hover{background:rgba(255,255,255,.1)}.ib:active{transform:scale(.9)}
+.ib svg{width:26px;height:26px;fill:currentColor}
+.ib.small svg{width:22px;height:22px}
+.ib.on{color:var(--accent2)}
+.ib.big{width:76px;height:76px;background:#fff;color:#000}
+.ib.big:hover{background:#fff;transform:scale(1.05)}
+.ib.big svg{width:36px;height:36px}
+.vol{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--muted)}
+.vol svg{width:20px;height:20px;fill:currentColor;flex:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;background:rgba(255,255,255,.18);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff;cursor:pointer}
+/* Panel derecho */
+.side{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tabs{display:flex;gap:6px;padding:6px;margin:12px 12px 0;border-radius:16px;background:rgba(0,0,0,.25);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;padding:10px 14px;border-radius:12px;color:var(--muted);font-weight:600;white-space:nowrap;transition:background .2s,color .2s}
+.tab.on{background:rgba(255,255,255,.14);color:var(--fg)}
+.pane{flex:1;overflow:auto;padding:12px;scroll-behavior:smooth;overscroll-behavior:contain}
+.pane::-webkit-scrollbar{width:8px}.pane::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:8px}
+.row{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;cursor:pointer;transition:background .15s}
+.row:hover{background:rgba(255,255,255,.07)}
+.row.cur{background:rgba(25,195,125,.18)}
+.row .th{width:48px;height:48px;border-radius:10px;background:var(--card2) center/cover;flex:none;display:grid;place-items:center;color:var(--muted)}
+.row .tx{flex:1;min-width:0}
+.row .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.row.cur .t1{color:var(--accent2);font-weight:700}
+.row .t2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:13px}
+.row .du{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.row .acts{display:flex;gap:2px;opacity:.0;transition:opacity .15s}
+.row:hover .acts{opacity:1}
+@media (hover:none){.row .acts{opacity:1}}
+.row .acts .ib{width:36px;height:36px}.row .acts svg{width:20px;height:20px}
+.search{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;margin:0 0 12px;border-radius:24px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.search svg{width:20px;height:20px;fill:var(--muted);flex:none}
+.search input{flex:1;background:none;border:0;outline:none;min-width:0}
+.h{font-size:19px;font-weight:700;margin:18px 6px 10px;display:flex;align-items:center;gap:10px}
+.h .sp{flex:1}
+.pill{padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.12);font-weight:600;font-size:13px}
+.pill.acc{background:var(--accent);color:#03140c}
+.shelf{display:flex;gap:14px;overflow-x:auto;padding:2px 6px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.shelf::-webkit-scrollbar{display:none}
+.card{width:150px;flex:none;cursor:pointer;scroll-snap-align:start}
+.card .im{width:150px;height:150px;border-radius:16px;background:var(--card2) center/cover;transition:transform .2s;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.card.round .im{border-radius:50%}
+.card:hover .im{transform:scale(1.04)}
+.card .c1{margin-top:8px;font-weight:600;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .c2{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.round{text-align:center}
+.phead{display:flex;gap:18px;align-items:flex-end;margin:6px 6px 14px}
+.phead .im{width:140px;height:140px;border-radius:18px;background:var(--card2) center/cover;flex:none;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.phead.round .im{border-radius:50%}
+.phead h2{margin:0;font-size:24px;line-height:1.15}
+.phead p{margin:4px 0 12px;color:var(--muted);font-size:13px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;margin:0 6px 6px}
+.back svg{width:20px;height:20px;fill:currentColor}
+.lyr{padding:40% 14px 50%;text-align:left}
+#pane.lm{-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 82%,transparent)}
+.lyr p{margin:0;padding:9px 0;font-size:clamp(20px,2.4vw,30px);font-weight:700;line-height:1.25;opacity:.35;transition:opacity .3s,transform .3s;transform-origin:left center;cursor:pointer}
+.lyr p.past{opacity:.25}
+.lyr p.on{opacity:1;transform:scale(1.03)}
+.lyr.plain p{opacity:.9;font-size:18px;font-weight:500;cursor:default}
+.lyr .src{font-size:12px;color:var(--muted);opacity:1;font-weight:500;margin-top:20px}
+.empty{color:var(--muted);text-align:center;padding:40px 12px}
+.spin{width:40px;height:40px;margin:40px auto;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--accent);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* PIN */
+#login{position:fixed;inset:0;z-index:5;display:none;place-items:center;background:radial-gradient(80% 60% at 50% 0%,#0b4d33,#0b0b0d 70%)}
+#login .box{width:min(92vw,380px);padding:30px 26px;text-align:center}
+#login img{width:72px;height:72px;border-radius:20px;margin:0 auto 14px}
+#login h1{margin:0 0 6px;font-size:24px}
+#login p{margin:0 0 20px;color:var(--muted)}
+#pin{width:100%;height:60px;text-align:center;font-size:30px;letter-spacing:12px;border-radius:18px;border:1px solid var(--line);background:rgba(0,0,0,.35);outline:none}
+#pin:focus{border-color:var(--accent)}
+#go{margin-top:14px;width:100%;height:52px;border-radius:26px;background:var(--accent);color:#03140c;font-weight:700;font-size:16px}
+#err{color:#ff8a8a;min-height:22px;margin-top:10px;font-size:14px}
+.overlay{position:fixed;inset:0;z-index:4;display:none;place-items:center;background:rgba(8,8,10,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.overlay .box{width:min(92vw,420px);padding:28px 24px;text-align:center}
+.overlay h2{margin:6px 0 2px;font-size:22px}
+.overlay p{margin:6px 0 14px;line-height:1.45}
+.overlay .muted{color:var(--muted);font-size:14px;margin:0 0 10px}
+.offic{font-size:44px}
+.btn{width:100%;height:50px;border-radius:25px;background:var(--accent);color:#03140c;font-weight:700;font-size:15px}
+.btn:disabled{opacity:.6;cursor:default}
+.lnk{margin-top:14px;color:var(--muted);font-size:14px;text-decoration:underline}
+.brand .out{margin-left:8px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:underline;display:none}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);opacity:0;z-index:6;padding:12px 18px;border-radius:16px;background:rgba(20,20,22,.92);border:1px solid var(--line);transition:all .3s;pointer-events:none}
+#toast.on{transform:translate(-50%,0);opacity:1}
+.upnext{width:min(100%,520px);margin-top:18px;display:none}
+@media (max-width:860px){.now{padding-top:44px}.art{width:min(62vw,34vh)}.meta{margin-top:14px}.vol{display:none}}
+/* Se puede deslizar siempre: en pantallas estrechas o bajas la página entera se desplaza. */
+.now{overflow-y:auto;overflow-x:hidden;justify-content:safe center;padding-top:56px;scrollbar-width:none}
+.now::-webkit-scrollbar{display:none}
+.pane{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.shelf{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+@media (max-width:860px),(max-height:620px){
+  html,body{height:auto;min-height:100%;overflow-y:auto;overflow-x:hidden}
+  .app{height:auto;min-height:100dvh}
+  .now{overflow:visible}
+  .side{height:78vh;height:78dvh}
+}
+@media (max-height:620px) and (min-width:861px){.app{grid-template-columns:minmax(300px,40%) 1fr}.side{height:calc(100dvh - 48px);position:sticky;top:24px}.art{width:min(100%,52vh,420px)}}
+/* Dónde suena */
+.modes{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);margin-bottom:18px;width:min(100%,520px)}
+.mode{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 10px;border-radius:10px;color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap}
+.mode svg{width:18px;height:18px;fill:currentColor;flex:none}
+.mode.on{background:rgba(255,255,255,.14);color:var(--fg)}
+.art.web{background:#000;overflow:hidden}
+.art.web iframe{width:100%;height:100%;border:0;display:block}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 4px 12px}
+.chip{padding:8px 14px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+.chip.on{background:var(--fg);color:#000;border-color:transparent}
+.sugg{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 4px 12px}
+.sugg button{padding:7px 12px;border-radius:16px;background:rgba(255,255,255,.08);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px;padding:0 6px}
+.grid .card{width:auto}.grid .card .im{width:100%;height:auto;aspect-ratio:1}
+.dev{padding:18px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--line);margin:0 4px 14px}
+.dev h3{margin:0 0 2px;font-size:20px}
+.dev .muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 4px 14px}
+.stat{padding:14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.stat b{display:block;font-size:20px;margin-top:2px}
+.stat span{color:var(--muted);font-size:12px}
+.batt{height:8px;border-radius:8px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden}
+.batt i{display:block;height:100%;background:var(--accent);border-radius:8px}
+.note{margin:0 6px 12px;padding:12px 14px;border-radius:14px;background:rgba(25,195,125,.12);color:#c9f7e2;font-size:13px;line-height:1.45}
+.capt{margin:16px 0 8px !important;font-size:14px}
+.caprow{display:flex;gap:10px;align-items:center;justify-content:center}
+.capimg{width:220px;height:80px;border-radius:14px;overflow:hidden;background:#16161a}
+.capimg svg{display:block;width:100%;height:100%}
+.capnew{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);font-size:20px}
+#capin{width:100%;height:52px;margin-top:10px;text-align:center;font-size:24px;letter-spacing:10px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.35);outline:none}
+#capin:focus{border-color:var(--accent)}
+/* Voz */
+.mic{position:fixed;right:22px;bottom:22px;z-index:3;width:64px;height:64px;border-radius:50%;background:var(--accent);color:#03140c;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .2s}
+.mic svg{width:30px;height:30px;fill:currentColor}
+.mic.on{animation:pulse 1.1s ease-in-out infinite;background:#ff5a5f;color:#fff}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.heard{position:fixed;right:96px;bottom:34px;z-index:3;max-width:min(70vw,520px);padding:10px 16px;border-radius:16px;background:rgba(20,20,22,.92);border:1px solid var(--line);font-size:15px;display:none}
+/* Pantalla completa / modo coche: carátula grande, mandos grandes y la línea de la letra */
+.fsb{flex:none;width:40px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.fsb:hover{background:rgba(255,255,255,.1);color:var(--fg)}
+.fsb svg{width:22px;height:22px;fill:currentColor}
+body.fs .side{display:none}
+body.fs .app{grid-template-columns:1fr;max-width:1100px;margin:0 auto}
+body.fs .now{flex-direction:row;gap:5vw;align-items:center;justify-content:center;padding-top:72px}
+body.fs .modes{position:absolute;top:70px;left:50%;transform:translateX(-50%)}
+body.fs .art{width:min(44vw,70vh,620px)}
+body.fs .meta{width:min(46vw,620px);margin-top:0}
+body.fs .title{font-size:clamp(28px,3.6vw,48px)}
+body.fs .artist{font-size:22px}
+body.fs .ib.big{width:96px;height:96px}
+body.fs .ib.big svg{width:46px;height:46px}
+body.fs .ib{width:64px;height:64px}
+body.fs .ib svg{width:34px;height:34px}
+.fsline{display:none;margin-top:18px;min-height:2.6em;font-size:clamp(20px,2.4vw,30px);font-weight:700;line-height:1.3;opacity:.9}
+body.fs .fsline{display:block}
+body.fs .vol{display:flex}
+@media (max-width:860px){body.fs .now{flex-direction:column;gap:18px}body.fs .art{width:min(70vw,40vh)}body.fs .meta{width:100%}}
+.grip{width:26px;align-self:stretch;display:grid;place-items:center;color:var(--muted);cursor:grab;touch-action:none;flex:none;margin-right:-4px}
+.grip svg{width:18px;height:18px;fill:currentColor}
+.row.dragging{background:rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.4);position:relative;z-index:2}
+.hmeta{color:var(--muted);font-size:13px;font-weight:500}
+.qsep{margin:14px 10px 6px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.qfoot{display:flex;gap:8px;flex-wrap:wrap;margin:14px 6px 4px}
+.qpast{width:calc(100% - 12px);text-align:left;cursor:pointer;color:var(--fg)}
+.dim .row{opacity:.6}
+.pane{padding-bottom:96px}
+.trow{display:flex;align-items:center;gap:6px}.tcol{flex:1;min-width:0}
+#fav svg{fill:none;stroke:currentColor;stroke-width:2}#fav.on{color:#ff5a7a}#fav.on svg{fill:currentColor}
+#ytlink{color:var(--muted)}
+.upnext{margin-top:6px;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+.upnext b{color:var(--fg);font-weight:600}
+.bar .fill{background:var(--dyn2,#fff)}
+.row.cur{background:color-mix(in srgb,var(--dyn,#19c37d) 22%,transparent)}
+.lyr p.on{color:var(--dyn2,#fff)}
+.hist{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 4px 12px}
+.hist button{padding:7px 12px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#ytwrap{display:none;width:100%;height:100%}#ytwrap iframe{width:100%;height:100%;border:0;display:block}.art.web #ytwrap{display:block}.art.web #artnote,.art:not(.empty) #artnote{display:none}.art.web{background:#000 !important;overflow:hidden;transform:none}
+
+/* 2.14 · Fondo vivo: malla de colores de la carátula que se mueve despacio (solo mientras suena) */
+#mesh{position:fixed;inset:-25%;z-index:0;pointer-events:none;opacity:.5;filter:blur(70px) saturate(1.3);will-change:transform;background:radial-gradient(38% 38% at 22% 28%,var(--dyn,rgba(25,195,125,.45)),transparent 70%),radial-gradient(32% 32% at 78% 22%,var(--dyn3,rgba(80,90,255,.3)),transparent 70%),radial-gradient(42% 42% at 62% 82%,var(--dyn4,rgba(255,80,140,.22)),transparent 70%);animation:mesh 32s ease-in-out infinite alternate}
+@keyframes mesh{0%{transform:rotate(0deg) scale(1)}35%{transform:rotate(28deg) scale(1.18) translate(4%,-3%)}70%{transform:rotate(-12deg) scale(1.06) translate(-4%,3%)}100%{transform:rotate(18deg) scale(1.12) translate(2%,4%)}}
+#bg{animation:breathe 26s ease-in-out infinite alternate;will-change:transform}
+@keyframes breathe{from{transform:scale(1) rotate(0deg)}to{transform:scale(1.14) rotate(5deg)}}
+body.paused #mesh,body.paused #bg{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){#mesh,#bg{animation:none}}
+/* 2.14 · Liquid Glass con más detalle: borde que capta la luz (sigue al ratón), reflejo, grosor y relieve */
+.glass{position:relative;isolation:isolate;background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.035) 45%,rgba(255,255,255,.06));border-color:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),0 24px 70px rgba(0,0,0,.38);backdrop-filter:blur(34px) saturate(1.7) brightness(1.04);-webkit-backdrop-filter:blur(34px) saturate(1.7) brightness(1.04)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:linear-gradient(var(--la,135deg),rgba(255,255,255,.6),rgba(255,255,255,.07) 38%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.3));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:2}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(55% 38% at var(--gx,25%) 0%,rgba(255,255,255,.12),transparent 72%),linear-gradient(180deg,transparent 88%,rgba(255,255,255,.05));pointer-events:none;z-index:2}
+.modes,.tabs,.search,#toast,.heard,.dev,.stat,.sleepmenu,.topart{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.18),0 8px 24px rgba(0,0,0,.16)}
+.mode.on,.tab.on{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.09));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.15),0 4px 14px rgba(0,0,0,.2)}
+.chip,.pill,.hist button,.sugg button{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.12)}
+.ib,.chip,.pill,.mode,.tab,.btn,.mic,#go{transition:transform .38s cubic-bezier(.3,1.7,.45,1),background .2s,color .2s,opacity .2s,box-shadow .2s}
+.ib:active,.chip:active,.pill:active,.mode:active,.tab:active,.btn:active,.mic:active,#go:active{transform:scale(.92)}
+.ib.big{box-shadow:inset 0 -3px 8px rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.9),0 10px 30px rgba(0,0,0,.35),0 0 44px color-mix(in srgb,var(--dyn,#ffffff) 38%,transparent)}
+.art{box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px color-mix(in srgb,var(--dyn,#000) 30%,transparent),inset 0 0 0 1px rgba(255,255,255,.08)}
+/* Letra palabra a palabra (karaoke) */
+.lyr p .w{transition:color .25s,text-shadow .25s}
+.lyr p.on{color:var(--fg)}
+.lyr p.on .w{color:rgba(255,255,255,.4)}
+.lyr p.on .w.lit{color:var(--dyn2,#fff);text-shadow:0 0 22px color-mix(in srgb,var(--dyn2,#fff) 50%,transparent)}
+.lyr p.on .w.sing{color:transparent;background:linear-gradient(90deg,var(--dyn2,#fff) var(--p,0%),rgba(255,255,255,.4) calc(var(--p,0%) + 6%));-webkit-background-clip:text;background-clip:text}
+.lyr p.r{text-align:right;transform-origin:right center}
+.lyr p small{display:block;font-size:.6em;font-weight:600;font-style:italic;opacity:.75;margin-top:2px}
+/* Temporizador */
+.trow{position:relative}
+#sleepb{position:relative}#sleepb.on{color:var(--dyn2,var(--accent2))}
+#sleepb i{position:absolute;top:0;right:-2px;font-style:normal;font-size:10px;font-weight:800;background:var(--dyn2,var(--accent2));color:#000;border-radius:8px;padding:0 4px;display:none}
+#sleepb.on i{display:block}
+.sleepmenu{position:absolute;z-index:5;right:0;top:46px;display:none;flex-wrap:wrap;gap:8px;width:270px;padding:12px;border-radius:18px;background:rgba(24,24,28,.92);border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.sleepmenu.on{display:flex}
+.sleepmenu .k{width:100%;color:var(--muted);font-size:12px;font-weight:600}
+.privl{display:block;margin-top:14px;text-align:center;font-size:12px;color:var(--muted);text-decoration:none}.privl:hover{color:var(--fg)}
+/* Cuenta de YouTube Music */
+.acct{display:flex;align-items:center;gap:14px;margin:6px 4px 4px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,rgba(255,0,60,.16),rgba(255,255,255,.05));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.acct .av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ff2d55,#ff7a45);font-weight:800;font-size:18px;color:#fff;flex:none}
+.acct b{display:block;font-size:16px}.acct small{color:var(--muted);font-size:12.5px}
+.acct.off{background:rgba(255,255,255,.05)}.acct.off .av{background:rgba(255,255,255,.12)}
+/* Tu resumen */
+.hero{margin:4px 4px 14px;padding:22px;border-radius:26px;position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--dyn,#19c37d) 78%,#000),color-mix(in srgb,var(--dyn3,#5b4bff) 68%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 18px 50px rgba(0,0,0,.35)}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 20% 0%,rgba(255,255,255,.22),transparent 70%);pointer-events:none}
+.hero .k{opacity:.85;font-weight:600}
+.hero .big{font-size:clamp(44px,7vw,72px);font-weight:900;line-height:1;letter-spacing:-1px;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.hpills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hpills span{padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.16);font-size:12px}
+.hpills b{display:block;font-size:17px}
+.streak{margin-top:12px;font-weight:600}
+.topart{display:flex;align-items:center;gap:16px;margin:0 4px 14px;padding:14px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid var(--line);cursor:pointer}
+.topart .im{width:84px;height:84px;border-radius:50%;background:var(--card2) center/cover;flex:none}
+.topart small{color:var(--dyn2,var(--accent2));font-weight:700}
+.topart b{display:block;font-size:22px}
+.rank{width:28px;text-align:center;font-weight:900;font-size:18px;color:var(--muted);flex:none}
+.rank.top{color:var(--dyn2,var(--accent2))}
+.hours{display:flex;align-items:flex-end;gap:3px;height:96px;margin:0 6px}
+.hours i{flex:1;border-radius:6px 6px 2px 2px;background:color-mix(in srgb,var(--dyn2,#5df2b0) 40%,transparent);min-height:4px;transition:height .6s}
+.hours i.pk{background:var(--dyn2,#5df2b0)}
+.hlab{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin:4px 6px 0}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="mesh"></div><div id="shade"></div>
+
+<!-- Para buscadores y lectores de pantalla -->
+<div class="sr">
+  <h1>ZeroPlayer Web Player: mando y reproductor de música para el coche</h1>
+  <p>Abre esta página en el navegador del coche (por ejemplo, un Tesla), en una tablet o en el ordenador y empareja tu móvil con ZeroPlayer escribiendo un código de 6 cifras.</p>
+  <h2>Dos formas de escuchar</h2>
+  <p>Música en el navegador: YouTube Music suena en el propio navegador del coche, con cola, radio y letras sincronizadas. Música del móvil por Bluetooth: el móvil reproduce tu biblioteca o YouTube Music y el coche la recibe por Bluetooth, mientras la pantalla hace de mando.</p>
+  <h2>Funciones</h2>
+  <p>Buscador de YouTube Music, recomendaciones y tu mix, biblioteca del móvil por canciones, álbumes, artistas y listas, letras sincronizadas, cola, volumen, temporizador de apagado y estado del móvil (batería, red y Bluetooth). Gratis, sin anuncios y sin cuentas.</p>
+  <p><a href="https://zeroplayer.pages.dev/">ZeroPlayer, reproductor de vídeo y música para Android y Windows</a></p>
+</div>
+
+<div id="login">
+  <div class="box glass">
+    <img src="icon.png" alt="ZeroPlayer">
+    <h1>ZeroPlayer</h1>
+    <p id="lp"></p>
+    <input id="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" aria-label="Código">
+    <div id="cap" style="display:none">
+      <p id="capt" class="capt"></p>
+      <div class="caprow"><div id="capimg" class="capimg"></div><button id="capnew" class="capnew" aria-label="Otra imagen">↻</button></div>
+      <input id="capin" inputmode="numeric" maxlength="4" placeholder="····" aria-label="Captcha">
+    </div>
+    <button id="go"></button>
+    <div id="err"></div>
+    <a class="privl" href="https://zeroplayer.pages.dev/privacy/" target="_blank" rel="noopener">Privacidad · Privacy</a>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <section class="now">
+    <div class="brand"><img src="icon.png" alt=""><span>ZeroPlayer</span><span class="dot" id="dot"></span><button class="out" id="out"></button></div>
+    <div class="modes" id="modes">
+      <button class="mode" data-m="phone"><svg viewBox="0 0 24 24"><path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2Zm0 18H7V5h10v14Z"/></svg><span id="mPhone"></span></button>
+      <button class="mode" data-m="web"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5v2h8v-2h5a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm0 14H3V5h18v12Z"/></svg><span id="mWeb"></span></button>
+      <button class="fsb" id="fsb" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" id="fsicon"><path d="M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z"/></svg></button>
+    </div>
+    <div class="art empty paused" id="art"><span id="artnote">♪</span><div id="ytwrap"><div id="ytp"></div></div></div>
+    <div class="meta">
+      <div class="trow"><div class="tcol"><div class="title" id="title"></div><div class="artist" id="artist"></div></div>
+        <a class="ib small" id="ytlink" target="_blank" rel="noopener" title="Abrir en YouTube Music" aria-label="YouTube Music"><svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7ZM14 3v2h3.6l-9.8 9.8 1.4 1.4L19 6.4V10h2V3h-7Z"/></svg></a>
+        <button class="ib small" id="fav" title="Me gusta" aria-label="Me gusta"><svg viewBox="0 0 24 24"><path d="m12 21.4-1.5-1.3C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1A6 6 0 0 1 16.5 3C19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.5 11.6L12 21.4Z"/></svg></button>
+        <button class="ib small" id="sleepb" title="Temporizador" aria-label="Temporizador"><svg viewBox="0 0 24 24"><path d="M12.3 2a10 10 0 1 0 9.7 12.4A8 8 0 0 1 12.3 2Z"/></svg><i id="sleepn"></i></button>
+        <div class="sleepmenu" id="sleepmenu"></div></div>
+      <div class="upnext" id="upnext"></div>
+      <div class="bar" id="bar"><div class="track"></div><div class="fill" id="fill"></div><div class="knob" id="knob"></div></div>
+      <div class="times"><span id="tpos">0:00</span><span id="tdur">0:00</span></div>
+      <div class="controls">
+        <button class="ib small" id="shuffle" aria-label="Aleatorio"><svg viewBox="0 0 24 24"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2 1.4-1.4ZM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4h-5.5Zm.3 9.4-1.4 1.4 3.1 3.1-2 2.1H20v-5.5l-2 2-3.2-3.1Z"/></svg></button>
+        <button class="ib" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+        <button class="ib big" id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24" id="playicon"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="ib" id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+        <button class="ib small" id="repeat" aria-label="Repetir"><svg viewBox="0 0 24 24" id="repicon"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7Zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4Z"/></svg></button>
+      </div>
+      <div class="fsline" id="fsline"></div>
+      <div class="vol"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4Z"/></svg><input type="range" id="vol" min="0" max="100" value="50" aria-label="Volumen"></div>
+    </div>
+  </section>
+
+  <section class="side glass">
+    <div class="tabs" id="tabs"></div>
+    <div class="pane" id="pane"></div>
+  </section>
+</div>
+<div id="toast"></div>
+<button class="mic" id="mic" aria-label="Órdenes de voz"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2Z"/></svg></button>
+<div class="heard" id="heard"></div>
+<div id="off" class="overlay">
+  <div class="box glass">
+    <div class="offic">📴</div>
+    <h2 id="offdev"></h2>
+    <p class="muted" id="offseen"></p>
+    <p id="offtxt"></p>
+    <button id="offwake" class="btn"></button>
+    <button id="offweb" class="btn" style="margin-top:10px;background:rgba(255,255,255,.14);color:var(--fg)"></button>
+    <button id="offforget" class="lnk"></button>
+  </div>
+</div>
+<noscript><p style="position:relative;z-index:9;padding:24px">ZeroPlayer Web Player necesita JavaScript.</p></noscript>
+<script>
+const es = (navigator.language || 'es').toLowerCase().startsWith('es');
+if (!es) document.documentElement.lang = 'en';
+const T = (a, b) => es ? a : b;
+const $ = id => document.getElementById(id);
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+
+// Dos sitios: servida por el propio móvil (puerto 8642…, con PIN) o por internet (zeroplayer.pages.dev/web-player, con código).
+const RELAY = (+location.port >= 8642 && +location.port <= 8650) ? null : 'api';
+const KEY = RELAY ? 'zpToken' : 'zpPin';
+let PIN = ls.get(KEY, '');
+const qp = new URLSearchParams(location.search);
+if (!RELAY && qp.get('pin')) { PIN = qp.get('pin'); ls.set(KEY, PIN); history.replaceState(null, '', location.pathname); }
+const QCODE = RELAY ? (qp.get('code') || '').replace(/\D/g, '') : '';
+if (QCODE) history.replaceState(null, '', location.pathname);
+
+const ICONS = {
+  play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>',
+  rep: '<path d="M7 7h10v3l4-4-4-4v3H5v6h2V7Zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4Z"/>',
+  rep1: '<path d="M7 7h10v3l4-4-4-4v3H5v6h2V7Zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4Zm-4-2V9h-1l-2 1v1h1.5v4H13Z"/>',
+  next: '<path d="M14 10H2v2h12v-2Zm0-4H2v2h12V6ZM2 16h8v-2H2v2Zm19.5-4.5L23 13l-7 7-4.5-4.5L13 14l3 3 5.5-5.5Z"/>',
+  radio: '<path d="M3.2 6.3A2 2 0 0 0 2 8v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H8.3l8.3-3.4L15.9 1 3.2 6.3ZM7 20a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm13-8h-2v-2h-2v2H4V8h16v4Z"/>',
+  add: '<path d="M14 10H3v2h11v-2Zm0-4H3v2h11V6Zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4ZM3 16h7v-2H3v2Z"/>',
+  del: '<path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/>',
+  back: '<path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/>',
+  search: '<path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 9.5 16a6.5 6.5 0 0 0 4.2-1.6l.3.3v.8l5 5 1.5-1.5-5-5Zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z"/>',
+};
+const svg = k => `<svg viewBox="0 0 24 24">${ICONS[k]}</svg>`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = ms => { ms = Math.max(0, ms | 0); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`; };
+const artUrl = a => !a ? '' : !a.startsWith('/api/') ? a : RELAY ? `${RELAY}?a=art&t=${encodeURIComponent(PIN)}&p=${encodeURIComponent(a)}` : a + (a.includes('?') ? '&' : '?') + 'pin=' + encodeURIComponent(PIN);
+const bgImg = a => a ? `background-image:url("${artUrl(a).replace(/"/g, '%22')}")` : '';
+const big = (u, id) => u ? u.replace(/=w\d+-h\d+/, '=w544-h544').replace(/\/(default|mqdefault)\.jpg/, '/hqdefault.jpg') : (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '');
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+
+// ================================================================ Conexión con el móvil
+let offline = false;
+async function api(path, body) {
+  const r = RELAY
+    ? await fetch(RELAY + '?a=call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: PIN, path, body: body || null }) })
+    : await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Pin': PIN, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { showLogin(RELAY ? T('Vuelve a escribir el código', 'Enter the code again') : T('PIN incorrecto', 'Wrong PIN')); throw new Error('pin'); }
+  if (r.status === 503) { setOffline(true, await r.json().catch(() => ({}))); throw new Error('offline'); }
+  if (!r.ok) throw new Error('http' + r.status);
+  setOffline(false);
+  return r.json();
+}
+async function relay(a, body) {
+  const r = await fetch(RELAY + '?a=' + a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ t: PIN }, body || {})) });
+  return r.json().catch(() => ({}));
+}
+const needPhone = e => { if (e && e.message === 'offline') toast(T('El móvil no está conectado', 'The phone is offline')); };
+
+// Aviso de móvil desconectado (solo estorba si la música sale del móvil).
+const ago = s => { const m = Math.max(0, Math.round((Date.now() / 1000 - s) / 60)); return m < 1 ? T('hace un momento', 'just now') : m < 60 ? T(`hace ${m} min`, `${m} min ago`) : m < 1440 ? T(`hace ${Math.round(m / 60)} h`, `${Math.round(m / 60)} h ago`) : T(`hace ${Math.round(m / 1440)} días`, `${Math.round(m / 1440)} days ago`); };
+let offInfo = {};
+function setOffline(v, info) {
+  offline = v;
+  $('dot').className = v ? 'dot off' : 'dot';
+  if (v) offInfo = info || offInfo;
+  drawOffline();
+}
+function drawOffline() {
+  const box = $('off');
+  if (!offline || MODE === 'web' || !started) { box.style.display = 'none'; return; }
+  if (!RELAY) { box.style.display = 'none'; toast(T('El móvil no está conectado', 'The phone is offline')); return; }
+  $('offdev').textContent = offInfo.device || T('Tu móvil', 'Your phone');
+  $('offseen').textContent = offInfo.seen ? T('Visto por última vez ', 'Last seen ') + ago(offInfo.seen) : '';
+  $('offwake').textContent = offInfo.waking ? T('Pedido enviado: el móvil lo comprobará en unos minutos…', 'Request sent: the phone will check in a few minutes…') : T('Encender desde aquí', 'Turn on from here');
+  $('offwake').disabled = !!offInfo.waking;
+  box.style.display = 'grid';
+}
+
+// ================================================================ Entrada (PIN local o código por internet)
+$('lp').textContent = RELAY
+  ? T('Escribe el código que aparece en ZeroPlayer › Ajustes › Control remoto web › Desde internet', 'Enter the code shown in ZeroPlayer › Settings › Web remote › From the internet')
+  : T('Escribe el PIN que aparece en Ajustes › Control remoto web de tu móvil', 'Enter the PIN shown in Settings › Web remote on your phone');
+$('go').textContent = T('Conectar', 'Connect');
+function showLogin(msg) { $('login').style.display = 'grid'; $('err').textContent = msg || ''; if (RELAY) loadCaptcha(); setTimeout(() => ($('pin').value.length === 6 && RELAY ? $('capin') : $('pin')).focus(), 50); }
+// Captcha (solo por internet): unas cifras deformadas que hay que copiar para poder emparejar.
+let CAPID = '';
+async function loadCaptcha() {
+  $('cap').style.display = 'block'; $('capin').value = '';
+  $('capt').textContent = T('Escribe las 4 cifras de la imagen', 'Type the 4 digits in the picture');
+  try { const r = await fetch(RELAY + '?a=captcha', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); const j = await r.json(); CAPID = j.id || ''; $('capimg').innerHTML = j.svg || ''; }
+  catch (e) { $('capimg').textContent = ''; }
+}
+$('capnew').onclick = () => loadCaptcha();
+$('capin').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
+$('pin').addEventListener('input', () => { if (RELAY && $('pin').value.replace(/\D/g, '').length === 6) $('capin').focus(); });
+async function tryLogin() {
+  const typed = $('pin').value.replace(/\D/g, '');
+  if (RELAY) {
+    try {
+      if (typed.length !== 6) { $('err').textContent = T('El código tiene 6 cifras', 'The code has 6 digits'); return; }
+      const r = await fetch(RELAY + '?a=pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: typed, cid: CAPID, cans: $('capin').value }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.token) { PIN = j.token; ls.set(KEY, PIN); $('login').style.display = 'none'; start(); return; }
+      $('err').textContent = r.status === 429 ? T('Demasiados intentos. Espera unos minutos', 'Too many attempts. Wait a few minutes') : j.error === 'captcha' ? T('Las cifras de la imagen no coinciden', 'The picture digits don’t match') : T('Código incorrecto', 'Wrong code');
+      loadCaptcha();
+    } catch (e) { $('err').textContent = T('Sin conexión a internet', 'No internet connection'); }
+    return;
+  }
+  PIN = typed;
+  try { const r = await fetch('/api/check', { headers: { 'X-Pin': PIN } }); if (r.ok) { ls.set(KEY, PIN); $('login').style.display = 'none'; start(); } else $('err').textContent = r.status === 401 ? T('PIN incorrecto', 'Wrong PIN') : T('No se pudo conectar', 'Could not connect'); }
+  catch (e) { $('err').textContent = T('No se pudo conectar con el móvil', 'Could not reach the phone'); }
+}
+$('go').onclick = tryLogin;
+$('pin').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
+
+// ================================================================ Dónde suena: móvil (Bluetooth) o este navegador
+let MODE = ls.get('zpMode', 'phone') === 'web' ? 'web' : 'phone';
+$('mPhone').textContent = T('Móvil · Bluetooth', 'Phone · Bluetooth');
+$('mWeb').textContent = T('Este navegador', 'This browser');
+function drawModes() { document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.m === MODE)); }
+$('modes').onclick = e => { const m = e.target.closest('.mode')?.dataset.m; if (m && m !== MODE) setMode(m, true); };
+async function setMode(m, handoff) {
+  const prev = MODE; MODE = m; ls.set('zpMode', m); drawModes();
+  if (m === 'web') {
+    $('art').classList.add('web'); $('art').classList.remove('empty');
+    // Lo que sonaba en el móvil (si era de YouTube Music) sigue aquí, en el mismo punto.
+    if (handoff && S && S.has && S.ytm) {
+      const t = { id: S.ytm, t: S.title, a: S.artist, al: S.album, th: S.art && !S.art.startsWith('/api/') ? S.art : '', d: Math.round((S.dur || 0) / 1000) };
+      const at = pos();
+      if (S.playing) cmd('pause');
+      W.q = [t]; W.i = 0; W.resumeAt = at; saveWeb();
+      await webPlay(0);
+      fillRadio();
+      toast(T('Ahora suena en este navegador', 'Now playing in this browser'));
+    } else {
+      if (handoff && S && S.playing) { cmd('pause'); toast(T('El móvil se ha pausado. Elige algo de YouTube Music', 'Phone paused. Pick something from YouTube Music')); }
+      await ensurePlayer().catch(() => {});
+      if (W.i >= 0 && W.q[W.i] && W.yt && !W.loaded) { W.yt.cueVideoById(W.q[W.i].id); W.loaded = W.q[W.i].id; }
+    }
+  } else {
+    $('art').classList.remove('web');
+    const t = webTrack();
+    const wasPlaying = W.yt && W.state === 1;
+    if (W.yt) try { W.yt.pauseVideo(); } catch (e) {}
+    if (handoff && t && wasPlaying) {
+      try { await api('/api/ytm/play', { tracks: W.q.slice(W.i), start: 0 }); toast(T('Ahora suena en el móvil', 'Now playing on the phone')); } catch (e) { needPhone(e); }
+    }
+    poll1();
+  }
+  drawOffline(); render();
+  if (prev !== m) showTab();
+}
+
+// ================================================================ Motor del móvil
+let S = null, lastAt = 0, dragging = false, lastKey = '', volTouch = 0, lastArt = '';
+/**
+ * Se queda con el estado más nuevo (por la hora del móvil) y compensa lo que tardó en llegar: así la barra y la
+ * letra van a la par aunque la conexión tenga retraso.
+ */
+function takeState(n) {
+  if (!n || n.has === undefined) return false;
+  if (S && S.t && n.t && n.t < S.t) return false;
+  S = n;
+  const drift = n.t ? Date.now() - n.t : 0;
+  lastAt = performance.now() - (drift > 0 && drift < 4000 ? drift : 0);
+  return true;
+}
+async function poll() {
+  try { if (takeState(await api('/api/state')) && MODE === 'phone') render(); }
+  catch (e) { if (e.message !== 'pin' && e.message !== 'offline') $('dot').className = 'dot off'; }
+  setTimeout(poll, document.hidden ? 5000 : MODE === 'web' ? 5000 : 1000);
+}
+async function poll1() { try { takeState(await api('/api/state')); render(); } catch (e) {} }
+async function cmd(a, extra) { try { const r = await api('/api/cmd', Object.assign({ a }, extra || {})); takeState(r); render(); } catch (e) { needPhone(e); } }
+
+// ================================================================ Motor del navegador (YouTube Music en el propio navegador)
+const W = Object.assign({ q: [], i: -1, shuffle: false, repeat: 0, vol: 80 }, (() => { try { return JSON.parse(ls.get('zpWeb', '{}')); } catch (e) { return {}; } })());
+W.yt = null; W.state = -1; W.loaded = null; W.hist = W.hist || []; if (W.auto === undefined) W.auto = true;
+function saveWeb() {
+  // Se guardan como mucho 60 ya sonadas y 300 por sonar (el índice se ajusta).
+  const cut = Math.max(0, W.i - 60);
+  if (cut) { W.q = W.q.slice(cut); W.i -= cut; }
+  if (W.q.length > W.i + 301) W.q = W.q.slice(0, W.i + 301);
+  ls.set('zpWeb', JSON.stringify({ q: W.q, i: W.i, shuffle: W.shuffle, repeat: W.repeat, vol: W.vol, auto: W.auto, hist: W.hist.slice(-200) }));
+}
+
+// ================================================================ Cerebro de la cola (igual que en la app)
+const plain = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const NOISE = /\s*[([][^)\]]*(official|video|audio|lyric|letra|remaster|visualizer|hd|4k|live|en vivo|en directo|version|versión|explicit|clean|mono|stereo)[^)\]]*[)\]]/ig;
+const FEAT = /\s+(feat\.?|ft\.?|with|con|x)\s+.*$/i;
+const mainArtist = a => plain((a || '').split(/[,&·]/)[0].replace(/\s*-\s*Topic$/i, '').replace(FEAT, ''));
+const songKey = t => plain((t.t || t.title || '').replace(NOISE, '').replace(FEAT, '').split(' - ')[0]) + '|' + mainArtist(t.a ?? t.artist);
+/** Aleatorio que reparte los artistas: no salen dos del mismo seguidas si se puede evitar. */
+function smartShuffle(items) {
+  const pool = items.slice().sort(() => Math.random() - .5), out = [], last = [];
+  while (pool.length) {
+    const counts = {}; pool.forEach(x => { const a = mainArtist(x.a ?? x.artist); counts[a] = (counts[a] || 0) + 1; });
+    let ok = pool.map((x, i) => i).filter(i => !last.includes(mainArtist(pool[i].a ?? pool[i].artist)));
+    if (!ok.length) ok = pool.map((x, i) => i);
+    const weighted = []; ok.forEach(i => { for (let k = 0; k < Math.min(4, counts[mainArtist(pool[i].a ?? pool[i].artist)]); k++) weighted.push(i); });
+    const x = pool.splice(weighted[Math.floor(Math.random() * weighted.length)], 1)[0];
+    out.push(x); last.push(mainArtist(x.a ?? x.artist)); if (last.length > 2) last.shift();
+  }
+  return out;
+}
+/**
+ * Junta varias radios en una tanda: sin repetidas (ni otras versiones de la misma), sin lo que ya está en la cola ni
+ * lo escuchado hace poco (si hay alternativas), sin vídeos ni cortes raros, y repartiendo artistas.
+ */
+function radioBatch(lists, limit = 20, maxPerArtist = 3) {
+  const merged = [], pos = lists.map(() => 0);
+  while (lists.some((l, i) => pos[i] < l.length)) lists.forEach((l, li) => { for (let k = 0; k < (li === 0 ? 2 : 1); k++) { if (l[pos[li]]) merged.push(l[pos[li]]); pos[li]++; } });
+  const ids = new Set(W.q.map(x => x.id)), keys = new Set(W.q.map(songKey)), recent = new Set(W.hist.slice(-80));
+  const good = merged.filter(t => !t.v && (!t.d || (t.d >= 60 && t.d <= 720)) && !ids.has(t.id) && ids.add(t.id) && !keys.has(songKey(t)) && keys.add(songKey(t)));
+  const pool = good.filter(t => !recent.has(t.id)).concat(good.filter(t => recent.has(t.id)));
+  const per = {}, out = [], tail = W.q.slice(-2).map(x => mainArtist(x.a));
+  while (out.length < limit && pool.length) {
+    let i = pool.findIndex(t => { const a = mainArtist(t.a); return !tail.includes(a) && (per[a] || 0) < maxPerArtist; });
+    if (i < 0) i = pool.findIndex(t => (per[mainArtist(t.a)] || 0) < maxPerArtist);
+    if (i < 0) break;
+    const t = pool.splice(i, 1)[0], a = mainArtist(t.a);
+    per[a] = (per[a] || 0) + 1; out.push(t); tail.push(a); if (tail.length > 2) tail.shift();
+  }
+  return out;
+}
+const webTrack = () => W.q[W.i];
+let ytLoading = null;
+function loadYT() {
+  if (window.YT && YT.Player) return Promise.resolve();
+  if (!ytLoading) ytLoading = new Promise((res, rej) => {
+    window.onYouTubeIframeAPIReady = res;
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = rej; document.head.appendChild(s);
+  });
+  return ytLoading;
+}
+async function ensurePlayer() {
+  await loadYT();
+  if (W.yt) return;
+  await new Promise(res => {
+    W.yt = new YT.Player('ytp', {
+      width: '100%', height: '100%',
+      playerVars: { autoplay: 1, controls: 0, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0, disablekb: 1, origin: location.origin },
+      events: {
+        onReady: () => { try { W.yt.setVolume(W.vol); } catch (e) {} res(); },
+        onStateChange: e => {
+          W.state = e.data;
+          if (e.data === 1) W.errs = 0;
+          if (e.data === 1 && W.resumeAt) { const at = W.resumeAt; W.resumeAt = 0; if (at > 3000) W.yt.seekTo(at / 1000, true); }
+          if (e.data === 0) { if (SLEEP.end) { SLEEP.end = false; toast(T('Temporizador: música parada. ¡Buenas noches!', 'Sleep timer: music stopped. Good night!')); } else webNext(true); }
+          render();
+        },
+        onError: () => {
+          // Si fallan muchas seguidas (p. ej. el navegador no deja reproducir YouTube), se para en vez de saltar sin fin.
+          W.errs = (W.errs || 0) + 1;
+          if (W.errs > 4) { W.errs = 0; toast(T('Este navegador no puede reproducir estas canciones. Prueba con «Móvil · Bluetooth».', 'This browser can’t play these songs. Try “Phone · Bluetooth”.')); render(); return; }
+          toast(T('Esta canción no se puede reproducir aquí; paso a la siguiente', 'This song can’t play here; skipping')); setTimeout(() => webNext(true), 800);
+        },
+      },
+    });
+  });
+}
+async function webPlay(i) {
+  if (!W.q[i]) return;
+  W.i = i;
+  W.hist.push(W.q[i].id); if (W.hist.length > 300) W.hist = W.hist.slice(-200);
+  saveWeb();
+  // Cuando quedan 2, se prepara ya la siguiente tanda (así no hay espera al acabar la cola).
+  if (W.auto && W.i >= W.q.length - 2 && !W.repeat) setTimeout(() => fillRadio(), 4000);
+  try { await ensurePlayer(); } catch (e) { toast(T('No se pudo cargar el reproductor de YouTube', 'Could not load the YouTube player')); return; }
+  W.yt.loadVideoById(W.q[i].id); W.loaded = W.q[i].id;
+  mediaSession(); render(); onTrackChange();
+}
+let filling = null;
+/** Añade canciones parecidas al final: radio de la última, de otra reciente de la cola y de una ya escuchada. */
+function fillRadio(limit = 20) {
+  if (filling) return filling;
+  const last = W.q[W.q.length - 1] || webTrack(); if (!last) return Promise.resolve(0);
+  const other = W.q.slice(Math.max(0, W.q.length - 9), -1).filter(x => x.id !== last.id);
+  const seeds = [last.id, other.length ? other[Math.floor(Math.random() * other.length)].id : null];
+  const heard = W.hist.slice(-40).filter(id => !seeds.includes(id));
+  if (heard.length) seeds.push(heard[Math.floor(Math.random() * heard.length)]);
+  filling = Promise.allSettled(seeds.filter(Boolean).map(id => api('/api/ytm/radio?id=' + encodeURIComponent(id))))
+    .then(rs => {
+      const lists = rs.map(r => r.status === 'fulfilled' ? (r.value.tracks || []) : []);
+      const more = radioBatch(lists, limit);
+      if (more.length) { W.q = W.q.concat(more.map(x => Object.assign({}, x, { auto: true }))); saveWeb(); if (tab === 'queue') showQueue(true); }
+      return more.length;
+    }).catch(() => 0).finally(() => { filling = null; });
+  return filling;
+}
+async function webNext(auto) {
+  if (auto && W.repeat === 2) { W.yt.seekTo(0, true); W.yt.playVideo(); return; }
+  if (W.i < W.q.length - 1) return webPlay(W.i + 1);
+  if (W.repeat === 1 && W.q.length) return webPlay(0);
+  // Al acabar la cola, sigue con canciones parecidas (radio), como en la app.
+  if (W.auto && await fillRadio()) return webPlay(W.i + 1);
+  render();
+}
+function webPrev() { if (W.yt && W.yt.getCurrentTime() > 4) W.yt.seekTo(0, true); else if (W.i > 0) webPlay(W.i - 1); }
+function webToggle() {
+  if (!W.yt || W.i < 0) { if (W.q.length) webPlay(Math.max(0, W.i)); else { toast(T('Elige algo en YouTube Music', 'Pick something in YouTube Music')); goTab('ytm'); } return; }
+  if (W.loaded !== webTrack()?.id) return webPlay(W.i);
+  if (W.state === 1) W.yt.pauseVideo(); else W.yt.playVideo();
+}
+/** Añade canciones a la cola del navegador: reproducir, a continuación, al final o radio. */
+async function webAdd(list, i, mode) {
+  const t = list[i]; if (!t) return;
+  const at = W.q.findIndex((x, k) => k > W.i && x.id === t.id);
+  if (mode === 'next') { if (at >= 0) W.q.splice(at, 1); W.q.splice(W.i + 1, 0, t); saveWeb(); toast(T('Se reproducirá a continuación', 'Will play next')); }
+  else if (mode === 'queue') { if (at >= 0) return toast(T('Ya está en la cola', 'Already in the queue')); W.q.splice(firstAutoIndex(), 0, t); saveWeb(); toast(T('Añadida a la cola', 'Added to queue')); }
+  else if (mode === 'radio') { W.q = [t]; W.i = 0; await webPlay(0); fillRadio(); toast(T('Radio iniciada', 'Radio started')); }
+  else {
+    // Sin repetidas (la misma canción en otra versión tampoco).
+    const seen = new Set(); W.q = list.filter((x, k) => k === i || !seen.has(songKey(x)) && seen.add(songKey(x)));
+    i = W.q.indexOf(list[i]);
+    if (W.shuffle) { const first = W.q.splice(i, 1)[0]; W.q = [first].concat(smartShuffle(W.q)); i = 0; }
+    await webPlay(i); if (W.q.length === 1) fillRadio();
+  }
+  if (tab === 'queue') showQueue(true);
+  if (W.i < 0 && W.q.length) render();
+}
+function mediaSession() {
+  if (!('mediaSession' in navigator)) return;
+  const t = MODE === 'web' ? webTrack() : null;
+  try {
+    if (t) navigator.mediaSession.metadata = new MediaMetadata({ title: t.t || '', artist: t.a || '', album: t.al || '', artwork: [{ src: big(t.th, t.id), sizes: '512x512', type: 'image/jpeg' }] });
+    navigator.mediaSession.setActionHandler('play', () => ctl.toggle());
+    navigator.mediaSession.setActionHandler('pause', () => ctl.toggle());
+    navigator.mediaSession.setActionHandler('nexttrack', () => ctl.next());
+    navigator.mediaSession.setActionHandler('previoustrack', () => ctl.prev());
+  } catch (e) {}
+}
+
+// ================================================================ Mandos (valen para los dos modos)
+const ctl = {
+  toggle() { if (MODE === 'web') return webToggle(); if (S) { S.playing = !S.playing; render(); } cmd('toggle'); },
+  next() { if (MODE === 'web') return webNext(false); if (S) { S.loading = true; render(); } cmd('next'); },
+  prev() { if (MODE === 'web') return webPrev(); cmd('prev'); },
+  seek(ms) { if (MODE === 'web') { W.yt && W.yt.seekTo(ms / 1000, true); return; } if (S) { S.pos = ms; lastAt = performance.now(); } cmd('seek', { ms }); },
+  shuffle() {
+    if (MODE !== 'web') return cmd('shuffle');
+    W.shuffle = !W.shuffle;
+    if (W.shuffle && W.i >= 0) W.q = W.q.slice(0, W.i + 1).concat(smartShuffle(W.q.slice(W.i + 1)));
+    saveWeb(); render(); if (tab === 'queue') showQueue(true);
+  },
+  repeat() { if (MODE !== 'web') return cmd('repeat'); W.repeat = (W.repeat + 1) % 3; saveWeb(); render(); },
+  volume(v) { if (MODE === 'web') { W.vol = v; saveWeb(); W.yt && W.yt.setVolume(v); return; } cmd('volume', { v }); },
+};
+$('play').onclick = () => ctl.toggle();
+$('next').onclick = () => ctl.next();
+$('prev').onclick = () => ctl.prev();
+$('shuffle').onclick = () => ctl.shuffle();
+$('repeat').onclick = () => ctl.repeat();
+$('vol').oninput = e => { volTouch = Date.now(); clearTimeout(window._vt); window._vt = setTimeout(() => ctl.volume(+e.target.value), 80); };
+
+/** Lo que suena ahora, venga del móvil o del navegador. */
+function nowInfo() {
+  if (MODE === 'web') {
+    const t = webTrack(), y = W.yt;
+    let dur = 0; try { dur = y ? y.getDuration() * 1000 : 0; } catch (e) {}
+    return { has: !!t, title: t?.t || '', artist: [t?.a, t?.al].filter(Boolean).join(' · '), art: t ? big(t.th, t.id) : '', playing: W.state === 1, loading: W.state === 3, dur: dur || (t?.d || 0) * 1000, shuffle: W.shuffle, repeat: W.repeat, volume: W.vol, key: t ? 'w:' + t.id + ':' + W.i : '' };
+  }
+  return S ? Object.assign({}, S, { artist: S.artist }) : { has: false };
+}
+function pos() {
+  if (MODE === 'web') { try { return W.yt ? W.yt.getCurrentTime() * 1000 : 0; } catch (e) { return 0; } }
+  if (!S) return 0; let p = S.pos; if (S.playing && !S.loading) p += performance.now() - lastAt; return Math.min(p, S.dur || p);
+}
+function render() {
+  const N = nowInfo();
+  const art = $('art');
+  const artKey = MODE + '|' + (N.art || '');
+  if (artKey !== lastArt) {
+    lastArt = artKey;
+    if (MODE === 'web') { art.style.backgroundImage = ''; $('bg').style.cssText = bgImg(N.art); }
+    else if (N.art) { art.style.cssText = bgImg(N.art); art.classList.remove('empty'); $('bg').style.cssText = bgImg(N.art); }
+    else { art.style.cssText = ''; art.classList.add('empty'); $('bg').style.cssText = ''; }
+    accentFrom(N.art);
+  }
+  // Lo siguiente que va a sonar y botones de la canción.
+  const nx = MODE === 'web' ? W.q[W.i + 1] : S?.upnext?.[0];
+  $('upnext').innerHTML = nx ? `${T('Siguiente', 'Next')}: <b>${esc(nx.t || nx.title)}</b>${(nx.a || nx.artist) ? ' · ' + esc(nx.a || nx.artist) : ''}` : '';
+  const fav = MODE === 'web' ? !!(webTrack() && W.favs?.some(x => x.id === webTrack().id)) : !!S?.fav;
+  $('fav').classList.toggle('on', fav); $('fav').style.visibility = N.has ? 'visible' : 'hidden';
+  const ytid = MODE === 'web' ? webTrack()?.id : S?.ytm;
+  $('ytlink').style.display = ytid ? 'grid' : 'none'; if (ytid) $('ytlink').href = 'https://music.youtube.com/watch?v=' + ytid;
+  art.classList.toggle('paused', !N.playing && MODE !== 'web');
+  $('title').textContent = N.has ? N.title : T('Nada sonando', 'Nothing playing');
+  $('artist').textContent = N.has ? (N.artist || (N.loading ? T('Cargando…', 'Loading…') : '')) : MODE === 'web'
+    ? T('Busca en YouTube Music y sonará en este navegador', 'Search YouTube Music and it will play in this browser')
+    : T('Elige algo de tu biblioteca o de YouTube Music', 'Pick something from your library or YouTube Music');
+  $('playicon').innerHTML = N.playing ? ICONS.pause : ICONS.play;
+  document.body.classList.toggle('paused', !N.playing);
+  drawSleep();
+  $('shuffle').classList.toggle('on', !!N.shuffle);
+  $('repeat').classList.toggle('on', N.repeat > 0);
+  $('repicon').innerHTML = N.repeat === 2 ? ICONS.rep1 : ICONS.rep;
+  if (Date.now() - volTouch > 1500 && N.volume != null) $('vol').value = N.volume;
+  document.title = N.has ? `${N.title} · ZeroPlayer` : 'ZeroPlayer Web Player';
+  if (N.key !== lastKey) { lastKey = N.key; onTrackChange(); }
+}
+function tick() {
+  if (!dragging) { const N = nowInfo(); const p = pos(), d = N.dur || 0; const f = d ? Math.min(100, p / d * 100) : 0; $('fill').style.width = f + '%'; $('knob').style.left = f + '%'; $('tpos').textContent = fmt(p); $('tdur').textContent = d ? '-' + fmt(d - p) : ''; }
+  syncLyrics();
+  requestAnimationFrame(tick);
+}
+setInterval(() => { if (MODE === 'web') { render(); webLogTick(); } sleepTick(); }, 1000);
+(() => {
+  const bar = $('bar');
+  const at = e => { const r = bar.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
+  const show = f => { $('fill').style.width = f * 100 + '%'; $('knob').style.left = f * 100 + '%'; $('tpos').textContent = fmt(f * (nowInfo().dur || 0)); };
+  bar.addEventListener('pointerdown', e => { if (!nowInfo().dur) return; dragging = true; bar.classList.add('drag'); bar.setPointerCapture(e.pointerId); show(at(e)); });
+  bar.addEventListener('pointermove', e => { if (dragging) show(at(e)); });
+  bar.addEventListener('pointerup', e => { if (!dragging) return; dragging = false; bar.classList.remove('drag'); ctl.seek(Math.round(at(e) * nowInfo().dur)); });
+})();
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); ctl.toggle(); }
+  else if (e.key === 'ArrowRight' && e.shiftKey) ctl.next();
+  else if (e.key === 'ArrowLeft' && e.shiftKey) ctl.prev();
+  else if (e.key === 'ArrowRight') ctl.seek(Math.round(pos() + 10000));
+  else if (e.key === 'ArrowLeft') ctl.seek(Math.max(0, Math.round(pos() - 10000)));
+});
+
+// ================================================================ Pestañas
+const TABS = [['queue', T('Cola', 'Queue')], ['lyrics', T('Letra', 'Lyrics')], ['ytm', 'YouTube Music'], ['lib', T('Biblioteca', 'Library')], ['stats', T('Resumen', 'Stats')], ['phone', T('Móvil', 'Phone')]];
+let tab = ls.get('zpTab', 'ytm');
+if (!TABS.some(t => t[0] === tab)) tab = 'ytm';
+function drawTabs() { $('tabs').innerHTML = TABS.map(([k, n]) => `<button class="tab ${k === tab ? 'on' : ''}" data-k="${k}">${esc(n)}</button>`).join(''); }
+$('tabs').onclick = e => { const k = e.target.closest('.tab')?.dataset.k; if (k) goTab(k); };
+function goTab(k) { tab = k; ls.set('zpTab', k); drawTabs(); showTab(); }
+function showTab() { const p = $('pane'); p.scrollTop = 0; p.onclick = null; p.classList.toggle('lm', tab === 'lyrics'); ({ queue: showQueue, lyrics: showLyrics, ytm: showYtm, lib: showLib, stats: showStats, phone: showPhone })[tab](); }
+function onTrackChange() { if (tab === 'queue') showQueue(true); if (tab === 'lyrics') showLyrics(); }
+const spin = () => '<div class="spin"></div>';
+let REG = {};
+const reg = o => { const k = 'k' + Math.random().toString(36).slice(2, 9); REG[k] = o; return k; };
+
+function rowHtml(o, i, extra) {
+  const th = o.art || o.th;
+  return `<div class="row ${extra?.cur ? 'cur' : ''}" data-i="${i}"${extra?.list ? ` data-l="${extra.list}"` : ''}>${extra?.grip ? grip : ''}<div class="th" ${th ? `style='${bgImg(th)}'` : ''}>${th ? '' : '♪'}</div><div class="tx"><div class="t1">${esc(o.title ?? o.t)}</div><div class="t2">${esc([o.artist ?? o.a, o.album ?? o.al].filter(Boolean).join(' · '))}</div></div>${extra?.acts || ''}${(o.dur || o.d) ? `<div class="du">${fmt(o.dur || o.d * 1000)}</div>` : ''}</div>`;
+}
+
+// ---------------------------------------------------------------- Cola
+/** Las que añades tú van antes de las que puso la radio automática. */
+function firstAutoIndex() { const k = W.q.findIndex((x, j) => j > W.i && x.auto); return k < 0 ? W.q.length : k; }
+let QV = { items: [], index: -1 }, showPast = false;
+const qActs = () => `<div class="acts"><button class="ib" data-act="playnext" title="${T('Poner a continuación', 'Play next')}">${svg('next')}</button><button class="ib" data-act="remove" title="${T('Quitar', 'Remove')}">${svg('del')}</button></div>`;
+const grip = '<div class="grip" title="Arrastrar"><svg viewBox="0 0 24 24"><path d="M9 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm0 7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm-1.5 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM18 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm-1.5 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm1.5 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"/></svg></div>';
+async function showQueue(keep) {
+  const p = $('pane'); if (!keep) p.innerHTML = spin();
+  let items, index;
+  if (MODE === 'web') { items = W.q; index = W.i; }
+  else { try { const q = await api('/api/queue'); items = q.items; index = q.index; } catch (e) { if (tab === 'queue') p.innerHTML = `<div class="empty">${T('El móvil no está conectado', 'The phone is offline')}</div>`; return; } }
+  if (tab !== 'queue' || drag) return;
+  QV = { items, index };
+  if (!items.length) { p.innerHTML = `<div class="empty">${MODE === 'web' ? T('La cola del navegador está vacía. Busca algo en YouTube Music.', 'The browser queue is empty. Search YouTube Music.') : T('La cola está vacía. Elige canciones en YouTube Music o en tu biblioteca.', 'The queue is empty. Pick songs from YouTube Music or your library.')}</div>`; return; }
+  const cur = items[index], next = items.slice(index + 1), past = items.slice(0, Math.max(0, index));
+  const mins = Math.round(next.reduce((a, x) => a + (x.dur || (x.d || 0) * 1000), 0) / 60000);
+  const autoAt = MODE === 'web' ? next.findIndex(x => x.auto) : -1;
+  const sc = p.scrollTop;
+  p.innerHTML =
+    (cur ? `<div class="h">${MODE === 'web' ? T('Sonando en este navegador', 'Playing in this browser') : T('Sonando en el móvil', 'Playing on the phone')}</div>` + rowHtml(cur, index, { cur: true }) : '') +
+    `<div class="h">${T('A continuación', 'Up next')} <span class="hmeta">${next.length ? next.length + ' · ' + (mins >= 60 ? Math.floor(mins / 60) + ' h ' + (mins % 60) + ' min' : mins + ' min') : ''}</span><span class="sp"></span>` +
+    (next.length > 1 ? `<button class="pill" data-q="shuffle">${T('Mezclar', 'Shuffle')}</button>` : '') + (next.length ? `<button class="pill" data-q="clear">${T('Vaciar', 'Clear')}</button>` : '') + `</div>` +
+    `<div id="qnext">` + next.map((o, k) => (k === autoAt ? `<div class="qsep">${T('Puestas por la radio automática', 'Added by autoplay radio')}</div>` : '') + rowHtml(o, index + 1 + k, { acts: qActs(), grip: true })).join('') + `</div>` +
+    (!next.length ? `<div class="empty" style="padding:18px">${T('No hay nada más en la cola.', 'Nothing else in the queue.')}</div>` : '') +
+    `<div class="qfoot">` +
+      (MODE === 'web' ? `<button class="chip ${W.auto ? 'on' : ''}" data-q="auto">${T('Radio automática', 'Autoplay radio')}: ${W.auto ? T('sí', 'on') : T('no', 'off')}</button>` : '') +
+      `<button class="chip" data-q="fill">+ ${T('Añadir canciones parecidas', 'Add similar songs')}</button></div>` +
+    (past.length ? `<button class="h qpast" data-q="past">${T('Ya sonaron', 'Played')} <span class="hmeta">${past.length}</span><span class="sp"></span>${showPast ? '▾' : '▸'}</button>` + (showPast ? `<div class="dim">` + past.map((o, k) => rowHtml(o, k)).reverse().join('') + `</div>` : '') : '');
+  if (keep) p.scrollTop = sc;
+  p.onclick = async e => {
+    const q = e.target.closest('[data-q]')?.dataset.q;
+    if (q === 'past') { showPast = !showPast; return showQueue(true); }
+    if (q === 'auto') { W.auto = !W.auto; saveWeb(); return showQueue(true); }
+    if (q === 'shuffle') { if (MODE === 'web') { W.q = W.q.slice(0, W.i + 1).concat(smartShuffle(W.q.slice(W.i + 1))); saveWeb(); showQueue(true); } else { await cmd('shufflenext'); setTimeout(() => showQueue(true), 400); } return toast(T('Mezclado, repartiendo artistas', 'Shuffled, spreading artists')); }
+    if (q === 'clear') { if (MODE === 'web') { W.q = W.q.slice(0, W.i + 1); saveWeb(); showQueue(true); } else { await cmd('clearnext'); setTimeout(() => showQueue(true), 400); } return; }
+    if (q === 'fill') {
+      toast(T('Buscando canciones parecidas…', 'Finding similar songs…'));
+      if (MODE === 'web') { const n = await fillRadio(15); toast(n ? T(`${n} canciones añadidas`, `${n} songs added`) : T('No he encontrado más', 'No more found')); }
+      else { await cmd('fill'); setTimeout(() => showQueue(true), 2500); }
+      return;
+    }
+    const r = e.target.closest('.row'); if (!r || e.target.closest('.grip')) return; const i = +r.dataset.i;
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'remove') {
+      if (MODE === 'web') { if (i === W.i) return; W.q.splice(i, 1); if (i < W.i) W.i--; saveWeb(); showQueue(true); }
+      else { r.remove(); await cmd('remove', { i }); setTimeout(() => showQueue(true), 300); }
+      return;
+    }
+    if (act === 'playnext') {
+      if (MODE === 'web') { const [x] = W.q.splice(i, 1); if (i < W.i) W.i--; delete x.auto; W.q.splice(W.i + 1, 0, x); saveWeb(); showQueue(true); }
+      else { await cmd('playnext', { i }); setTimeout(() => showQueue(true), 300); }
+      return toast(T('Se reproducirá a continuación', 'Will play next'));
+    }
+    MODE === 'web' ? webPlay(i) : cmd('jump', { i });
+  };
+  const c = p.querySelector('.row.cur'); if (c && !keep) c.scrollIntoView({ block: 'start' });
+}
+// Arrastrar para ordenar (con el dedo o el ratón, desde el asa de la izquierda).
+let drag = null;
+$('pane').addEventListener('pointerdown', e => {
+  const g = e.target.closest('.grip'); if (!g || tab !== 'queue') return;
+  const row = g.closest('.row'); e.preventDefault();
+  drag = { row, from: +row.dataset.i, y: e.clientY, id: e.pointerId };
+  row.classList.add('dragging'); g.setPointerCapture(e.pointerId);
+});
+$('pane').addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const pane = $('pane'), box = pane.getBoundingClientRect();
+  if (e.clientY < box.top + 50) pane.scrollTop -= 12; else if (e.clientY > box.bottom - 50) pane.scrollTop += 12;
+  const rows = [...document.querySelectorAll('#qnext .row')].filter(r => r !== drag.row);
+  const after = rows.find(r => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
+  const list = $('qnext');
+  if (after) list.insertBefore(drag.row, after); else list.appendChild(drag.row);
+});
+const endDrag = async e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null; d.row.classList.remove('dragging');
+  const order = [...document.querySelectorAll('#qnext .row')].map(r => +r.dataset.i);
+  const to = QV.index + 1 + order.indexOf(d.from);
+  if (to === d.from) return;
+  if (MODE === 'web') { const [x] = W.q.splice(d.from, 1); W.q.splice(to, 0, x); saveWeb(); showQueue(true); }
+  else { await cmd('move', { i: d.from, to }); setTimeout(() => showQueue(true), 300); }
+};
+$('pane').addEventListener('pointerup', endDrag);
+$('pane').addEventListener('pointercancel', endDrag);
+
+// ---------------------------------------------------------------- Letra (del móvil o de LRCLIB en modo navegador)
+let LY = null;
+function parseLrc(txt) {
+  const out = [];
+  (txt || '').split('\n').forEach(l => { const m = [...l.matchAll(/\[(\d+):(\d+)(?:[.:](\d+))?]/g)]; if (!m.length) return; const x = l.replace(/\[[^\]]*]/g, '').trim(); m.forEach(k => out.push({ t: (+k[1]) * 60000 + (+k[2]) * 1000 + (k[3] ? +(k[3] + '00').slice(0, 3) : 0), x })); });
+  return out.sort((a, b) => a.t - b.t);
+}
+async function webLyrics(t) {
+  const clean = s => (s || '').replace(/\s*[([][^)\]]*(official|video|audio|lyric|letra|remaster)[^)\]]*[)\]]/ig, '').trim();
+  const q = `track_name=${encodeURIComponent(clean(t.t))}&artist_name=${encodeURIComponent((t.a || '').split(/,|&/)[0].trim())}`;
+  let j = null;
+  try { const r = await fetch(`https://lrclib.net/api/get?${q}${t.d ? '&duration=' + t.d : ''}`); if (r.ok) j = await r.json(); } catch (e) {}
+  if (!j) try { const r = await fetch(`https://lrclib.net/api/search?${q}`); if (r.ok) { const a = await r.json(); j = a.find(x => x.syncedLyrics) || a[0]; } } catch (e) {}
+  if (!j) return { lines: [] };
+  if (j.syncedLyrics) return { synced: true, source: 'LRCLIB', lines: parseLrc(j.syncedLyrics) };
+  return { synced: false, source: 'LRCLIB', lines: (j.plainLyrics || '').split('\n').map(x => ({ t: -1, x })) };
+}
+async function showLyrics() {
+  const p = $('pane'); p.innerHTML = spin(); LY = null;
+  const N = nowInfo();
+  if (!N.has) { p.innerHTML = `<div class="empty">${T('Nada sonando', 'Nothing playing')}</div>`; return; }
+  let r;
+  try { r = MODE === 'web' ? await webLyrics(webTrack()) : await api('/api/lyrics'); } catch (e) { p.innerHTML = `<div class="empty">${T('No se pudo cargar la letra', 'Could not load lyrics')}</div>`; return; }
+  if (tab !== 'lyrics') return;
+  if (!r.lines || !r.lines.length) { p.innerHTML = `<div class="empty">${T('No hay letra para esta canción', 'No lyrics for this song')}</div>`; return; }
+  LY = r; LY.cur = -2;
+  if (r.synced) r.lines.forEach((l, i) => { l.ws = wordTimes(l, r.lines[i + 1]); });
+  p.innerHTML = `<div class="lyr ${r.synced ? '' : 'plain'}">` + r.lines.map((l, i) => `<p data-i="${i}" class="${l.r ? 'r' : ''}">${r.synced && l.ws && l.ws.length ? l.ws.map(w => `<span class="w">${esc(w[2])}</span>`).join('') : esc(l.x || '♪')}${l.bg ? `<small>${esc(l.bg)}</small>` : ''}</p>`).join('') + `<p class="src">${T('Letra', 'Lyrics')}: ${esc(r.source)}</p></div>`;
+  p.onclick = e => { const el = e.target.closest('p[data-i]'); if (el && LY?.synced) ctl.seek(LY.lines[+el.dataset.i].t); };
+}
+function syncLyrics() {
+  if (tab !== 'lyrics' || !LY?.synced) return;
+  const t = pos() + 250; let c = -1;
+  for (let i = 0; i < LY.lines.length; i++) { if (LY.lines[i].t <= t) c = i; else break; }
+  karaoke(c, t - 250);
+  if (c === LY.cur) return; LY.cur = c;
+  const ps = $('pane').querySelectorAll('.lyr p[data-i]');
+  ps.forEach((el, i) => { el.classList.toggle('on', i === c); el.classList.toggle('past', i < c); });
+  if (c >= 0) ps[c].scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+// ---------------------------------------------------------------- YouTube Music
+let ytmStack = [], ytmQ = '', HOME = null, MINE = null, YLIB = null;
+const ytmActs = () => `<div class="acts"><button class="ib" data-act="next" title="${T('A continuación', 'Play next')}">${svg('next')}</button><button class="ib" data-act="queue" title="${T('Añadir a la cola', 'Add to queue')}">${svg('add')}</button><button class="ib" data-act="radio" title="${T('Radio', 'Radio')}">${svg('radio')}</button></div>`;
+const cardHtml = (c, k) => `<div class="card ${c.kind === 'ARTIST' ? 'round' : ''}" data-k="${k}"><div class="im" style='${bgImg(c.thumb || c.th || c.art)}'></div><div class="c1">${esc(c.title || c.t)}</div><div class="c2">${esc(c.subtitle || c.a || (c.count ? c.count + ' ' + T('canciones', 'songs') : ''))}</div></div>`;
+const tracksHtml = list => { const k = reg(list); return list.map((t, i) => rowHtml(t, i, { acts: ytmActs(), list: k })).join(''); };
+async function playYtm(list, start, mode) {
+  if (MODE === 'web') return webAdd(list, start, mode);
+  try {
+    await api('/api/ytm/play', { tracks: list, start, mode });
+    toast(mode === 'next' ? T('Se reproducirá a continuación', 'Will play next') : mode === 'queue' ? T('Añadida a la cola', 'Added to queue') : mode === 'radio' ? T('Radio iniciada', 'Radio started') : T('Suena en el móvil', 'Playing on the phone'));
+    setTimeout(poll1, 600);
+  } catch (e) { needPhone(e); }
+}
+function showYtm() {
+  const p = $('pane');
+  const hist = (() => { try { return JSON.parse(ls.get('zpSearches', '[]')); } catch (e) { return []; } })();
+  p.innerHTML = `<div class="search">${svg('search')}<input id="yq" placeholder="${T('Busca canciones, artistas, álbumes…', 'Search songs, artists, albums…')}" value="${esc(ytmQ)}" enterkeyhint="search"></div><div class="sugg" id="ysug"></div>${!ytmQ && hist.length ? `<div class="hist" id="yhist">${hist.map(h => `<button data-s="${esc(h)}">↺ ${esc(h)}</button>`).join('')}</div>` : ''}${MODE === 'web' ? `<div class="note">${T('Las canciones suenan en este navegador. Para oír la música del móvil por Bluetooth, cambia arriba a «Móvil · Bluetooth».', 'Songs play in this browser. To hear the phone’s music over Bluetooth, switch to “Phone · Bluetooth” above.')}</div>` : ''}<div id="yres">${spin()}</div>`;
+  const yq = $('yq'); let st;
+  const go = q => {
+    ytmQ = q.trim(); yq.value = ytmQ; $('ysug').innerHTML = ''; $('yhist') && $('yhist').remove();
+    // Búsquedas recientes (las 8 últimas, sin repetir).
+    if (ytmQ) ls.set('zpSearches', JSON.stringify([ytmQ].concat(hist.filter(h => h.toLowerCase() !== ytmQ.toLowerCase())).slice(0, 8)));
+    ytmStack = ytmQ ? [{ type: 'search', q: ytmQ }] : []; ytmView(); yq.blur();
+  };
+  $('yhist') && ($('yhist').onclick = e => { const b = e.target.closest('[data-s]'); if (b) go(b.dataset.s); });
+  yq.addEventListener('keydown', e => { if (e.key === 'Enter') go(yq.value); });
+  yq.addEventListener('input', () => {
+    clearTimeout(st); const v = yq.value.trim();
+    if (!v) { $('ysug').innerHTML = ''; return; }
+    st = setTimeout(async () => { try { const r = await api('/api/ytm/suggest?q=' + encodeURIComponent(v)); if (yq.value.trim() === v) $('ysug').innerHTML = (r.items || []).map(s => `<button data-s="${esc(s)}">${esc(s)}</button>`).join(''); } catch (e) {} }, 250);
+  });
+  $('ysug').onclick = e => { const b = e.target.closest('[data-s]'); if (b) go(b.dataset.s); };
+  p.onclick = async e => {
+    if (e.target.closest('#ysug') || e.target.closest('#yhist') || e.target.closest('.search')) return;
+    if (e.target.closest('.back')) { ytmStack.pop(); ytmView(); return; }
+    const card = e.target.closest('.card'); if (card) { const c = REG[card.dataset.k]; if (c.tracks) playYtm(c.tracks, c.i); else { ytmStack.push({ type: 'page', c }); ytmView(); } return; }
+    const row = e.target.closest('.row[data-l]'); if (row) { const list = REG[row.dataset.l], i = +row.dataset.i; playYtm(list, i, e.target.closest('[data-act]')?.dataset.act); return; }
+    const pl = e.target.closest('[data-play]'); if (pl) { const l = REG[pl.dataset.play]; playYtm(pl.dataset.shuf ? l.slice().sort(() => Math.random() - .5) : l, 0, pl.dataset.radio ? 'radio' : undefined); }
+  };
+  ytmView();
+}
+const shelfHtml = (title, tracks, cols) => `<div class="h">${esc(title)}${tracks.length > 1 ? `<span class="sp"></span><button class="pill" data-play="${reg(tracks)}">${T('Reproducir', 'Play')}</button>` : ''}</div>` +
+  (tracks.length ? `<div class="shelf">${tracks.map((t, i) => cardHtml(t, reg({ tracks, i }))).join('')}</div>` : '') +
+  (cols && cols.length ? `<div class="shelf">${cols.map(c => cardHtml(c, reg(c))).join('')}</div>` : '');
+async function ytmView() {
+  const box = $('yres'); if (!box) return; box.innerHTML = spin(); REG = {};
+  const top = ytmStack[ytmStack.length - 1];
+  const back = ytmStack.length ? `<button class="back">${svg('back')}${T('Atrás', 'Back')}</button>` : '';
+  try {
+    if (!top) {
+      // Lo tuyo primero (lo último que escuchaste y tu mix), luego el inicio de YouTube Music.
+      const [mine, home, lib] = await Promise.all([
+        MINE || Promise.all([api('/api/ytm/recent').catch(() => ({ tracks: [] })), api('/api/ytm/mix').catch(() => ({ tracks: [] }))]),
+        HOME || api('/api/ytm/home'),
+        YLIB || api('/api/ytm/library').catch(() => ({ signed: false })),
+      ]);
+      MINE = mine; HOME = home; YLIB = lib;
+      if (tab !== 'ytm' || ytmStack.length) return;
+      const [recent, mix] = mine;
+      // Tu cuenta de YouTube Music (si la has conectado en el móvil): lo último, tus listas, álbumes y artistas.
+      const liked = { id: 'VLLM', title: T('Canciones que te gustan', 'Liked songs'), subtitle: 'YouTube Music', kind: 'PLAYLIST', thumb: "data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ff2d55%27/%3E%3Cstop offset=%271%27 stop-color=%27%237a3cff%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%27100%27 height=%27100%27 fill=%27url(%23g)%27/%3E%3Cpath d=%27M50 74 26 51a13 13 0 0 1 24-17 13 13 0 0 1 24 17z%27 fill=%27white%27/%3E%3C/svg%3E" };
+      const libHtml = lib.signed ? `<div class="acct"><span class="av">${esc((lib.account || 'Y')[0].toUpperCase())}</span><div><b>${esc(lib.account || T('Tu cuenta', 'Your account'))}</b><small>${T('Tu YouTube Music', 'Your YouTube Music')}</small></div></div>`
+        + (lib.history.length ? shelfHtml(T('Escuchado hace poco en YouTube Music', 'Recently played on YouTube Music'), lib.history) : '')
+        + shelfHtml(T('Tus listas', 'Your playlists'), [], [liked].concat(lib.playlists))
+        + (lib.albums.length ? shelfHtml(T('Tus álbumes', 'Your albums'), [], lib.albums) : '')
+        + (lib.artists.length ? shelfHtml(T('Tus artistas', 'Your artists'), [], lib.artists) : '')
+        : `<div class="acct off"><span class="av">♪</span><div><b>${T('Conecta tu YouTube Music', 'Connect your YouTube Music')}</b><small>${T('En el móvil: YouTube Music › Biblioteca › Entrar con Google. Verás aquí tus listas, álbumes y artistas.', 'On the phone: YouTube Music › Library › Sign in with Google. Your playlists, albums and artists will show up here.')}</small></div></div>`;
+      box.innerHTML = libHtml + (W.favs.length ? shelfHtml(T('Tus favoritas (en este navegador)', 'Your favorites (this browser)'), W.favs.slice(0, 40)) : '') + (mix.tracks.length ? shelfHtml(T('Tu mix', 'Your mix'), mix.tracks) : '') + (recent.tracks.length ? shelfHtml(T('Escuchado hace poco', 'Recently played'), recent.tracks) : '') +
+        (home.shelves.length ? home.shelves.map(s => shelfHtml(s.title, s.tracks, s.collections)).join('') : `<div class="empty">${T('YouTube Music no responde ahora', 'YouTube Music is not responding')}</div>`);
+    } else if (top.type === 'search') {
+      const r = await api('/api/ytm/search?q=' + encodeURIComponent(top.q));
+      if (tab !== 'ytm') return;
+      box.innerHTML = back + (r.collections.length ? `<div class="shelf" style="margin-top:6px">${r.collections.map(c => cardHtml(c, reg(c))).join('')}</div>` : '') +
+        (r.tracks.length ? `<div class="h">${T('Canciones', 'Songs')}<span class="sp"></span><button class="pill acc" data-play="${reg(r.tracks)}">${T('Reproducir todo', 'Play all')}</button></div>` + tracksHtml(r.tracks) : '') +
+        (!r.tracks.length && !r.collections.length ? `<div class="empty">${T('Sin resultados', 'No results')}</div>` : '');
+    } else {
+      const c = top.c, artist = c.kind === 'ARTIST';
+      const r = await api('/api/ytm/page?kind=' + c.kind + '&id=' + encodeURIComponent(c.id));
+      if (tab !== 'ytm') return;
+      const k = reg(r.tracks);
+      box.innerHTML = back + `<div class="phead ${artist ? 'round' : ''}"><div class="im" style='${bgImg(r.thumb || c.thumb)}'></div><div><h2>${esc(r.title || c.title)}</h2><p>${esc(r.subtitle || c.subtitle || '')}${r.tracks.length ? ' · ' + r.tracks.length + ' ' + T('canciones', 'songs') : ''}</p>` +
+        (r.tracks.length ? `<button class="pill acc" data-play="${k}">${T('Reproducir', 'Play')}</button> <button class="pill" data-play="${k}" data-shuf="1">${T('Aleatorio', 'Shuffle')}</button> <button class="pill" data-play="${k}" data-radio="1">${T('Radio', 'Radio')}</button>` : '') + `</div></div>` +
+        tracksHtml(artist ? r.tracks.slice(0, 10) : r.tracks) +
+        (r.collections?.length ? `<div class="h">${T('Discos y más', 'Albums & more')}</div><div class="shelf">${r.collections.map(x => cardHtml(x, reg(x))).join('')}</div>` : '');
+    }
+  } catch (e) { if (e.message !== 'pin') box.innerHTML = `<div class="empty">${e.message === 'offline' ? T('Para buscar hace falta el móvil conectado', 'Searching needs the phone online') : T('No se pudo cargar', 'Could not load')}</div>`; }
+}
+
+// ---------------------------------------------------------------- Biblioteca del móvil
+let libQ = '', libSub = 'songs', libOpen = null, LIB = [];
+async function playLocal(ids, start, shuffle) {
+  if (MODE === 'web') { await setMode('phone', false); toast(T('Las canciones del móvil suenan en el móvil: cambiado a «Móvil · Bluetooth»', 'Phone songs play on the phone: switched to “Phone · Bluetooth”')); }
+  try { await api('/api/play', { ids, start, shuffle: !!shuffle }); setTimeout(poll1, 500); if (MODE !== 'web') toast(T('Suena en el móvil', 'Playing on the phone')); } catch (e) { needPhone(e); }
+}
+function showLib() {
+  const p = $('pane');
+  const subs = [['songs', T('Canciones', 'Songs')], ['albums', T('Álbumes', 'Albums')], ['artists', T('Artistas', 'Artists')], ['playlists', T('Listas', 'Playlists')]];
+  p.innerHTML = `<div class="chips" id="lsub">${subs.map(([k, n]) => `<button class="chip ${k === libSub ? 'on' : ''}" data-k="${k}">${n}</button>`).join('')}</div><div id="lbody">${spin()}</div>`;
+  $('lsub').onclick = e => { const k = e.target.closest('.chip')?.dataset.k; if (k) { libSub = k; libOpen = null; showLib(); } };
+  p.onclick = e => {
+    if (e.target.closest('#lsub') || e.target.closest('.search')) return;
+    if (e.target.closest('.back')) { libOpen = null; libBody(); return; }
+    const card = e.target.closest('.card'); if (card) { libOpen = REG[card.dataset.k]; libBody(); return; }
+    const row = e.target.closest('.row'); if (row) { playLocal(LIB.map(x => x.id), +row.dataset.i); return; }
+    if (e.target.closest('#lall')) playLocal(LIB.map(x => x.id), 0);
+    if (e.target.closest('#lshuf')) playLocal(LIB.map(x => x.id), 0, true);
+  };
+  libBody();
+}
+async function libBody() {
+  const box = $('lbody'); if (!box) return; box.innerHTML = spin(); REG = {};
+  const head = (n, extra) => `<div class="h">${n}<span class="sp"></span>${extra || ''}<button class="pill" id="lall">${T('Reproducir', 'Play')}</button><button class="pill acc" id="lshuf">${T('Aleatorio', 'Shuffle')}</button></div>`;
+  const note = MODE === 'web' ? `<div class="note">${T('La música del móvil suena en el móvil (y en el coche por Bluetooth). Al tocar una canción se cambia a «Móvil · Bluetooth».', 'Phone music plays on the phone (and in the car over Bluetooth). Tapping a song switches to “Phone · Bluetooth”.')}</div>` : '';
+  try {
+    if (libOpen) {
+      const r = await api(`/api/collection?type=${libOpen.type}&id=${encodeURIComponent(libOpen.id)}`);
+      LIB = r.items;
+      box.innerHTML = note + `<button class="back">${svg('back')}${T('Atrás', 'Back')}</button>` + head(esc(libOpen.title)) + LIB.map((o, i) => rowHtml(o, i)).join('');
+      return;
+    }
+    if (libSub === 'songs') {
+      box.innerHTML = `<div class="search">${svg('search')}<input id="lq" placeholder="${T('Busca en las canciones del móvil', 'Search songs on the phone')}" value="${esc(libQ)}"></div><div id="lres">${spin()}</div>`;
+      const lq = $('lq'); let t;
+      lq.oninput = () => { clearTimeout(t); t = setTimeout(() => { libQ = lq.value; loadSongs(); }, 250); };
+      return loadSongs(note, head);
+    }
+    const r = await api('/api/' + libSub);
+    const type = libSub === 'albums' ? 'album' : libSub === 'artists' ? 'artist' : 'playlist';
+    box.innerHTML = note + (r.items.length ? `<div class="grid">${r.items.map(x => cardHtml(Object.assign({ kind: type === 'artist' ? 'ARTIST' : '' }, x), reg(Object.assign({ type }, x)))).join('')}</div>` : `<div class="empty">${T('No hay nada aquí', 'Nothing here')}</div>`);
+  } catch (e) { box.innerHTML = `<div class="empty">${T('El móvil no está conectado', 'The phone is offline')}</div>`; }
+}
+async function loadSongs(note, head) {
+  note = note ?? (MODE === 'web' ? '' : ''); head = head || (n => `<div class="h">${n}<span class="sp"></span><button class="pill acc" id="lshuf">${T('Aleatorio', 'Shuffle')}</button></div>`);
+  let r; try { r = await api('/api/library?q=' + encodeURIComponent(libQ)); } catch (e) { return; }
+  if (tab !== 'lib' || !$('lres')) return;
+  LIB = r.items;
+  $('lres').innerHTML = (note || '') + (!LIB.length ? `<div class="empty">${T('No hay canciones', 'No songs')}</div>` : head(`${T('Canciones', 'Songs')} <span style="color:var(--muted);font-size:13px;font-weight:500">${LIB.length}${r.total > LIB.length && !libQ ? ' / ' + r.total : ''}</span>`) + LIB.map((o, i) => rowHtml(o, i)).join(''));
+}
+
+// ---------------------------------------------------------------- El móvil: batería, red, Bluetooth y temporizador
+let phoneT = null;
+async function showPhone() {
+  clearTimeout(phoneT);
+  const p = $('pane'); if (!p.querySelector('.dev')) p.innerHTML = spin();
+  let d; try { d = await api('/api/device'); } catch (e) { if (tab === 'phone') p.innerHTML = `<div class="empty">${T('El móvil no está conectado', 'The phone is offline')}</div>`; return; }
+  if (tab !== 'phone') return;
+  const net = { wifi: 'Wi-Fi', cell: T('Datos móviles', 'Mobile data'), eth: 'Ethernet', none: T('Sin conexión', 'Offline'), other: T('Otra', 'Other') }[d.net] || d.net;
+  const left = d.sleepUntil ? Math.max(0, Math.round((d.sleepUntil - d.now) / 60000)) : 0;
+  const sleepTxt = d.sleepEnd ? T('Se parará al acabar la canción', 'Stops at the end of the song') : left ? T(`Se parará dentro de ${left} min`, `Stops in ${left} min`) : T('Apagado', 'Off');
+  const chips = [[0, T('No', 'Off')], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '1 h'], [-1, T('Fin de la canción', 'End of song')]];
+  p.innerHTML = `<div class="dev"><h3>${esc(d.brand)} ${esc(d.model)}</h3><div class="muted">Android ${esc(d.android)} · ZeroPlayer ${esc(d.app)}</div></div>
+    <div class="stats">
+      <div class="stat"><span>${T('Batería', 'Battery')}${d.charging ? ' ⚡' : ''}</span><b>${d.battery >= 0 ? d.battery + '%' : '—'}</b><div class="batt"><i style="width:${Math.max(0, d.battery)}%;${d.battery >= 0 && d.battery < 20 ? 'background:#e5484d' : ''}"></i></div></div>
+      <div class="stat"><span>${T('Conexión', 'Connection')}</span><b>${esc(net)}</b></div>
+      <div class="stat"><span>Bluetooth</span><b>${d.bluetooth ? esc(d.bluetooth) : T('Sin conectar', 'Not connected')}</b></div>
+      <div class="stat"><span>${T('En el móvil', 'On the phone')}</span><b>${d.songs} ${T('canciones', 'songs')}</b><span>${d.videos} ${T('vídeos', 'videos')}</span></div>
+    </div>
+    <div class="h">${T('Temporizador', 'Sleep timer')}<span class="sp"></span><span style="color:var(--muted);font-size:13px;font-weight:500">${sleepTxt}</span></div>
+    <div class="chips" id="sleep">${chips.map(([m, n]) => `<button class="chip ${(m === 0 && !left && !d.sleepEnd) || (m === -1 && d.sleepEnd) ? 'on' : ''}" data-m="${m}">${n}</button>`).join('')}</div>
+    <div class="h">${T('Velocidad', 'Speed')}<span class="sp"></span><span class="hmeta">${(S?.speed || 1).toFixed(2).replace(/\.?0+$/, '')}×</span></div>
+    <div class="chips" id="speed">${[0.75, 1, 1.25, 1.5, 2].map(v => `<button class="chip ${Math.abs((S?.speed || 1) - v) < .01 ? 'on' : ''}" data-v="${v}">${v}×</button>`).join('')}</div>
+    <div class="h">${T('Volumen del móvil', 'Phone volume')}</div>
+    <div class="vol" style="display:flex;margin:0 6px 14px"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4Z"/></svg><input type="range" id="pvol" min="0" max="100" value="${S?.volume ?? 50}"></div>
+    <div class="h">${T('Atajos y voz', 'Shortcuts & voice')}</div>
+    <div class="note" style="background:rgba(255,255,255,.06);color:var(--fg)">${T('Teclado: <b>Espacio</b> reproducir/pausa · <b>← →</b> 10 s · <b>Mayús + ← →</b> anterior/siguiente · <b>V</b> voz.<br>Voz: «pausa», «siguiente», «sube el volumen», «adelanta 30 segundos», «qué suena», «pon Rosalía», «radio de Bad Bunny», «pon mi mix», «pantalla completa».', 'Keyboard: <b>Space</b> play/pause · <b>← →</b> 10 s · <b>Shift + ← →</b> previous/next · <b>V</b> voice.<br>Voice: “pause”, “next”, “volume up”, “forward 30 seconds”, “what’s playing”, “play Rosalía”, “Bad Bunny radio”, “play my mix”, “full screen”.')}</div>
+    ${d.bluetooth ? '' : `<div class="note">${T('Para oír la música del móvil en el coche, conecta el móvil al coche por Bluetooth y elige arriba «Móvil · Bluetooth».', 'To hear the phone’s music in the car, pair the phone with the car over Bluetooth and choose “Phone · Bluetooth” above.')}</div>`}`;
+  $('sleep').onclick = async e => { const b = e.target.closest('[data-m]'); if (!b) return; try { await api('/api/cmd', { a: 'sleep', m: +b.dataset.m }); toast(T('Temporizador cambiado', 'Sleep timer set')); showPhone(); } catch (er) { needPhone(er); } };
+  $('speed').onclick = async e => { const b = e.target.closest('[data-v]'); if (!b) return; await cmd('speed', { v: +b.dataset.v }); showPhone(); };
+  $('pvol').oninput = e => { clearTimeout(window._pv); window._pv = setTimeout(() => cmd('volume', { v: +e.target.value }), 80); };
+  phoneT = setTimeout(() => { if (tab === 'phone') showPhone(); }, 15000);
+}
+
+// ================================================================ Emparejado por internet: avisos, encender y olvidar
+if (RELAY) {
+  $('offtxt').textContent = T('ZeroPlayer no está conectado. Abre ZeroPlayer en el móvil o pulsa el botón: si el móvil tiene internet, el mando se encenderá solo en unos minutos.',
+    'ZeroPlayer is not connected. Open ZeroPlayer on the phone or tap the button: if the phone has internet, the remote will turn on by itself within a few minutes.');
+  $('offweb').textContent = T('Mientras, escuchar en este navegador', 'Meanwhile, listen in this browser');
+  $('offforget').textContent = T('Usar otro móvil', 'Use another phone');
+  $('out').textContent = T('Desconectar', 'Disconnect');
+  $('out').style.display = 'inline';
+  $('offwake').onclick = async () => { await relay('wake'); offInfo.waking = true; drawOffline(); };
+  $('offweb').onclick = () => setMode('web', false);
+  const forget = async () => { await relay('forget'); ls.del(KEY); PIN = ''; $('off').style.display = 'none'; showLogin(); };
+  $('offforget').onclick = forget;
+  $('out').onclick = forget;
+} else $('offweb').style.display = 'none';
+
+
+
+
+// ================================================================ 2.14 · Letra palabra a palabra
+/** Tiempos de cada palabra [inicio, fin, texto]: los reales si los hay; si no, se reparte la línea por letras. */
+function wordTimes(l, next) {
+  if (!l.x || !l.x.trim()) return null;
+  if (l.w && l.w.length) return l.w.map((w, i) => [w[0], w[1] > 0 ? w[1] : (l.w[i + 1] ? l.w[i + 1][0] : w[0] + 400), w[2]]);
+  const words = l.x.split(/(\s+)/).filter(Boolean);
+  const end = Math.min(next && next.t > l.t ? next.t : l.t + 5000, l.t + 9000);
+  const span = Math.max(400, (end - l.t) * .88), total = words.reduce((n, w) => n + w.length, 0) || 1;
+  let acc = 0;
+  return words.map(w => { const a = l.t + span * acc / total; acc += w.length; return [a, l.t + span * acc / total, w]; });
+}
+let karLine = -1;
+function karaoke(c, t) {
+  const ps = $('pane').querySelectorAll('.lyr p[data-i]');
+  if (karLine >= 0 && karLine !== c && ps[karLine]) ps[karLine].querySelectorAll('.w').forEach(w => { w.classList.remove('lit', 'sing'); w.style.removeProperty('--p'); });
+  karLine = c;
+  const l = LY.lines[c]; if (!l || !l.ws || !ps[c]) return;
+  const spans = ps[c].querySelectorAll('.w');
+  l.ws.forEach((w, i) => {
+    const el = spans[i]; if (!el) return;
+    if (t >= w[1]) { if (!el.classList.contains('lit')) { el.classList.add('lit'); el.classList.remove('sing'); } }
+    else if (t >= w[0]) { el.classList.add('sing'); el.classList.remove('lit'); el.style.setProperty('--p', Math.round((t - w[0]) / Math.max(1, w[1] - w[0]) * 100) + '%'); }
+    else if (el.classList.contains('lit') || el.classList.contains('sing')) { el.classList.remove('lit', 'sing'); }
+  });
+}
+
+// ================================================================ 2.14 · La luz del cristal sigue al puntero
+(() => {
+  let raf = 0, x = .25, y = 0;
+  addEventListener('pointermove', e => {
+    x = e.clientX / innerWidth; y = e.clientY / innerHeight;
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; const r = document.documentElement.style; r.setProperty('--gx', Math.round(x * 100) + '%'); r.setProperty('--la', Math.round(110 + (x - .5) * 70 + (y - .5) * 30) + 'deg'); });
+  }, { passive: true });
+})();
+
+// ================================================================ 2.14 · Temporizador (también en «Este navegador»)
+let SLEEP = { until: 0, end: false };
+function sleepLeft() {
+  if (MODE === 'web') return SLEEP.until ? Math.max(0, SLEEP.until - Date.now()) : 0;
+  return S && S.sleepUntil ? Math.max(0, S.sleepUntil - (S.t || Date.now())) : 0;
+}
+function drawSleep() {
+  const on = MODE === 'web' ? (SLEEP.until > 0 || SLEEP.end) : !!(S && (S.sleepUntil || S.sleepEnd));
+  const b = $('sleepb'); if (!b) return;
+  b.classList.toggle('on', on);
+  const left = sleepLeft();
+  $('sleepn').textContent = left ? Math.ceil(left / 60000) + "'" : (on ? '⏹' : '');
+}
+function sleepTick() {
+  if (MODE !== 'web' || !SLEEP.until) return;
+  const left = SLEEP.until - Date.now();
+  // Los últimos 10 segundos baja el volumen poco a poco.
+  if (left <= 10000 && left > 0 && W.yt) try { W.yt.setVolume(Math.round(W.vol * left / 10000)); } catch (e) {}
+  if (left <= 0) {
+    SLEEP.until = 0;
+    if (W.yt) try { W.yt.pauseVideo(); setTimeout(() => { try { W.yt.setVolume(W.vol); } catch (e) {} }, 800); } catch (e) {}
+    toast(T('Temporizador: música parada. ¡Buenas noches!', 'Sleep timer: music stopped. Good night!'));
+  }
+  drawSleep();
+}
+$('sleepb').onclick = e => {
+  e.stopPropagation();
+  const m = $('sleepmenu');
+  if (m.classList.contains('on')) { m.classList.remove('on'); return; }
+  const opts = [[15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '1 h'], [90, '1 h 30'], [-1, T('Al acabar la canción', 'End of song')], [0, T('Apagar', 'Off')]];
+  m.innerHTML = `<div class="k">${T('Parar la música dentro de…', 'Stop the music in…')}</div>` + opts.map(([v, n]) => `<button class="chip" data-m="${v}">${n}</button>`).join('');
+  m.classList.add('on');
+};
+$('sleepmenu').onclick = async e => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
+  e.stopPropagation(); $('sleepmenu').classList.remove('on');
+  const m = +b.dataset.m;
+  if (MODE === 'web') {
+    SLEEP = { until: m > 0 ? Date.now() + m * 60000 : 0, end: m === -1 };
+    if (W.yt) try { W.yt.setVolume(W.vol); } catch (er) {}
+    toast(m > 0 ? T(`Se parará dentro de ${m} min`, `Stops in ${m} min`) : m === -1 ? T('Se parará al acabar la canción', 'Stops at the end of the song') : T('Temporizador apagado', 'Sleep timer off'));
+    drawSleep(); return;
+  }
+  try { await api('/api/cmd', { a: 'sleep', m }); toast(m > 0 ? T(`Se parará dentro de ${m} min`, `Stops in ${m} min`) : m === -1 ? T('Se parará al acabar la canción', 'Stops at the end of the song') : T('Temporizador apagado', 'Sleep timer off')); poll1(); } catch (er) { needPhone(er); }
+};
+document.addEventListener('click', e => { if (!e.target.closest('#sleepmenu')) $('sleepmenu').classList.remove('on'); });
+
+// ================================================================ 2.14 · Tu resumen
+/** Lo que suena en «Este navegador» (al menos 30 s), para el resumen. */
+const WLOG = (() => { try { return JSON.parse(ls.get('zpLog', '[]')); } catch (e) { return []; } })();
+let wlogCur = null, wlogSec = 0;
+function webLogTick() {
+  const t = webTrack();
+  if (!t) return;
+  if (wlogCur !== t.id) { wlogCur = t.id; wlogSec = 0; }
+  if (W.state !== 1 || wlogSec < 0) return;
+  if (++wlogSec >= 30) {
+    wlogSec = -1;
+    WLOG.push({ id: t.id, t: t.t, a: t.a, al: t.al, d: t.d || 0, th: t.th, at: Date.now() });
+    if (WLOG.length > 3000) WLOG.splice(0, WLOG.length - 3000);
+    ls.set('zpLog', JSON.stringify(WLOG));
+  }
+}
+function webStats(days) {
+  const from = days > 0 ? Date.now() - days * 86400000 : 0, log = WLOG.filter(x => x.at >= from);
+  const by = {}; log.forEach(x => { (by[x.id] = by[x.id] || { tr: x, n: 0 }).n++; });
+  const topSongs = Object.values(by).sort((a, b) => b.n - a.n).slice(0, 15).map(o => Object.assign({}, o.tr, { n: o.n }));
+  const ar = {}; log.forEach(x => { const k = mainArtist(x.a); if (!k) return; const o = (ar[k] = ar[k] || { name: (x.a || '').split(/[,&·]/)[0].replace(/\s*-\s*Topic$/i, '').trim(), n: 0, min: 0, songs: {} }); o.n++; o.min += (x.d || 200) / 60; o.songs[x.id] = (o.songs[x.id] || 0) + 1; o.last = o.last || x; if (o.songs[x.id] >= (o.songs[o.last.id] || 0)) o.last = x; });
+  const topArtists = Object.values(ar).sort((a, b) => b.n - a.n).slice(0, 10).map(o => ({ name: o.name, n: o.n, min: Math.round(o.min), th: o.last.th, top: o.last }));
+  const hours = Array(24).fill(0); log.forEach(x => hours[new Date(x.at).getHours()]++);
+  const day = ms => { const d = new Date(ms); return d.getFullYear() * 400 + Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000); };
+  const days2 = new Set(WLOG.map(x => day(x.at))); let streak = 0, c = Date.now();
+  if (!days2.has(day(c))) c -= 86400000;
+  while (days2.has(day(c))) { streak++; c -= 86400000; }
+  const last = {}; WLOG.forEach(x => { last[x.id] = x; });
+  const cnt = {}; WLOG.forEach(x => { cnt[x.id] = (cnt[x.id] || 0) + 1; });
+  const forgotten = Object.values(last).filter(x => cnt[x.id] >= 3 && Date.now() - x.at > 14 * 86400000).sort((a, b) => cnt[b.id] - cnt[a.id]).slice(0, 12);
+  return { minutes: Math.round(log.reduce((n, x) => n + (x.d || 200), 0) / 60), plays: log.length, songs: Object.keys(by).length, artists: Object.keys(ar).length, streak, hours, topSongs, topArtists: topArtists.map(a => Object.assign(a, { thumb: a.th })), forgotten };
+}
+let statsDays = +ls.get('zpStatsDays', '7');
+async function showStats() {
+  const p = $('pane'); p.innerHTML = spin();
+  let d;
+  if (MODE === 'web') d = webStats(statsDays);
+  else try { d = await api('/api/stats?days=' + statsDays); } catch (e) { if (tab === 'stats') p.innerHTML = `<div class="empty">${T('El móvil no está conectado', 'The phone is offline')}</div>`; return; }
+  if (tab !== 'stats') return;
+  const per = [[7, T('7 días', '7 days')], [30, T('30 días', '30 days')], [365, T('Este año', 'This year')], [0, T('Siempre', 'All time')]];
+  const nf = n => Number(n || 0).toLocaleString(es ? 'es-ES' : undefined);
+  const times = n => n === 1 ? T('1 vez', '1 play') : T(`${n} veces`, `${n} plays`);
+  const head = `<div class="chips" id="sper">${per.map(([v, n]) => `<button class="chip ${v === statsDays ? 'on' : ''}" data-d="${v}">${n}</button>`).join('')}</div>`;
+  if (!d.plays) {
+    p.innerHTML = head + `<div class="empty">${MODE === 'web' ? T('Aún no hay nada en este periodo. Escucha música en este navegador y aquí verás tu resumen.', 'Nothing in this period yet. Listen to music in this browser to see your stats.') : T('Aún no hay nada en este periodo. Escucha YouTube Music en ZeroPlayer y aquí verás tu resumen.', 'Nothing in this period yet. Listen to YouTube Music in ZeroPlayer to see your stats.')}</div>`;
+  } else {
+    const songs = (d.topSongs || []).map(x => ({ id: x.id, t: x.t, a: x.a, al: x.al, d: x.d, th: x.th }));
+    const kS = reg(songs), A = d.topArtists || [], F = (d.forgotten || []).map(x => ({ id: x.id, t: x.t, a: x.a, al: x.al, d: x.d, th: x.th })), kF = reg(F);
+    const max = Math.max(1, ...d.hours), peak = d.hours.indexOf(Math.max(...d.hours));
+    const when = peak >= 6 && peak < 12 ? T(`Sobre todo por la mañana (a las ${peak}:00)`, `Mostly in the morning (${peak}:00)`) : peak >= 12 && peak < 20 ? T(`Sobre todo por la tarde (a las ${peak}:00)`, `Mostly in the afternoon (${peak}:00)`) : T(`Sobre todo por la noche (a las ${peak}:00)`, `Mostly at night (${peak}:00)`);
+    p.innerHTML = head
+      + `<div class="hero"><div class="k">${T('Has escuchado', 'You listened to')}</div><div class="big" id="smin">0</div><div class="k">${T('minutos de música', 'minutes of music')}</div>`
+      + `<div class="hpills"><span><b>${nf(d.plays)}</b>${T('escuchas', 'plays')}</span><span><b>${nf(d.songs)}</b>${T('canciones', 'songs')}</span><span><b>${nf(d.artists)}</b>${T('artistas', 'artists')}</span></div>`
+      + (d.streak > 1 ? `<div class="streak">🔥 ${T(`Racha de ${d.streak} días seguidos escuchando`, `${d.streak}-day listening streak`)}</div>` : '') + `</div>`
+      + (A[0] ? `<div class="topart" data-a="0"><div class="im" style='${bgImg(A[0].thumb || A[0].th)}'></div><div><small>${T('Tu artista nº 1', 'Your top artist')}</small><b>${esc(A[0].name)}</b><span class="hmeta">${times(A[0].n)} · ${nf(A[0].min)} min</span></div></div>` : '')
+      + `<div class="h">${T('Canciones más escuchadas', 'Top songs')}<span class="sp"></span><button class="pill acc" id="splay">▶ ${T('Reproducir', 'Play')}</button></div>`
+      + songs.slice(0, 10).map((t, i) => `<div class="row" data-s="${i}"><span class="rank ${i < 3 ? 'top' : ''}">${i + 1}</span><div class="th" style='${bgImg(big(t.th, t.id))}'></div><div class="tx"><div class="t1">${esc(t.t)}</div><div class="t2">${esc(t.a)}</div></div><span class="du">${times(d.topSongs[i].n)}</span></div>`).join('')
+      + (A.length > 1 ? `<div class="h">${T('Tus artistas', 'Your artists')}</div><div class="shelf">${A.map((a, i) => `<div class="card round" data-a="${i}"><div class="im" style='${bgImg(a.thumb || a.th)}'></div><div class="c1">${i + 1}. ${esc(a.name)}</div><div class="c2">${times(a.n)}</div></div>`).join('')}</div>` : '')
+      + `<div class="h">${T('Cuándo escuchas', 'When you listen')}<span class="sp"></span><span class="hmeta">${when}</span></div><div class="hours">${d.hours.map((n, h) => `<i class="${h === peak ? 'pk' : ''}" style="height:${Math.round(6 + 94 * n / max)}%" title="${h}:00 · ${n}"></i>`).join('')}</div><div class="hlab"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>`
+      + (F.length >= 3 ? `<div class="h">${T('Olvidadas favoritas', 'Forgotten favorites')}<span class="sp"></span><button class="pill" id="sforg">▶ ${T('Reproducir', 'Play')}</button></div><div class="shelf">${F.map((t, i) => `<div class="card" data-f="${i}"><div class="im" style='${bgImg(big(t.th, t.id))}'></div><div class="c1">${esc(t.t)}</div><div class="c2">${esc(t.a)}</div></div>`).join('')}</div>` : '')
+      + `<p class="hmeta" style="margin:18px 8px">${MODE === 'web' ? T('Se calcula en este navegador con lo que suena aquí.', 'Calculated in this browser from what plays here.') : T('Se calcula en tu móvil con lo que suena en ZeroPlayer.', 'Calculated on your phone from what plays in ZeroPlayer.')}</p>`;
+    // El número sube contando.
+    const el = $('smin'), goal = d.minutes, t0 = performance.now();
+    const step = now => { const f = Math.min(1, (now - t0) / 900); el.textContent = nf(Math.round(goal * (1 - Math.pow(1 - f, 3)))); if (f < 1 && tab === 'stats') requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    p.onclick = e => {
+      const s = e.target.closest('[data-s]'), a = e.target.closest('[data-a]'), f = e.target.closest('[data-f]'), per2 = e.target.closest('[data-d]');
+      if (per2) return;
+      if (e.target.closest('#splay')) return playYtm(REG[kS], 0);
+      if (e.target.closest('#sforg')) return playYtm(smartShuffle(REG[kF]), 0);
+      if (s) return playYtm(REG[kS], +s.dataset.s);
+      if (f) return playYtm(REG[kF], +f.dataset.f);
+      if (a) { const x = A[+a.dataset.a]; const top = x.top ? { id: x.top.id, t: x.top.t, a: x.top.a, al: x.top.al, d: x.top.d, th: x.top.th } : null; if (top) playYtm([top], 0, 'radio'); }
+    };
+  }
+  $('sper').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; statsDays = +b.dataset.d; ls.set('zpStatsDays', String(statsDays)); showStats(); };
+}
+
+// ================================================================ Color de la carátula (acento dinámico)
+function accentFrom(url) {
+  const root = document.documentElement.style;
+  const clear = () => ['--dyn', '--dyn2', '--dyn3', '--dyn4'].forEach(k => root.removeProperty(k));
+  if (!url) { clear(); return; }
+  const img = new Image(); img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d'); g.drawImage(img, 0, 0, 24, 24);
+      const d = g.getImageData(0, 0, 24, 24).data; let best = null, bs = -1; const px = []; let ar = 0, ag = 0, ab = 0;
+      // El color más vivo (saturado y no muy oscuro) de la carátula.
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), sat = mx ? (mx - mn) / mx : 0, sc = sat * (0.4 + mx);
+        if (mx > .35 && sc > bs) { bs = sc; best = [d[i], d[i + 1], d[i + 2]]; }
+        px.push([d[i], d[i + 1], d[i + 2], sc]); ar += d[i]; ag += d[i + 1]; ab += d[i + 2];
+      }
+      // Para el fondo vivo: otro color de tono distinto y el color medio.
+      const hue = c => { const r = c[0] / 255, g2 = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g2, b), mn = Math.min(r, g2, b), dl = mx - mn; if (!dl) return 0; let h = mx === r ? ((g2 - b) / dl) % 6 : mx === g2 ? (b - r) / dl + 2 : (r - g2) / dl + 4; return (h * 60 + 360) % 360; };
+      const n = px.length || 1, avg = [ar / n, ag / n, ab / n].map(Math.round);
+      let second = null, s2 = -1;
+      if (best) px.forEach(c => { const dh = Math.abs(hue(c) - hue(best)); if (Math.min(dh, 360 - dh) > 35 && c[3] > s2) { s2 = c[3]; second = c.slice(0, 3); } });
+      root.setProperty('--dyn3', `rgb(${(second || avg.map(v => Math.min(255, v + 40))).join(',')})`);
+      root.setProperty('--dyn4', `rgb(${avg.join(',')})`);
+      if (!best || bs < .25) { root.removeProperty('--dyn'); root.removeProperty('--dyn2'); return; }
+      // Más claro para que se lea sobre el fondo oscuro.
+      const light = best.map(v => Math.round(v + (255 - v) * .35));
+      root.setProperty('--dyn', `rgb(${best.join(',')})`); root.setProperty('--dyn2', `rgb(${light.join(',')})`);
+    } catch (e) { clear(); }
+  };
+  img.onerror = () => {};
+  img.src = artUrl(url);
+}
+
+// ================================================================ Me gusta
+W.favs = W.favs || (() => { try { return JSON.parse(ls.get('zpFavs', '[]')); } catch (e) { return []; } })();
+$('fav').onclick = async () => {
+  if (MODE === 'web') {
+    const t = webTrack(); if (!t) return;
+    const k = W.favs.findIndex(x => x.id === t.id);
+    if (k >= 0) { W.favs.splice(k, 1); toast(T('Quitada de tus favoritas', 'Removed from favorites')); }
+    else { W.favs.unshift(Object.assign({}, t, { auto: undefined })); toast(T('Añadida a tus favoritas', 'Added to favorites')); }
+    ls.set('zpFavs', JSON.stringify(W.favs.slice(0, 500))); render(); return;
+  }
+  if (!S?.has) return;
+  S.fav = !S.fav; render();
+  toast(S.fav ? T('Añadida a favoritas del móvil', 'Added to phone favorites') : T('Quitada de favoritas', 'Removed from favorites'));
+  cmd('like');
+};
+
+// ================================================================ Pantalla siempre encendida (modo coche y mientras suena en el navegador)
+let wakeLock = null;
+async function keepAwake(on) {
+  try {
+    if (on && !wakeLock && 'wakeLock' in navigator) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+    else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) {}
+}
+setInterval(() => keepAwake(isFs() || (MODE === 'web' && W.state === 1)), 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeLock = null; });
+
+// ================================================================ Pantalla completa (modo coche)
+function isFs() { return document.body.classList.contains('fs'); }
+async function toggleFs() {
+  const on = !isFs();
+  document.body.classList.toggle('fs', on);
+  $('fsicon').innerHTML = on ? '<path d="M5 16h3v3h2v-5H5v2Zm3-8H5v2h5V5H8v3Zm6 11h2v-3h3v-2h-5v5Zm2-11V5h-2v5h5V8h-3Z"/>' : '<path d="M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z"/>';
+  const el = document.documentElement;
+  try {
+    if (on && !document.fullscreenElement) await (el.requestFullscreen || el.webkitRequestFullscreen || (() => Promise.reject())).call(el, { navigationUI: 'hide' });
+    else if (!on && document.fullscreenElement) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  } catch (e) { /* Sin pantalla completa del navegador: queda la vista grande igualmente. */ }
+  if (on) loadFsLyrics();
+}
+$('fsb').onclick = toggleFs;
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFs()) toggleFs(); });
+let FSLY = null, fsKey = '';
+async function loadFsLyrics() {
+  const N = nowInfo(); if (!N.has || fsKey === N.key) return;
+  fsKey = N.key; FSLY = null; $('fsline').textContent = '';
+  try { const r = MODE === 'web' ? await webLyrics(webTrack()) : await api('/api/lyrics'); if (fsKey === N.key && r.synced) FSLY = r; } catch (e) {}
+}
+setInterval(() => {
+  if (!isFs()) return;
+  const N = nowInfo(); if (N.key !== fsKey) loadFsLyrics();
+  if (!FSLY) return;
+  const t = pos() + 250; let c = -1;
+  for (let i = 0; i < FSLY.lines.length; i++) { if (FSLY.lines[i].t <= t) c = i; else break; }
+  const txt = c >= 0 ? FSLY.lines[c].x : '';
+  if ($('fsline').textContent !== txt) $('fsline').textContent = txt;
+}, 300);
+
+// ================================================================ Órdenes de voz (micrófono del navegador)
+const strip = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[¿?¡!.,]/g, ' ').replace(/\s+/g, ' ').trim();
+const NUMW = { cero: 0, uno: 1, una: 1, un: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, quince: 15, veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90, cien: 100, ciento: 100,
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };
+function numIn(s) {
+  const d = s.match(/\d+/); if (d) return +d[0];
+  let total = null;
+  s.split(' ').forEach(w => { if (w in NUMW) total = (total || 0) + NUMW[w]; });
+  return total;
+}
+function heard(text) { const h = $('heard'); h.textContent = '“' + text + '”'; h.style.display = 'block'; clearTimeout(window._hd); window._hd = setTimeout(() => h.style.display = 'none', 3500); }
+function say(text) { try { const u = new SpeechSynthesisUtterance(text); u.lang = es ? 'es-ES' : 'en-US'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+function curVol() { return MODE === 'web' ? W.vol : (S?.volume ?? 50); }
+async function playQuery(q, radio) {
+  toast(T('Buscando «', 'Searching “') + q + T('»…', '”…'));
+  try {
+    const r = await api('/api/ytm/search?q=' + encodeURIComponent(q));
+    const t = (r.tracks || []).find(x => !x.v) || (r.tracks || [])[0];
+    if (!t) return toast(T('No he encontrado nada', 'Nothing found'));
+    await playYtm([t], 0, 'radio');
+  } catch (e) { needPhone(e); }
+}
+/** Entiende una frase («pausa», «siguiente», «volumen cincuenta», «pon Bad Bunny», «radio de Rosalía»…). */
+async function handleVoice(raw) {
+  heard(raw);
+  let s = strip(raw).replace(/^(oye |hey |ok )?(cero|zero|zeroplayer|zero player)( |$)/, '').trim();
+  if (!s) return;
+  const n = numIn(s);
+  const has = re => re.test(s);
+  if (has(/^(pausa|para|parar|deten|detente|stop|pause|silencio)/)) { if (nowInfo().playing) ctl.toggle(); return; }
+  if (has(/^(play|reproduce$|reanuda|continua|sigue|dale|resume|continue)$/) || s === 'reproducir') { if (!nowInfo().playing) ctl.toggle(); return; }
+  if (has(/^(siguiente|la siguiente|pasa|salta|next|skip)( cancion| song)?$/)) return ctl.next();
+  if (has(/^(anterior|la anterior|atras|previous|back|go back)( cancion| song)?$/)) return ctl.prev();
+  if (has(/(sube|subir|mas alto|turn up|volume up|louder)/)) return ctl.volume(Math.min(100, curVol() + (n || 10)));
+  if (has(/(baja|bajar|mas bajo|turn down|volume down|quieter)/)) return ctl.volume(Math.max(0, curVol() - (n || 10)));
+  if (has(/^(volumen|volume)/) && n != null) return ctl.volume(Math.max(0, Math.min(100, n)));
+  if (has(/(adelanta|avanza|forward|skip ahead)/)) return ctl.seek(Math.round(pos() + (n || 10) * (has(/minuto|minute/) ? 60000 : 1000)));
+  if (has(/(atrasa|retrocede|rewind|go back)/)) return ctl.seek(Math.max(0, Math.round(pos() - (n || 10) * (has(/minuto|minute/) ? 60000 : 1000))));
+  if (has(/(aleatorio|mezcla|shuffle)/)) return ctl.shuffle();
+  if (has(/(repite|repetir|repeat)/)) return ctl.repeat();
+  if (has(/(que suena|que cancion es|what.?s playing|what song)/)) { const N = nowInfo(); return say(N.has ? (N.title + (N.artist ? T(', de ', ', by ') + N.artist.split(' · ')[0] : '')) : T('No suena nada', 'Nothing is playing')); }
+  if (has(/^(me gusta|me encanta|favorita|i like this|i love this|like this)/)) return $('fav').click();
+  if (has(/(apaga en|para en|temporizador|sleep in|sleep timer)/) && n) { try { await api('/api/cmd', { a: 'sleep', m: has(/hora|hour/) ? n * 60 : n }); return toast(T(`Se parará dentro de ${has(/hora|hour/) ? n * 60 : n} min`, `Stops in ${has(/hora|hour/) ? n * 60 : n} min`)); } catch (e) { return needPhone(e); } }
+  if (has(/(velocidad|speed)/)) { const v = has(/doble|double/) ? 2 : has(/normal/) ? 1 : has(/media|half/) ? .5 : null; if (v) return cmd('speed', { v }); }
+  if (has(/^(letra|lyrics|muestra la letra)/)) return goTab('lyrics');
+  if (has(/^(cola|queue)/)) return goTab('queue');
+  if (has(/pantalla completa|full ?screen|modo coche/)) return toggleFs();
+  if (has(/(en el navegador|en este navegador|in the browser|in this browser)$/)) return setMode('web', true);
+  if (has(/(en el movil|por bluetooth|on the phone|over bluetooth)$/)) return setMode('phone', true);
+  if (has(/(mi mix|my mix|algo de musica|pon musica|play music|pon algo)/)) { try { const r = await api('/api/ytm/mix'); if (r.tracks?.length) return playYtm(r.tracks, 0); } catch (e) { return needPhone(e); } }
+  let m = s.match(/^(?:pon|ponme|reproduce|escuchar|escucha|quiero escuchar|play|listen to)\s+(?:la\s+)?radio\s+(?:de\s+)?(.+)$/) || s.match(/^radio\s+(?:de\s+)?(.+)$/);
+  if (m) return playQuery(m[1], true);
+  m = s.match(/^(?:pon|ponme|reproduce|reproducir|escucha|escuchar|quiero escuchar|busca|play|put on|listen to)\s+(.+)$/);
+  if (m) return playQuery(m[1].replace(/^(la cancion|el tema|la musica de|musica de|canciones de|the song|songs by|music by)\s+/, ''));
+  toast(T('No te he entendido. Prueba «pon» y el nombre de una canción', 'Didn’t get that. Try “play” and a song name'));
+}
+let rec = null, voiceFallback = false, listening = false;
+function micOn(v) { listening = v; $('mic').classList.toggle('on', v); }
+async function startVoice() {
+  if (listening) { try { rec && rec.stop(); } catch (e) {} stopRecording && stopRecording(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR && !voiceFallback) {
+    rec = new SR(); rec.lang = es ? 'es-ES' : 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1;
+    let done = false;
+    rec.onresult = e => { const r = e.results[e.results.length - 1]; heard(r[0].transcript); if (r.isFinal && !done) { done = true; handleVoice(r[0].transcript); } };
+    rec.onerror = e => {
+      micOn(false);
+      if (e.error === 'not-allowed') return toast(T('Permite el micrófono para usar la voz', 'Allow the microphone to use voice'));
+      if (e.error === 'no-speech' || e.error === 'aborted') return;
+      // El navegador no sabe pasar voz a texto (pasa en coches y navegadores sin Google): lo hace el móvil.
+      voiceFallback = true; startVoice();
+    };
+    rec.onend = () => micOn(false);
+    try { rec.start(); micOn(true); } catch (e) { voiceFallback = true; startVoice(); }
+    return;
+  }
+  recordAndSend();
+}
+let stopRecording = null;
+async function recordAndSend() {
+  if (!navigator.mediaDevices?.getUserMedia) return toast(T('Este navegador no deja usar el micrófono aquí', 'This browser doesn’t allow the microphone here'));
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch (e) { return toast(T('Permite el micrófono para usar la voz', 'Allow the microphone to use voice')); }
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = ctx.createMediaStreamSource(stream);
+  const proc = ctx.createScriptProcessor(4096, 1, 1);
+  const chunks = []; let spoke = false, quietSince = 0; const t0 = performance.now();
+  micOn(true); heard(T('Te escucho…', 'Listening…'));
+  const finish = async () => {
+    if (!stopRecording) return; stopRecording = null;
+    proc.disconnect(); src.disconnect(); stream.getTracks().forEach(t => t.stop()); ctx.close(); micOn(false);
+    // A 16 kHz y 16 bits, que es lo que entiende el reconocedor del móvil.
+    const all = new Float32Array(chunks.reduce((a, c) => a + c.length, 0)); let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; });
+    const ratio = ctx.sampleRate / 16000, n = Math.floor(all.length / ratio), pcm = new Int16Array(n);
+    for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, all[Math.floor(i * ratio)])); pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff; }
+    let bin = ''; const bytes = new Uint8Array(pcm.buffer); for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    heard(T('Entendiendo…', 'Understanding…'));
+    try {
+      const r = await api('/api/voice', { pcm: btoa(bin) });
+      if (r.error === 'no_model') return toast(T('El móvil está preparando el reconocedor de voz (unos 40 MB). Prueba en un par de minutos.', 'The phone is getting the voice recognizer ready (about 40 MB). Try again in a couple of minutes.'));
+      if (!r.text) return toast(T('No te he oído bien', 'I didn’t catch that'));
+      handleVoice(r.text);
+    } catch (e) { needPhone(e); }
+  };
+  stopRecording = finish;
+  proc.onaudioprocess = e => {
+    const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d));
+    let sum = 0; for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
+    const rms = Math.sqrt(sum / d.length), t = performance.now();
+    if (rms > 0.02) { spoke = true; quietSince = 0; } else if (spoke && !quietSince) quietSince = t;
+    // Para al callarse 1 s, o a los 6 s como mucho.
+    if ((spoke && quietSince && t - quietSince > 1000) || t - t0 > 6000) finish();
+  };
+  src.connect(proc); proc.connect(ctx.destination);
+}
+$('mic').onclick = startVoice;
+document.addEventListener('keydown', e => { if (e.target.tagName !== 'INPUT' && (e.key === 'v' || e.key === 'V')) startVoice(); });
+
+// ================================================================ Arranque
+let started = false;
+function start() {
+  if (started) return; started = true;
+  drawModes(); drawTabs();
+  if (MODE === 'web') setMode('web', false); else showTab();
+  poll(); requestAnimationFrame(tick); mediaSession();
+}
+if (QCODE) { $('pin').value = QCODE; showLogin(); }
+else if (RELAY) {
+  // Sin token guardado se prueba con la cookie (si el navegador la conserva, sigue emparejado).
+  api('/api/check').then(j => {
+    if (j.token) { PIN = j.token; ls.set(KEY, PIN); }
+    start();
+    if (!j.online) setOffline(true, j);
+  }).catch(e => { if (e.message === 'offline') start(); });
+}
+else if (!PIN) showLogin();
+else fetch('/api/check', { headers: { 'X-Pin': PIN } }).then(r => r.ok ? start() : showLogin()).catch(() => showLogin(T('No se pudo conectar con el móvil', 'Could not reach the phone')));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && started) poll1(); });
+</script>
+</body>
+</html>

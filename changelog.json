@@ -1,5 +1,27 @@
 [
  {
+  "version": "2.16.3",
+  "date": "2026-11-28",
+  "title": {
+   "es": "El código, junto a las descargas",
+   "en": "The source code, next to the downloads"
+  },
+  "items": [
+   {
+    "es": "Todo el código de ZeroPlayer está ahora en el repositorio público de GitHub, en el mismo sitio que las descargas.",
+    "en": "All of ZeroPlayer's source code is now in the public GitHub repository, in the same place as the downloads."
+   },
+   {
+    "es": "El README explica cómo compilar la app tú mismo y qué hay en cada carpeta.",
+    "en": "The README explains how to build the app yourself and what's in each folder."
+   },
+   {
+    "es": "Página de seguridad actualizada: cómo avisar de un fallo en privado y cómo se protegen tus sesiones.",
+    "en": "Updated security page: how to report a problem privately and how your sign-in sessions are protected."
+   }
+  ]
+ },
+ {
   "version": "2.16.2",
   "date": "2026-11-28",
   "title": {

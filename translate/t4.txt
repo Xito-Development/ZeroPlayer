@@ -1,0 +1,43 @@
+1 año|1 year|1 ano|1 an|1 Jahr|1 anno
+3 meses|3 months|3 meses|3 mois|3 Monate|3 mesi
+30 días|30 days|30 dias|30 jours|30 Tage|30 giorni
+7 días|7 days|7 dias|7 jours|7 Tage|7 giorni
+Ahora mismo: {0} canciones|Right now: {0} songs|Agora: {0} músicas|En ce moment : {0} chansons|Aktuell: {0} Songs|Adesso: {0} brani
+Añadidas hace poco|Recently added|Adicionadas recentemente|Ajoutées récemment|Kürzlich hinzugefügt|Aggiunti di recente
+Añadidas: {0}|Added: {0}|Adicionadas: {0}|Ajoutées : {0}|Hinzugefügt: {0}|Aggiunti: {0}
+Buscar un ajuste|Search settings|Buscar uma configuração|Rechercher un réglage|Einstellung suchen|Cerca un'impostazione
+Carpeta del móvil|Phone folder|Pasta do celular|Dossier du téléphone|Ordner auf dem Handy|Cartella del telefono
+Carpeta inteligente|Smart folder|Pasta inteligente|Dossier intelligent|Intelligenter Ordner|Cartella intelligente
+Carpetas inteligentes|Smart folders|Pastas inteligentes|Dossiers intelligents|Intelligente Ordner|Cartelle intelligenti
+Contiene el texto|Contains text|Contém o texto|Contient le texte|Enthält Text|Contiene il testo
+Escribe o elige abajo|Type or pick below|Digite ou escolha abaixo|Écrivez ou choisissez ci-dessous|Eingeben oder unten wählen|Scrivi o scegli sotto
+Escuchar música|Listening to music|Ouvir música|Écouter de la musique|Musik hören|Ascoltare musica
+Intro saltada|Intro skipped|Abertura pulada|Intro passée|Intro übersprungen|Intro saltata
+No hay intro detectada en este vídeo|No intro found in this video|Nenhuma abertura encontrada neste vídeo|Aucune intro trouvée dans cette vidéo|In diesem Video wurde kein Intro gefunden|Nessuna intro trovata in questo video
+Nueva carpeta inteligente|New smart folder|Nova pasta inteligente|Nouveau dossier intelligent|Neuer intelligenter Ordner|Nuova cartella intelligente
+Palabra o frase|Word or phrase|Palavra ou frase|Mot ou phrase|Wort oder Satz|Parola o frase
+Parte sin música|Non-music part|Parte sem música|Partie sans musique|Teil ohne Musik|Parte senza musica
+Personalizar|Personalize|Personalizar|Personnaliser|Personalisieren|Personalizza
+Resultados|Results|Resultados|Résultats|Ergebnisse|Risultati
+Se borrará «{0}». Las canciones no se tocan.|“{0}” will be deleted. Your songs stay untouched.|“{0}” será excluída. As músicas não são afetadas.|« {0} » sera supprimé. Les chansons restent intactes.|„{0}“ wird gelöscht. Die Songs bleiben erhalten.|«{0}» verrà eliminata. I brani restano intatti.
+Se llena sola con las canciones que cumplan la regla, también con las que añadas más adelante.|It fills itself with the songs that match the rule, including the ones you add later.|Ela se enche sozinha com as músicas que seguem a regra, incluindo as que você adicionar depois.|Il se remplit tout seul avec les chansons qui suivent la règle, y compris celles ajoutées plus tard.|Er füllt sich selbst mit den passenden Songs, auch mit denen, die du später hinzufügst.|Si riempie da sola con i brani che rispettano la regola, anche quelli che aggiungerai.
+Silencio|Silence|Silêncio|Silence|Stille|Silenzio
+Sonido e internet|Sound and internet|Som e internet|Son et internet|Ton und Internet|Audio e internet
+Todavía no hay canciones que cumplan la regla.|No songs match the rule yet.|Ainda não há músicas que sigam a regra.|Aucune chanson ne suit encore la règle.|Noch keine passenden Songs.|Ancora nessun brano rispetta la regola.
+Ver vídeos|Watching videos|Ver vídeos|Regarder des vidéos|Videos ansehen|Guardare video
+¿Eliminar la carpeta inteligente?|Delete the smart folder?|Excluir a pasta inteligente?|Supprimer le dossier intelligent ?|Intelligenten Ordner löschen?|Eliminare la cartella intelligente?
+Sistema|System|Sistema|Système|System|Sistema
+Tamaño de letra|Text size|Tamanho do texto|Taille du texte|Textgröße|Dimensione del testo
+Afecta a toda la app|Applies to the whole app|Vale para todo o app|S'applique à toute l'app|Gilt für die ganze App|Vale per tutta l'app
+Muy grande|Very large|Muito grande|Très grand|Sehr groß|Molto grande
+Diseño|Layout|Layout|Disposition|Layout|Layout
+En tablets y pantallas grandes hay barra lateral y más columnas|On tablets and large screens you get a side bar and more columns|Em tablets e telas grandes há barra lateral e mais colunas|Sur tablette et grand écran : barre latérale et plus de colonnes|Auf Tablets und großen Bildschirmen: Seitenleiste und mehr Spalten|Su tablet e schermi grandi: barra laterale e più colonne
+Móvil|Phone|Celular|Téléphone|Handy|Telefono
+Tablet|Tablet|Tablet|Tablette|Tablet|Tablet
+Detectar intros y créditos solo|Detect intros and credits automatically|Detectar aberturas e créditos sozinho|Détecter intros et génériques automatiquement|Intros und Abspann automatisch erkennen|Rileva intro e titoli di coda da solo
+Compara el sonido de dos episodios de la misma carpeta para encontrar la intro y los créditos. La primera vez tarda unos segundos|Compares the sound of two episodes in the same folder to find the intro and credits. The first time takes a few seconds|Compara o som de dois episódios da mesma pasta para achar a abertura e os créditos. Na primeira vez leva alguns segundos|Compare le son de deux épisodes du même dossier pour trouver l'intro et le générique. La première fois prend quelques secondes|Vergleicht den Ton zweier Folgen im selben Ordner, um Intro und Abspann zu finden. Beim ersten Mal dauert es ein paar Sekunden|Confronta l'audio di due episodi della stessa cartella per trovare intro e titoli di coda. La prima volta richiede qualche secondo
+Al acabar la cuenta atrás de 10 segundos, o al terminar el episodio|When the 10-second countdown ends, or when the episode finishes|Ao fim da contagem de 10 segundos ou quando o episódio termina|À la fin du compte à rebours de 10 secondes ou de l'épisode|Nach dem 10-Sekunden-Countdown oder am Ende der Folge|Alla fine del conto alla rovescia di 10 secondi o dell'episodio
+Saltar partes sin música|Skip non-music parts|Pular partes sem música|Passer les parties sans musique|Teile ohne Musik überspringen|Salta le parti senza musica
+Charla al principio o al final y silencios largos en medio (pistas ocultas). Si el archivo viene de YouTube, también los patrocinios|Talking at the start or end and long silences in the middle (hidden tracks). If the file comes from YouTube, sponsors too|Conversa no começo ou no fim e silêncios longos no meio (faixas ocultas). Se o arquivo veio do YouTube, também os patrocínios|Paroles au début ou à la fin et longs silences au milieu (pistes cachées). Si le fichier vient de YouTube, aussi les sponsors|Gerede am Anfang oder Ende und lange Stille in der Mitte (versteckte Tracks). Bei Dateien von YouTube auch Sponsoren|Parlato all'inizio o alla fine e lunghi silenzi nel mezzo (tracce nascoste). Se il file viene da YouTube, anche gli sponsor
+Borrar|Clear|Limpar|Effacer|Löschen|Cancella
+Siguiente|Next|Próximo|Suivant|Weiter|Avanti

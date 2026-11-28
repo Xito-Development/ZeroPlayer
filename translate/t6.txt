@@ -1,0 +1,40 @@
+1. Elige qué enviar|1. Choose what to send|1. Escolha o que enviar|1. Choisissez quoi envoyer|1. Wähle, was du senden willst|1. Scegli cosa inviare
+2. Toca a quién enviarlo|2. Tap who to send it to|2. Toque para quem enviar|2. Touchez le destinataire|2. Tippe auf den Empfänger|2. Tocca a chi inviarlo
+Abre ZeroPlayer (Enviar archivos) o LocalSend en el otro móvil o PC, conectado a la misma wifi.|Open ZeroPlayer (Send files) or LocalSend on the other phone or PC, connected to the same Wi-Fi.|Abra o ZeroPlayer (Enviar arquivos) ou o LocalSend no outro celular ou PC, conectado ao mesmo Wi-Fi.|Ouvrez ZeroPlayer (Envoyer des fichiers) ou LocalSend sur l'autre téléphone ou PC, connecté au même Wi-Fi.|Öffne ZeroPlayer (Dateien senden) oder LocalSend auf dem anderen Handy oder PC im selben WLAN.|Apri ZeroPlayer (Invia file) o LocalSend sull'altro telefono o PC, connesso alla stessa Wi-Fi.
+Aceptar|Accept|Aceitar|Accepter|Annehmen|Accetta
+Archivos|Files|Arquivos|Fichiers|Dateien|File
+Añadir|Add|Adicionar|Ajouter|Hinzufügen|Aggiungi
+Añadir por IP|Add by IP|Adicionar por IP|Ajouter par IP|Per IP hinzufügen|Aggiungi tramite IP
+Buscando en tu wifi…|Searching your Wi-Fi…|Procurando no seu Wi-Fi…|Recherche sur votre Wi-Fi…|Suche in deinem WLAN…|Ricerca nella tua Wi-Fi…
+Cancelado|Cancelled|Cancelado|Annulé|Abgebrochen|Annullato
+El dispositivo no es quien dice ser|The device isn't who it claims to be|O dispositivo não é quem diz ser|L'appareil n'est pas celui qu'il prétend être|Das Gerät ist nicht das, was es vorgibt|Il dispositivo non è chi dice di essere
+El otro dispositivo está recibiendo otra cosa|The other device is busy receiving|O outro dispositivo está recebendo outra coisa|L'autre appareil reçoit déjà autre chose|Das andere Gerät empfängt gerade etwas anderes|L'altro dispositivo sta ricevendo altro
+El otro dispositivo lo ha rechazado|The other device declined|O outro dispositivo recusou|L'autre appareil a refusé|Das andere Gerät hat abgelehnt|L'altro dispositivo ha rifiutato
+Elige primero qué enviar|Choose what to send first|Escolha primeiro o que enviar|Choisissez d'abord quoi envoyer|Wähle zuerst, was du senden willst|Scegli prima cosa inviare
+Enviado a «{0}»|Sent to "{0}"|Enviado para «{0}»|Envoyé à « {0} »|An „{0}“ gesendet|Inviato a «{0}»
+Enviando a «{0}»|Sending to "{0}"|Enviando para «{0}»|Envoi à « {0} »|Senden an „{0}“|Invio a «{0}»
+Enviar archivos|Send files|Enviar arquivos|Envoyer des fichiers|Dateien senden|Invia file
+Enviar por Bluetooth|Send via Bluetooth|Enviar por Bluetooth|Envoyer par Bluetooth|Per Bluetooth senden|Invia via Bluetooth
+Escribe la IP que sale en el otro dispositivo (por ejemplo 192.168.1.20).|Type the IP shown on the other device (for example 192.168.1.20).|Digite o IP que aparece no outro dispositivo (por exemplo 192.168.1.20).|Saisissez l'IP affichée sur l'autre appareil (par exemple 192.168.1.20).|Gib die IP ein, die auf dem anderen Gerät steht (zum Beispiel 192.168.1.20).|Scrivi l'IP mostrato sull'altro dispositivo (per esempio 192.168.1.20).
+Esperando a que «{0}» acepte…|Waiting for "{0}" to accept…|Aguardando «{0}» aceitar…|En attente de l'acceptation de « {0} »…|Warte, bis „{0}“ annimmt…|In attesa che «{0}» accetti…
+Fotos y vídeos|Photos and videos|Fotos e vídeos|Photos et vidéos|Fotos und Videos|Foto e video
+Fotos, vídeos y música a otro móvil o PC|Photos, videos and music to another phone or PC|Fotos, vídeos e músicas para outro celular ou PC|Photos, vidéos et musique vers un autre téléphone ou PC|Fotos, Videos und Musik an ein anderes Handy oder einen PC|Foto, video e musica su un altro telefono o PC
+Fotos, vídeos y música a otro móvil o PC por wifi o Bluetooth (compatible con LocalSend)|Photos, videos and music to another phone or PC over Wi-Fi or Bluetooth (LocalSend compatible)|Fotos, vídeos e músicas para outro celular ou PC por Wi-Fi ou Bluetooth (compatível com LocalSend)|Photos, vidéos et musique vers un autre téléphone ou PC par Wi-Fi ou Bluetooth (compatible LocalSend)|Fotos, Videos und Musik per WLAN oder Bluetooth an ein anderes Handy oder einen PC (LocalSend-kompatibel)|Foto, video e musica su un altro telefono o PC via Wi-Fi o Bluetooth (compatibile con LocalSend)
+Guardado en Imágenes, Películas, Música o Descargas (carpeta ZeroPlayer). Lo que sea música o vídeo ya sale en la app.|Saved to Pictures, Movies, Music or Downloads (ZeroPlayer folder). Music and videos show up in the app right away.|Salvo em Imagens, Filmes, Música ou Downloads (pasta ZeroPlayer). Músicas e vídeos já aparecem no app.|Enregistré dans Images, Films, Musique ou Téléchargements (dossier ZeroPlayer). La musique et les vidéos apparaissent déjà dans l'app.|Gespeichert in Bilder, Filme, Musik oder Downloads (Ordner ZeroPlayer). Musik und Videos erscheinen sofort in der App.|Salvato in Immagini, Film, Musica o Download (cartella ZeroPlayer). Musica e video compaiono subito nell'app.
+No recibes archivos ahora|Not receiving files now|Você não está recebendo arquivos agora|Vous ne recevez pas de fichiers pour l'instant|Du empfängst gerade keine Dateien|Non stai ricevendo file ora
+No responde en esa IP|No answer at that IP|Sem resposta nesse IP|Pas de réponse à cette IP|Keine Antwort unter dieser IP|Nessuna risposta a quell'IP
+No se pudo enviar|Couldn't send|Não foi possível enviar|Envoi impossible|Senden fehlgeschlagen|Impossibile inviare
+Por IP|By IP|Por IP|Par IP|Per IP|Tramite IP
+Por wifi es mucho más rápido. En el PC, para recibir por Bluetooth usa «Recibir archivos» en la configuración de Bluetooth de Windows (o en ZeroPlayer para Windows).|Wi-Fi is much faster. On a PC, to receive via Bluetooth use "Receive files" in Windows Bluetooth settings (or in ZeroPlayer for Windows).|Por Wi-Fi é muito mais rápido. No PC, para receber por Bluetooth use «Receber arquivos» nas configurações de Bluetooth do Windows (ou no ZeroPlayer para Windows).|Le Wi-Fi est bien plus rapide. Sur PC, pour recevoir par Bluetooth, utilisez « Recevoir des fichiers » dans les paramètres Bluetooth de Windows (ou dans ZeroPlayer pour Windows).|Per WLAN geht es viel schneller. Am PC zum Empfangen per Bluetooth „Dateien empfangen“ in den Bluetooth-Einstellungen von Windows nutzen (oder in ZeroPlayer für Windows).|Via Wi-Fi è molto più veloce. Sul PC, per ricevere via Bluetooth usa «Ricevi file» nelle impostazioni Bluetooth di Windows (o in ZeroPlayer per Windows).
+Quitar todo|Clear all|Remover tudo|Tout retirer|Alle entfernen|Rimuovi tutto
+Rechazar|Decline|Recusar|Refuser|Ablehnen|Rifiuta
+Recibido de «{0}»|Received from "{0}"|Recebido de «{0}»|Reçu de « {0} »|Von „{0}“ empfangen|Ricevuto da «{0}»
+Recibiendo de «{0}»|Receiving from "{0}"|Recebendo de «{0}»|Réception de « {0} »|Empfange von „{0}“|Ricezione da «{0}»
+Recibiendo en la wifi · {0}|Receiving on Wi-Fi · {0}|Recebendo no Wi-Fi · {0}|Réception sur le Wi-Fi · {0}|Empfang im WLAN · {0}|In ricezione sulla Wi-Fi · {0}
+Sin archivo|No file|Sem arquivo|Aucun fichier|Keine Datei|Nessun file
+Sin formatos|No formats|Sem formatos|Aucun format|Keine Formate|Nessun formato
+Total: {0}|Total: {0}|Total: {0}|Total : {0}|Gesamt: {0}|Totale: {0}
+Visible como «{0}»|Visible as "{0}"|Visível como «{0}»|Visible en tant que « {0} »|Sichtbar als „{0}“|Visibile come «{0}»
+y {0} más|and {0} more|e mais {0}|et {0} de plus|und {0} weitere|e altri {0}
+{0} archivos · {1}|{0} files · {1}|{0} arquivos · {1}|{0} fichiers · {1}|{0} Dateien · {1}|{0} file · {1}
+«{0}» quiere enviarte archivos|"{0}" wants to send you files|«{0}» quer enviar arquivos para você|« {0} » veut vous envoyer des fichiers|„{0}“ möchte dir Dateien senden|«{0}» vuole inviarti dei file

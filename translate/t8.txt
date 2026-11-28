@@ -1,0 +1,86 @@
+Abriendo Discord…|Opening Discord…|Abrindo o Discord…|Ouverture de Discord…|Discord wird geöffnet…|Apertura di Discord…
+Abrir en otra app|Open in another app|Abrir em outro app|Ouvrir dans une autre app|In anderer App öffnen|Apri in un'altra app
+Ahora no sale nada: pon una canción (o activa «Mostrar en pausa» o «También vídeos»).|Nothing is showing right now: play a song (or turn on “Show when paused” or “Videos too”).|Nada aparece agora: toque uma música (ou ative «Mostrar em pausa» ou «Vídeos também»).|Rien ne s'affiche : lancez un titre (ou activez « Afficher en pause » ou « Vidéos aussi »).|Gerade wird nichts angezeigt: Spiel einen Song ab (oder aktiviere „Bei Pause anzeigen“ oder „Auch Videos“).|Al momento non appare nulla: avvia un brano (o attiva «Mostra in pausa» o «Anche video»).
+Ajustes de conexión|Connection settings|Configurações de conexão|Paramètres de connexion|Verbindungseinstellungen|Impostazioni di connessione
+Amplia|Large|Ampla|Large|Groß|Ampia
+Aplicación de Discord|Discord application|Aplicativo do Discord|Application Discord|Discord-Anwendung|Applicazione Discord
+Application ID|Application ID|Application ID|Application ID|Application ID|Application ID
+Ausente|Idle|Ausente|Inactif|Abwesend|Inattivo
+Botones|Buttons|Botões|Boutons|Schaltflächen|Pulsanti
+Carátula|Album art|Capa|Pochette|Cover|Copertina
+Compacta|Compact|Compacta|Compacte|Kompakt|Compatta
+Compitiendo|Competing|Competindo|En compétition|Im Wettkampf|In competizione
+Compitiendo en|Competing in|Competindo em|En compétition sur|Im Wettkampf in|In competizione su
+Conectando tu cuenta…|Connecting your account…|Conectando sua conta…|Connexion de votre compte…|Dein Konto wird verbunden…|Collegamento dell'account…
+Contenido de la actividad|Activity content|Conteúdo da atividade|Contenu de l'activité|Aktivitätsinhalt|Contenuto dell'attività
+Detalles|Details|Detalhes|Détails|Details|Dettagli
+Detalles ({title}, {artist}, {album}, {app})|Details ({title}, {artist}, {album}, {app})|Detalhes ({title}, {artist}, {album}, {app})|Détails ({title}, {artist}, {album}, {app})|Details ({title}, {artist}, {album}, {app})|Dettagli ({title}, {artist}, {album}, {app})
+El icono con el que sales conectado en Discord|The icon you show as connected with on Discord|O ícone com que você aparece conectado no Discord|L'icône avec laquelle vous apparaissez connecté sur Discord|Das Symbol, mit dem du in Discord als verbunden erscheinst|L'icona con cui appari connesso su Discord
+En línea|Online|Online|En ligne|Online|Online
+Entrar|Sign in|Entrar|Se connecter|Anmelden|Accedi
+Entrar con un token|Sign in with a token|Entrar com um token|Se connecter avec un jeton|Mit Token anmelden|Accedi con un token
+Escritorio|Desktop|Computador|Ordinateur|Desktop|Desktop
+Escuchando|Listening|Ouvindo|Écoute|Hört|Ascolta
+Escuchando… acerca el móvil a la música|Listening… hold your phone near the music|Ouvindo… aproxime o celular da música|Écoute… approchez le téléphone de la musique|Hört zu… halte das Handy in die Nähe der Musik|In ascolto… avvicina il telefono alla musica
+Escuchar en YouTube Music|Listen on YouTube Music|Ouvir no YouTube Music|Écouter sur YouTube Music|Auf YouTube Music anhören|Ascolta su YouTube Music
+Estado|Status|Status|Statut|Status|Stato
+Estado ({title}, {artist}, {album}, {app})|Status ({title}, {artist}, {album}, {app})|Status ({title}, {artist}, {album}, {app})|Statut ({title}, {artist}, {album}, {app})|Status ({title}, {artist}, {album}, {app})|Stato ({title}, {artist}, {album}, {app})
+Estado de actividad|Activity status|Status de atividade|Statut d'activité|Aktivitätsstatus|Stato attività
+Falta la clave de AudD (Ajustes → Reconocer canciones)|AudD key missing (Settings → Recognize songs)|Falta a chave do AudD (Configurações → Reconhecer músicas)|Clé AudD manquante (Paramètres → Reconnaître des titres)|AudD-Schlüssel fehlt (Einstellungen → Songs erkennen)|Manca la chiave AudD (Impostazioni → Riconosci brani)
+Hace falta el permiso del micrófono|Microphone permission is needed|É preciso a permissão do microfone|L'autorisation du micro est nécessaire|Mikrofonberechtigung erforderlich|Serve il permesso del microfono
+Imagen grande|Large image|Imagem grande|Grande image|Großes Bild|Immagine grande
+Imagen pequeña|Small image|Imagem pequena|Petite image|Kleines Bild|Immagine piccola
+Integración con Discord|Discord integration|Integração com o Discord|Intégration Discord|Discord-Integration|Integrazione Discord
+Invisible|Invisible|Invisível|Invisible|Unsichtbar|Invisibile
+Ir a ZeroPlayer|Go to ZeroPlayer|Ir para o ZeroPlayer|Aller sur ZeroPlayer|Zu ZeroPlayer|Vai a ZeroPlayer
+Jugando|Playing|Jogando|Joue à|Spielt|Gioca a
+La lista ya estaba al día|The list was already up to date|A lista já estava atualizada|La liste était déjà à jour|Die Liste war schon aktuell|La lista era già aggiornata
+Las imágenes y los botones van con esta aplicación de Discord.|Images and buttons use this Discord application.|As imagens e os botões usam este aplicativo do Discord.|Les images et les boutons utilisent cette application Discord.|Bilder und Schaltflächen nutzen diese Discord-Anwendung.|Immagini e pulsanti usano questa applicazione Discord.
+Letra en lugar de la carátula|Lyrics instead of album art|Letra no lugar da capa|Paroles à la place de la pochette|Songtext statt Cover|Testo al posto della copertina
+Logo de ZeroPlayer|ZeroPlayer logo|Logo do ZeroPlayer|Logo de ZeroPlayer|ZeroPlayer-Logo|Logo di ZeroPlayer
+No está en YouTube Music|It's not on YouTube Music|Não está no YouTube Music|Introuvable sur YouTube Music|Nicht auf YouTube Music|Non è su YouTube Music
+No la he reconocido. Prueba más cerca o cuando suene más fuerte.|Couldn't recognize it. Try closer or when it's louder.|Não reconheci. Tente mais perto ou quando estiver mais alto.|Je ne l'ai pas reconnu. Rapprochez-vous ou réessayez quand c'est plus fort.|Nicht erkannt. Versuch es näher dran oder wenn es lauter ist.|Non l'ho riconosciuto. Prova più vicino o quando è più forte.
+No lo compartas con nadie: quien lo tenga puede entrar en tu cuenta.|Don't share it with anyone: whoever has it can get into your account.|Não compartilhe com ninguém: quem tiver pode entrar na sua conta.|Ne le partagez avec personne : qui l'a peut accéder à votre compte.|Teile ihn mit niemandem: Wer ihn hat, kann in dein Konto.|Non condividerlo con nessuno: chi lo ha può entrare nel tuo account.
+No molestar|Do not disturb|Não perturbe|Ne pas déranger|Bitte nicht stören|Non disturbare
+No mostrar|Don't show|Não mostrar|Ne pas afficher|Nicht anzeigen|Non mostrare
+No se pudo sincronizar|Couldn't sync|Não foi possível sincronizar|Synchronisation impossible|Synchronisierung fehlgeschlagen|Impossibile sincronizzare
+No se puede usar el micrófono|The microphone can't be used|Não é possível usar o microfone|Impossible d'utiliser le micro|Mikrofon kann nicht verwendet werden|Impossibile usare il microfono
+Nombre ({title}, {artist}, {album}, {app})|Name ({title}, {artist}, {album}, {app})|Nome ({title}, {artist}, {album}, {app})|Nom ({title}, {artist}, {album}, {app})|Name ({title}, {artist}, {album}, {app})|Nome ({title}, {artist}, {album}, {app})
+Nombre de la actividad|Activity name|Nome da atividade|Nom de l'activité|Aktivitätsname|Nome dell'attività
+Nombre de la app|App name|Nome do app|Nom de l'app|App-Name|Nome dell'app
+Nombre del artista|Artist name|Nome do artista|Nom de l'artiste|Name des Künstlers|Nome dell'artista
+Oculta la carátula del reproductor de música y enseña la letra|Hides the music player's album art and shows the lyrics|Oculta a capa do player de música e mostra a letra|Masque la pochette du lecteur et affiche les paroles|Blendet das Cover im Musikplayer aus und zeigt den Songtext|Nasconde la copertina del lettore e mostra il testo
+Opciones de imagen|Image options|Opções de imagem|Options d'image|Bildoptionen|Opzioni immagine
+Otra vez|Try again|De novo|Réessayer|Nochmal|Riprova
+Personalizado|Custom|Personalizado|Personnalisé|Benutzerdefiniert|Personalizzato
+Plataforma|Platform|Plataforma|Plateforme|Plattform|Piattaforma
+Primera línea|First line|Primeira linha|Première ligne|Erste Zeile|Prima riga
+Reconoce con el micrófono la canción que suena cerca|Recognize the song playing nearby with the microphone|Reconhece com o microfone a música que toca perto|Reconnaît avec le micro le titre qui passe à côté|Erkennt mit dem Mikrofon den Song, der in der Nähe läuft|Riconosce con il microfono il brano che suona vicino
+Reconoce la canción que suena cerca y ponla|Recognize the song playing nearby and play it|Reconheça a música que toca perto e toque|Reconnaissez le titre qui passe à côté et lancez-le|Erkenne den Song in der Nähe und spiel ihn ab|Riconosci il brano che suona vicino e avvialo
+Reproduciendo|Playing|Tocando|En lecture|Wird abgespielt|In riproduzione
+Reproduciendo o en pausa|Playing or paused|Tocando ou em pausa|En lecture ou en pause|Wiedergabe oder Pause|In riproduzione o in pausa
+Reproducir en YouTube Music|Play on YouTube Music|Tocar no YouTube Music|Lire sur YouTube Music|Auf YouTube Music abspielen|Riproduci su YouTube Music
+Sin Application ID, Discord no enseña imágenes ni botones (los textos y el tiempo sí). Crea una app gratis en discord.com/developers → New Application y copia su Application ID aquí.|Without an Application ID, Discord shows no images or buttons (text and time do show). Create a free app at discord.com/developers → New Application and paste its Application ID here.|Sem Application ID, o Discord não mostra imagens nem botões (textos e tempo sim). Crie um app grátis em discord.com/developers → New Application e cole o Application ID aqui.|Sans Application ID, Discord n'affiche ni images ni boutons (le texte et la durée oui). Créez une app gratuite sur discord.com/developers → New Application et collez son Application ID ici.|Ohne Application ID zeigt Discord keine Bilder oder Schaltflächen (Text und Zeit schon). Erstelle eine kostenlose App unter discord.com/developers → New Application und füge hier ihre Application ID ein.|Senza Application ID, Discord non mostra immagini né pulsanti (testo e tempo sì). Crea un'app gratis su discord.com/developers → New Application e incolla qui il suo Application ID.
+Sincronizar con la lista original|Sync with the original list|Sincronizar com a lista original|Synchroniser avec la liste d'origine|Mit der Originalliste synchronisieren|Sincronizza con la lista originale
+Sincronizar las clonadas|Sync cloned lists|Sincronizar as clonadas|Synchroniser les listes clonées|Geklonte Listen synchronisieren|Sincronizza le liste clonate
+Tamaño de la interfaz|Interface size|Tamanho da interface|Taille de l'interface|Oberflächengröße|Dimensione dell'interfaccia
+Tema, colores, tamaño, negro puro|Theme, colors, size, pure black|Tema, cores, tamanho, preto puro|Thème, couleurs, taille, noir pur|Design, Farben, Größe, reines Schwarz|Tema, colori, dimensione, nero puro
+Tipo de actividad|Activity type|Tipo de atividade|Type d'activité|Aktivitätstyp|Tipo di attività
+Todo un poco más pequeño (cabe más) o más grande|Everything a bit smaller (fits more) or bigger|Tudo um pouco menor (cabe mais) ou maior|Tout un peu plus petit (on en voit plus) ou plus grand|Alles etwas kleiner (mehr Platz) oder größer|Tutto un po' più piccolo (ci sta di più) o più grande
+Tus listas ya estaban al día|Your lists were already up to date|Suas listas já estavam atualizadas|Vos listes étaient déjà à jour|Deine Listen waren schon aktuell|Le tue liste erano già aggiornate
+Título de la canción|Song title|Título da música|Titre du morceau|Songtitel|Titolo del brano
+Ver en YouTube|Watch on YouTube|Ver no YouTube|Voir sur YouTube|Auf YouTube ansehen|Guarda su YouTube
+Viendo|Watching|Assistindo|Regarde|Schaut|Guarda
+Vista previa|Preview|Prévia|Aperçu|Vorschau|Anteprima
+Vuelve a mandar tu estado a Discord|Sends your status to Discord again|Envia seu status ao Discord de novo|Renvoie votre statut à Discord|Sendet deinen Status erneut an Discord|Invia di nuovo il tuo stato a Discord
+«Escuchando a …»|“Listening to …”|«Ouvindo …»|« Écoute … »|„Hört …“|«Sta ascoltando …»
+¿Qué suena?|What's playing?|O que está tocando?|Qu'est-ce qui passe ?|Was läuft da?|Cosa sta suonando?
+Mostrar en pausa|Show when paused|Mostrar em pausa|Afficher en pause|Bei Pause anzeigen|Mostra in pausa
+Sigue saliendo cuando la música está en pausa|Keeps showing while the music is paused|Continua aparecendo com a música em pausa|Reste affiché quand la musique est en pause|Wird weiter angezeigt, wenn die Musik pausiert ist|Resta visibile quando la musica è in pausa
+Con YouTube Music, el nombre de la app es «YouTube Music»|With YouTube Music, the app name is “YouTube Music”|Com o YouTube Music, o nome do app é «YouTube Music»|Avec YouTube Music, le nom de l'app est « YouTube Music »|Bei YouTube Music lautet der App-Name „YouTube Music“|Con YouTube Music, il nome dell'app è «YouTube Music»
+Para el «Nombre de la app» y {app}|For “App name” and {app}|Para o «Nome do app» e {app}|Pour « Nom de l'app » et {app}|Für „App-Name“ und {app}|Per «Nome dell'app» e {app}
+Botón de la canción|Song button|Botão da música|Bouton du titre|Song-Schaltfläche|Pulsante del brano
+«Escuchar en YouTube Music» (o «Ver en YouTube») con las canciones de internet|“Listen on YouTube Music” (or “Watch on YouTube”) for online songs|«Ouvir no YouTube Music» (ou «Ver no YouTube») com as músicas da internet|« Écouter sur YouTube Music » (ou « Voir sur YouTube ») pour les titres en ligne|„Auf YouTube Music anhören“ (oder „Auf YouTube ansehen“) bei Online-Songs|«Ascolta su YouTube Music» (o «Guarda su YouTube») con i brani online
+Botón de ZeroPlayer|ZeroPlayer button|Botão do ZeroPlayer|Bouton ZeroPlayer|ZeroPlayer-Schaltfläche|Pulsante di ZeroPlayer
+«Ir a ZeroPlayer», con la web de la app|“Go to ZeroPlayer”, with the app's website|«Ir para o ZeroPlayer», com o site do app|« Aller sur ZeroPlayer », avec le site de l'app|„Zu ZeroPlayer“, mit der Website der App|«Vai a ZeroPlayer», con il sito dell'app
+Bug fixes and some improvements|Bug fixes and some improvements|Bug fixes and some improvements|Bug fixes and some improvements|Bug fixes and some improvements|Bug fixes and some improvements

@@ -1,0 +1,1317 @@
+[
+ {
+  "version": "2.16.3",
+  "date": "2026-11-28",
+  "title": {
+   "es": "El código, junto a las descargas",
+   "en": "The source code, next to the downloads"
+  },
+  "items": [
+   {
+    "es": "Todo el código de ZeroPlayer está ahora en el repositorio público de GitHub, en el mismo sitio que las descargas.",
+    "en": "All of ZeroPlayer's source code is now in the public GitHub repository, in the same place as the downloads."
+   },
+   {
+    "es": "El README explica cómo compilar la app tú mismo y qué hay en cada carpeta.",
+    "en": "The README explains how to build the app yourself and what's in each folder."
+   },
+   {
+    "es": "Página de seguridad actualizada: cómo avisar de un fallo en privado y cómo se protegen tus sesiones.",
+    "en": "Updated security page: how to report a problem privately and how your sign-in sessions are protected."
+   }
+  ]
+ },
+ {
+  "version": "2.16.2",
+  "date": "2026-11-28",
+  "title": {
+   "es": "Más seguridad y código abierto",
+   "en": "More security, and open source"
+  },
+  "items": [
+   {
+    "es": "La sesión de YouTube Music, la de Discord, el token de ListenBrainz, la clave de AudD y la clave del Web Player se guardan cifradas con el almacén seguro de Android.",
+    "en": "Your YouTube Music and Discord sessions, ListenBrainz token, AudD key and Web Player key are now stored encrypted with Android's secure Keystore."
+   },
+   {
+    "es": "Los datos de la app ya no se copian a otro móvil al cambiar de teléfono (antes tampoco iban a la nube).",
+    "en": "The app's data is no longer copied to another phone when you switch devices (it was already excluded from cloud backups)."
+   },
+   {
+    "es": "Al entrar en YouTube Music, el navegador interno borra sus cookies: la sesión solo queda guardada, cifrada, en la app.",
+    "en": "After signing in to YouTube Music, the built-in browser clears its cookies: the session is kept only once, encrypted, in the app."
+   },
+   {
+    "es": "Web Player: más protección contra quien intente adivinar el PIN o el código de vinculación.",
+    "en": "Web Player: stronger protection against guessing the PIN or the pairing code."
+   },
+   {
+    "es": "ZeroPlayer es ahora de código abierto (GPL-3.0). Las notas de cada versión incluyen las huellas SHA-256 de las descargas.",
+    "en": "ZeroPlayer is now open source (GPL-3.0). Every release's notes include the SHA-256 hashes of the downloads."
+   }
+  ]
+ },
+ {
+  "version": "2.16.1",
+  "date": "2026-11-28",
+  "title": {
+   "es": "Política de privacidad",
+   "en": "Privacy policy"
+  },
+  "items": [
+   {
+    "es": "Nueva página de política de privacidad (zeroplayer.pages.dev/privacy) que explica qué datos se usan, dónde se guardan y qué servicios se contactan.",
+    "en": "New privacy policy page (zeroplayer.pages.dev/privacy) explaining what data is used, where it's stored and which services are contacted."
+   },
+   {
+    "es": "Enlaces a la política en la web, en la página de descarga, en el Web Player y en GitHub.",
+    "en": "Links to the policy on the website, the download page, the Web Player and GitHub."
+   }
+  ]
+ },
+ {
+  "version": "2.16.0",
+  "date": "2026-11-28",
+  "title": {
+   "es": "Tu cuenta de YouTube Music, completa",
+   "en": "Your full YouTube Music account"
+  },
+  "items": [
+   {
+    "es": "Con tu cuenta de YouTube Music conectada, la biblioteca enseña tus álbumes, tus artistas y lo último que has escuchado en cualquier dispositivo, además de tus listas y tus «Me gusta».",
+    "en": "With your YouTube Music account connected, the library shows your albums, your artists and what you played last on any device, plus your playlists and liked songs."
+   },
+   {
+    "es": "«Importar todo a ZeroPlayer»: tus listas, tus álbumes y tus «Me gusta» se guardan como listas en la app.",
+    "en": "“Import everything to ZeroPlayer”: your playlists, albums and liked songs are saved as lists in the app."
+   },
+   {
+    "es": "Web Player: la pestaña YouTube Music muestra tu cuenta con tus listas, álbumes, artistas y lo último escuchado.",
+    "en": "Web Player: the YouTube Music tab shows your account with your playlists, albums, artists and recently played."
+   }
+  ]
+ },
+ {
+  "version": "2.15.2",
+  "date": "2026-11-28",
+  "title": {
+   "es": "Vídeo de demostración en la web",
+   "en": "Demo video on the website"
+  },
+  "items": [
+   {
+    "es": "La web tiene una nueva sección «Míralo en acción» con el vídeo de demostración.",
+    "en": "The website has a new “See it in action” section with the demo video."
+   },
+   {
+    "es": "El enlace del vídeo en GitHub ahora lleva a esa sección de la web.",
+    "en": "The video link on GitHub now goes to that section of the website."
+   }
+  ]
+ },
+ {
+  "version": "2.15.1",
+  "date": "2026-11-28",
+  "title": {
+   "es": "Vídeo de demostración y retoques",
+   "en": "Demo video and small fixes"
+  },
+  "items": [
+   {
+    "es": "Nuevo vídeo de demostración y capturas nuevas en la página de GitHub.",
+    "en": "New demo video and new screenshots on the GitHub page."
+   },
+   {
+    "es": "«Tu resumen»: la pestaña «Siempre» ahora se llama «Desde siempre» (en inglés, «All time»).",
+    "en": "“Your stats”: the “Always” tab is now called “All time”."
+   }
+  ]
+ },
+ {
+  "version": "2.15.0",
+  "date": "2026-11-27",
+  "title": {
+   "es": "Subtítulos automáticos y página de descarga",
+   "en": "Auto subtitles and a download page"
+  },
+  "items": [
+   {
+    "es": "Subtítulos automáticos en los vídeos: el móvil escucha el vídeo y lo pasa a texto sin conexión, en español, inglés, portugués, francés, alemán o italiano. Se activan en «Audio y subtítulos».",
+    "en": "Auto subtitles for videos: your phone listens to the video and turns it into text offline, in Spanish, English, Portuguese, French, German or Italian. Turn them on in “Audio and subtitles”."
+   },
+   {
+    "es": "Se pueden traducir a tu idioma, también en el móvil.",
+    "en": "They can be translated into your language, on the phone too."
+   },
+   {
+    "es": "Web: nueva página de descarga (zeroplayer.pages.dev/download) y enlaces directos al Web Player para que Google los muestre.",
+    "en": "Website: new download page (zeroplayer.pages.dev/download) and direct links to the Web Player so Google can show them."
+   }
+  ]
+ },
+ {
+  "version": "2.14.2",
+  "date": "2026-11-27",
+  "title": {
+   "es": "Reconocer canciones solo con Shazam",
+   "en": "Song recognition with Shazam only"
+  },
+  "items": [
+   {
+    "es": "Reconocer canciones funciona solo con Shazam, gratis y sin clave. La app ya no lleva clave de AudD.",
+    "en": "Song recognition now works with Shazam only, free and without a key. The app no longer ships an AudD key."
+   },
+   {
+    "es": "Si Shazam no responde, se reintenta una vez antes de dar el aviso.",
+    "en": "If Shazam doesn't respond, it retries once before showing a message."
+   },
+   {
+    "es": "AudD sigue disponible si pones tu propia clave en Ajustes › Reconocer canciones.",
+    "en": "AudD is still available if you add your own key in Settings › Recognize songs."
+   }
+  ]
+ },
+ {
+  "version": "2.14.1",
+  "date": "2026-11-27",
+  "title": {
+   "es": "Reconocer canciones gastando menos y estado de Discord listo",
+   "en": "Song recognition that uses less quota, and Discord status ready"
+  },
+  "items": [
+   {
+    "es": "Reconocer canciones usa Shazam primero. AudD solo se usa si Shazam no responde, al pedirlo a mano y con un límite diario por móvil (con tu propia clave de AudD no hay límite).",
+    "en": "Song recognition uses Shazam first. AudD is only used when Shazam doesn't respond, when you ask manually and with a daily limit per phone (no limit with your own AudD key)."
+   },
+   {
+    "es": "El reconocimiento automático en vídeos ya no gasta usos de AudD.",
+    "en": "Automatic recognition in videos no longer uses AudD quota."
+   },
+   {
+    "es": "Estado de Discord: la app ya trae su aplicación de Discord «ZeroPlayer», no hace falta poner ningún ID (Android y Windows).",
+    "en": "Discord status: the app now ships with its own “ZeroPlayer” Discord application, no ID needed (Android and Windows)."
+   },
+   {
+    "es": "Web: verificada en Google Search Console para aparecer mejor en el buscador.",
+    "en": "Website: verified in Google Search Console to show up better in search."
+   }
+  ]
+ },
+ {
+  "version": "2.14.0",
+  "date": "2026-11-27",
+  "title": {
+   "es": "Tu resumen, carátula viva y Liquid Glass con más detalle",
+   "en": "Your stats, living artwork and more detailed Liquid Glass"
+  },
+  "items": [
+   {
+    "es": "«Tu resumen» (al estilo de Echo Music): minutos escuchados, racha de días, tu artista nº 1, canciones y artistas más escuchados y a qué horas escuchas, por 7 días, 30 días, este año o siempre. En Android (YouTube Music), Windows y el Web Player.",
+    "en": "“Your stats” (Echo Music style): minutes listened, day streak, your #1 artist, top songs and artists and the hours you listen most, for 7 days, 30 days, this year or all time. On Android (YouTube Music), Windows and the Web Player."
+   },
+   {
+    "es": "«Olvidadas favoritas»: las canciones que ponías mucho y llevas semanas sin oír, en el inicio de YouTube Music y en el resumen.",
+    "en": "“Forgotten favorites”: songs you used to play a lot and haven't heard in weeks, on the YouTube Music home and in your stats."
+   },
+   {
+    "es": "Compartir la letra como imagen: mantén pulsada una línea (o toca el botón de compartir), elige hasta 5 líneas y el estilo, y compártela o guárdala en la galería.",
+    "en": "Share lyrics as an image: long-press a line (or tap the share button), pick up to 5 lines and a style, then share it or save it to your gallery."
+   },
+   {
+    "es": "Fondo «Carátula viva» en el reproductor: la carátula enorme, difuminada y girando despacio mientras suena (Android y Windows). Se puede volver al degradado en Ajustes.",
+    "en": "“Living artwork” player background: the artwork, huge and blurred, slowly turning while music plays (Android and Windows). You can switch back to the gradient in Settings."
+   },
+   {
+    "es": "Liquid Glass con más detalle: reflejo que se mueve al inclinar el móvil (o sigue al ratón en Windows y en la web), borde doble, grosor, dispersión de color en el canto y botones de cristal que rebotan al pulsarlos.",
+    "en": "More detailed Liquid Glass: a reflection that moves when you tilt the phone (or follows the mouse on Windows and the web), double edge, thickness, a hint of color dispersion on the rim and glass buttons that bounce when pressed."
+   },
+   {
+    "es": "Web Player: fondo vivo con los colores de la carátula, letra palabra a palabra (karaoke), temporizador de apagado también en «Este navegador» y nueva pestaña «Resumen».",
+    "en": "Web Player: living background with the artwork colors, word-by-word lyrics (karaoke), sleep timer also in “This browser” and a new “Stats” tab."
+   },
+   {
+    "es": "Windows: la letra se va iluminando palabra a palabra y los paneles de la cola y la letra son de cristal.",
+    "en": "Windows: lyrics light up word by word and the queue and lyrics panels are now glass."
+   }
+  ]
+ },
+ {
+  "version": "2.13.0",
+  "date": "2026-11-27",
+  "title": {
+   "es": "«Cero» siempre atento y Web Player más rápido",
+   "en": "“Zero” always listening and a faster Web Player"
+  },
+  "items": [
+   {
+    "es": "Asistente de voz: nueva opción «Escuchar siempre», también con la app cerrada o la pantalla apagada.",
+    "en": "Voice assistant: new “Always listen” option, even with the app closed or the screen off."
+   },
+   {
+    "es": "Nuevas órdenes: «Cero pon…» y el nombre de una canción o artista, «Cero qué suena», «Cero pon mi mix», «Cero me gusta», «Cero pon la radio» y «Cero apaga en treinta minutos».",
+    "en": "New commands: “Zero put on…” plus a song or artist, “Zero what is playing”, “Zero play my mix”, “Zero I like this”, “Zero start radio” and “Zero sleep in thirty minutes”."
+   },
+   {
+    "es": "Web Player: responde más rápido y la barra y la letra van a la par aunque la conexión tenga retraso.",
+    "en": "Web Player: faster responses, and the progress bar and lyrics stay in sync even with a laggy connection."
+   },
+   {
+    "es": "Web Player: «Me gusta», enlace a YouTube Music, qué suena después, búsquedas recientes, velocidad, colores según la carátula y la pantalla no se apaga en modo coche.",
+    "en": "Web Player: Like, YouTube Music link, what plays next, recent searches, speed, colors from the artwork, and the screen stays on in car mode."
+   },
+   {
+    "es": "Web Player: más órdenes de voz y arreglos (el estado ya no salta hacia atrás tras una orden, el botón del micrófono no tapa la lista).",
+    "en": "Web Player: more voice commands and fixes (the status no longer jumps back after a command, the microphone button no longer covers the list)."
+   }
+  ]
+ },
+ {
+  "version": "2.12.0",
+  "date": "2026-11-27",
+  "title": {
+   "es": "Colas mejores",
+   "en": "Better queues"
+  },
+  "items": [
+   {
+    "es": "Mezclar reparte los artistas y la radio evita repetidas, otras versiones de la misma canción y lo que escuchaste hace poco.",
+    "en": "Shuffle spreads artists out and radio avoids repeats, other versions of the same song and what you heard recently."
+   },
+   {
+    "es": "Web Player: arrastra para ordenar la cola, pon a continuación, mezcla, vacía y añade canciones parecidas.",
+    "en": "Web Player: drag to reorder the queue, play next, shuffle, clear and add similar songs."
+   }
+  ]
+ },
+ {
+  "version": "2.11.0",
+  "date": "2026-11-27",
+  "title": {
+   "es": "Web Player: voz, pantalla completa y más seguridad",
+   "en": "Web Player: voice, full screen and more security"
+  },
+  "items": [
+   {
+    "es": "Órdenes de voz desde el micrófono del navegador.",
+    "en": "Voice commands from the browser’s microphone."
+   },
+   {
+    "es": "Pantalla completa / modo coche, con la letra debajo.",
+    "en": "Full screen / car mode, with lyrics below."
+   },
+   {
+    "es": "Captcha al emparejar, lista de navegadores conectados y aviso de los nuevos.",
+    "en": "Captcha when pairing, list of connected browsers and alerts for new ones."
+   },
+   {
+    "es": "El mando se apaga solo tras 10 minutos sin música.",
+    "en": "The remote turns itself off after 10 minutes without music."
+   }
+  ]
+ },
+ {
+  "version": "2.10.0",
+  "date": "2026-11-27",
+  "title": {
+   "es": "Web Player: dos formas de escuchar",
+   "en": "Web Player: two ways to listen"
+  },
+  "items": [
+   {
+    "es": "Escucha YouTube Music en el propio navegador (por ejemplo, el del coche) o la música del móvil por Bluetooth, y pasa de uno a otro.",
+    "en": "Listen to YouTube Music in the browser itself (e.g. the car’s) or to the phone’s music over Bluetooth, and switch between them."
+   },
+   {
+    "es": "Biblioteca del móvil por álbumes, artistas y listas, tu mix, escuchado hace poco y sugerencias al buscar.",
+    "en": "Phone library by albums, artists and playlists, your mix, recently played and search suggestions."
+   },
+   {
+    "es": "Pestaña «Móvil»: batería, red, Bluetooth, temporizador y volumen.",
+    "en": "“Phone” tab: battery, network, Bluetooth, sleep timer and volume."
+   },
+   {
+    "es": "Arreglado: en algunas pantallas no se podía deslizar.",
+    "en": "Fixed: some screens couldn’t be scrolled."
+   }
+  ]
+ },
+ {
+  "version": "2.9.2",
+  "date": "2026-11-27",
+  "title": {
+   "es": "Mando por internet, funcionando",
+   "en": "Internet remote working"
+  },
+  "items": [
+   {
+    "es": "Arreglado: el mando por internet no se conectaba.",
+    "en": "Fixed: the internet remote couldn’t connect."
+   }
+  ]
+ },
+ {
+  "version": "2.9.1",
+  "date": "2026-11-26",
+  "title": {
+   "es": "Arreglo de la web",
+   "en": "Website fix"
+  },
+  "items": [
+   {
+    "es": "Arreglada la publicación de la web.",
+    "en": "Fixed publishing the website."
+   }
+  ]
+ },
+ {
+  "version": "2.9.0",
+  "date": "2026-11-26",
+  "title": {
+   "es": "Web Player en zeroplayer.pages.dev",
+   "en": "Web Player at zeroplayer.pages.dev"
+  },
+  "items": [
+   {
+    "es": "El mando por internet pasa a zeroplayer.pages.dev/web-player.",
+    "en": "The internet remote moves to zeroplayer.pages.dev/web-player."
+   },
+   {
+    "es": "El navegador se queda emparejado, avisa si el móvil no está conectado y puede pedir que se encienda.",
+    "en": "The browser stays paired, warns when the phone is offline and can ask it to turn on."
+   },
+   {
+    "es": "El mando se vuelve a encender si Android lo cierra o al reiniciar el móvil.",
+    "en": "The remote turns back on if Android closes it or after a reboot."
+   }
+  ]
+ },
+ {
+  "version": "2.8.0",
+  "date": "2026-11-26",
+  "title": {
+   "es": "Mando por internet",
+   "en": "Remote over the internet"
+  },
+  "items": [
+   {
+    "es": "El mando web funciona también por internet, con un código de 6 cifras.",
+    "en": "The web remote also works over the internet, with a 6-digit code."
+   }
+  ]
+ },
+ {
+  "version": "2.7.1",
+  "date": "2026-11-26",
+  "title": {
+   "es": "Mando web con el punto de acceso",
+   "en": "Web remote over hotspot"
+  },
+  "items": [
+   {
+    "es": "El mando web sigue funcionando con la app cerrada y detecta el punto de acceso del móvil.",
+    "en": "The web remote keeps working with the app closed and detects the phone’s hotspot."
+   },
+   {
+    "es": "Dirección especial para navegadores de coche.",
+    "en": "Special address for car browsers."
+   }
+  ]
+ },
+ {
+  "version": "2.7.0",
+  "date": "2026-11-26",
+  "title": {
+   "es": "YouTube Music en Windows y mando web",
+   "en": "YouTube Music on Windows and web remote"
+  },
+  "items": [
+   {
+    "es": "Windows: selector de archivos de Windows y arrastrar y soltar archivos, carpetas, subtítulos y enlaces.",
+    "en": "Windows: native file picker and drag and drop of files, folders, subtitles and links."
+   },
+   {
+    "es": "Windows: sección YouTube Music (inicio, explorar, búsqueda, álbumes, artistas y radio), letras sincronizadas y «¿Qué suena?».",
+    "en": "Windows: YouTube Music section (home, explore, search, albums, artists and radio), synced lyrics and “What’s playing?”."
+   },
+   {
+    "es": "Android: control remoto web para manejar la música desde una tablet, el ordenador o la tele.",
+    "en": "Android: web remote to control the music from a tablet, computer or TV."
+   }
+  ]
+ },
+ {
+  "version": "2.6.3",
+  "date": "2026-11-25",
+  "title": {
+   "es": "Reproducir desde Compartir y arreglos",
+   "en": "Play from Share and fixes"
+  },
+  "items": [
+   {
+    "es": "«Reproducir con ZeroPlayer» en el menú Compartir de Android, también con varios archivos.",
+    "en": "“Play with ZeroPlayer” in Android’s Share menu, also with several files."
+   },
+   {
+    "es": "Arreglado: el reproductor se quedaba a medio abrir encima de la página del artista.",
+    "en": "Fixed: the player got stuck half-open over the artist page."
+   },
+   {
+    "es": "Los títulos cortos ya no se cortan; las canciones de YouTube Music muestran su álbum.",
+    "en": "Short titles are no longer clipped; YouTube Music songs show their album."
+   }
+  ]
+ },
+ {
+  "version": "2.6.2",
+  "date": "2026-11-25",
+  "title": {
+   "es": "Ir al artista, álbum o canal",
+   "en": "Go to artist, album or channel"
+  },
+  "items": [
+   {
+    "es": "Toca el artista o el álbum en el reproductor para ir a su página; también en «Más opciones» y en el menú de cada canción.",
+    "en": "Tap the artist or album in the player to open its page; also in “More options” and in each song’s menu."
+   },
+   {
+    "es": "En los vídeos de YouTube, el nombre del canal lleva a su canal.",
+    "en": "In YouTube videos, the channel name opens the channel."
+   }
+  ]
+ },
+ {
+  "version": "2.6.1",
+  "date": "2026-11-25",
+  "title": {
+   "es": "Ajustes recuerda dónde estabas",
+   "en": "Settings remembers where you were"
+  },
+  "items": [
+   {
+    "es": "Al volver a la app sigues en la sección de Ajustes que tenías abierta, y cada lista se queda deslizada donde la dejaste.",
+    "en": "When you come back you’re still in the Settings section you had open, and every list keeps its scroll position."
+   }
+  ]
+ },
+ {
+  "version": "2.6.0",
+  "date": "2026-11-25",
+  "title": {
+   "es": "YouTube y YouTube Music, mucho más rápidos",
+   "en": "Much faster YouTube and YouTube Music"
+  },
+  "items": [
+   {
+    "es": "Las canciones y vídeos de YouTube empiezan en menos de un segundo.",
+    "en": "YouTube songs and videos start in under a second."
+   },
+   {
+    "es": "Menos espera antes de empezar y la siguiente canción se prepara antes.",
+    "en": "Less buffering before playback and the next song is prepared earlier."
+   }
+  ]
+ },
+ {
+  "version": "2.5.1",
+  "date": "2026-11-25",
+  "title": {
+   "es": "Entrar con Discord, arreglado",
+   "en": "Discord sign-in fixed"
+  },
+  "items": [
+   {
+    "es": "Entrar con Discord se abre en su propia pantalla dentro de la app (antes se quedaba gris en algunos móviles).",
+    "en": "Discord sign-in opens in its own in-app screen (it stayed grey on some phones)."
+   }
+  ]
+ },
+ {
+  "version": "2.5.0",
+  "date": "2026-11-25",
+  "title": {
+   "es": "Shazam, letras palabra a palabra y Music Flow",
+   "en": "Shazam, word-by-word lyrics and Music Flow"
+  },
+  "items": [
+   {
+    "es": "«¿Qué suena?» ahora usa Shazam y es mucho más certero; también como mosaico de Ajustes rápidos.",
+    "en": "“What’s playing?” now uses Shazam and is much more accurate; also as a Quick Settings tile."
+   },
+   {
+    "es": "Letras palabra a palabra, con segundas voces y coros.",
+    "en": "Word-by-word lyrics, with second voices and backing vocals."
+   },
+   {
+    "es": "Music Flow: descubre canciones deslizando, como en TikTok.",
+    "en": "Music Flow: discover songs by swiping, TikTok style."
+   },
+   {
+    "es": "Más ajustes de YouTube Music y bloqueo de artistas.",
+    "en": "More YouTube Music settings and artist blocking."
+   }
+  ]
+ },
+ {
+  "version": "2.4.0",
+  "date": "2026-11-25",
+  "title": {
+   "es": "Discord como en Echo Music",
+   "en": "Discord like Echo Music"
+  },
+  "items": [
+   {
+    "es": "Discord: perfil con foto, estado, plataforma, textos personalizables, imágenes y botones «Escuchar en YouTube Music» e «Ir a ZeroPlayer».",
+    "en": "Discord: profile picture, status, platform, custom texts, images and “Listen on YouTube Music” and “Go to ZeroPlayer” buttons."
+   },
+   {
+    "es": "Entrar con Discord ya no se queda en una pantalla en blanco.",
+    "en": "Signing in with Discord no longer gets stuck on a blank screen."
+   },
+   {
+    "es": "«¿Qué suena?»: reconoce la canción que suena a tu alrededor.",
+    "en": "“What’s playing?”: recognizes the song playing around you."
+   },
+   {
+    "es": "Cola inteligente: antes de que acabe, se añaden canciones parecidas para que la música no pare.",
+    "en": "Smart queue: similar songs are added before it ends so the music never stops."
+   },
+   {
+    "es": "Las versiones se publican más rápido.",
+    "en": "Releases are published faster."
+   }
+  ]
+ },
+ {
+  "version": "2.3.0",
+  "date": "2026-11-23",
+  "title": {
+   "es": "Más funciones al estilo Echo Music",
+   "en": "More Echo Music–style features"
+  },
+  "items": [
+   {
+    "es": "YouTube Music: nueva pestaña «Explorar» con Novedades, Listas de éxitos, estados de ánimo y géneros, y pódcasts. Cada estantería tiene «Ver todo».",
+    "en": "YouTube Music: new “Explore” tab with New releases, Charts, moods and genres, and podcasts. Every shelf has “See all”."
+   },
+   {
+    "es": "«Para ti» en el inicio de YouTube Music: «Tu mezcla» junta canciones nuevas parecidas a lo que más escuchas con tus favoritas (funciona sin cuenta, se calcula en el móvil), y «Escuchado hace poco».",
+    "en": "“For you” on the YouTube Music home: “Your mix” blends new songs like what you play most with your favorites (works without an account, computed on the phone), plus “Recently played”."
+   },
+   {
+    "es": "Letras palabra a palabra: la línea que suena se va encendiendo según se canta. También hay estilo «Desenfoque» (las demás líneas borrosas) o el clásico por líneas (Ajustes → Letras).",
+    "en": "Word-by-word lyrics: the current line lights up as it's sung. There's also a “Blur” style (other lines blurred) or the classic line-by-line (Settings → Lyrics)."
+   },
+   {
+    "es": "Si LRCLIB no tiene la letra, se busca la de YouTube Music.",
+    "en": "If LRCLIB doesn't have the lyrics, YouTube Music's are used."
+   },
+   {
+    "es": "Compartir canción con un enlace de song.link que abre en Spotify, Apple Music, YouTube Music, Deezer… (menú ⋮ y «Más opciones»).",
+    "en": "Share a song with a song.link link that opens in Spotify, Apple Music, YouTube Music, Deezer… (⋮ menu and “More options”)."
+   },
+   {
+    "es": "Poner una canción del móvil como tono de llamada, y «Enviar a otro dispositivo» desde su menú.",
+    "en": "Set a song on your phone as ringtone, and “Send to another device” from its menu."
+   },
+   {
+    "es": "Pausar al silenciar: si bajas el volumen del todo se pausa y al subirlo sigue. Y al volver a conectar los auriculares sigue sonando donde iba.",
+    "en": "Pause on mute: turning the volume all the way down pauses and turning it up resumes. Reconnecting your headphones resumes playback too."
+   },
+   {
+    "es": "Opción para ocultar vídeos musicales y Shorts en YouTube Music.",
+    "en": "Option to hide music videos and Shorts in YouTube Music."
+   },
+   {
+    "es": "El buscador de Ajustes ahora encuentra cada opción, no solo las secciones.",
+    "en": "Settings search now finds every option, not just sections."
+   },
+   {
+    "es": "En pantallas de 90/120 Hz la app va a la máxima fluidez.",
+    "en": "On 90/120 Hz screens the app runs at the highest refresh rate."
+   }
+  ]
+ },
+ {
+  "version": "2.2.0",
+  "date": "2026-11-23",
+  "title": {
+   "es": "Enviar archivos entre móvil y PC",
+   "en": "Send files between phone and PC"
+  },
+  "items": [
+   {
+    "es": "Nueva sección «Enviar archivos» (Android: Explorar → Enviar archivos · Windows: en el menú lateral): manda fotos, vídeos y música a otro móvil o PC por la wifi, sin cables ni internet. Los dispositivos de la misma wifi salen solos; si no, puedes añadirlos por IP.",
+    "en": "New “Send files” section (Android: Explore → Send files · Windows: in the side menu): send photos, videos and music to another phone or PC over Wi-Fi, no cables or internet needed. Devices on the same Wi-Fi show up by themselves; otherwise you can add them by IP."
+   },
+   {
+    "es": "Compatible con LocalSend: puedes enviar y recibir también desde la app LocalSend en iPhone, Mac, Linux o cualquier otro dispositivo.",
+    "en": "LocalSend compatible: you can also send to and receive from the LocalSend app on iPhone, Mac, Linux or any other device."
+   },
+   {
+    "es": "Antes de recibir te pregunta qué te quieren enviar y puedes aceptar o rechazar. Se ve el progreso y se puede cancelar. En Android se guarda en Imágenes, Películas, Música o Descargas (carpeta ZeroPlayer); en Windows, en Descargas\\ZeroPlayer. La música y los vídeos recibidos ya salen en la biblioteca.",
+    "en": "Before receiving it asks what's being sent and you can accept or decline. You see the progress and can cancel. On Android files go to Pictures, Movies, Music or Downloads (ZeroPlayer folder); on Windows, to Downloads\\ZeroPlayer. Received music and videos appear in your library right away."
+   },
+   {
+    "es": "También por Bluetooth: en Android con el botón «Enviar por Bluetooth» y en Windows con «Enviar/Recibir por Bluetooth» (abre el asistente de Windows).",
+    "en": "Bluetooth too: on Android with the “Send via Bluetooth” button and on Windows with “Send/Receive via Bluetooth” (opens the Windows wizard)."
+   },
+   {
+    "es": "Desde la galería o cualquier app de Android: Compartir → «Enviar a otro dispositivo» abre ZeroPlayer con los archivos ya elegidos.",
+    "en": "From the gallery or any Android app: Share → “Send to another device” opens ZeroPlayer with the files already picked."
+   }
+  ]
+ },
+ {
+  "version": "2.1.0",
+  "date": "2026-11-23",
+  "title": {
+   "es": "Discord en Android y carga más clara",
+   "en": "Discord on Android and clearer loading"
+  },
+  "items": [
+   {
+    "es": "Estado de Discord también en Android (función oculta: toca 7 veces la versión en Ajustes → Acerca de): entras con tu cuenta de Discord y en tu perfil sale «Escuchando a YouTube Music» o a ZeroPlayer, con la canción, el artista y el tiempo que queda. Puedes cambiar el nombre y los textos, y añadir la carátula con un Application ID.",
+    "en": "Discord status on Android too (hidden feature: tap the version 7 times in Settings → About): sign in with your Discord account and your profile shows “Listening to YouTube Music” or ZeroPlayer, with the song, artist and time left. You can change the name and texts, and add the cover with an Application ID."
+   },
+   {
+    "es": "Al cargar una canción de YouTube Music (o cualquier enlace), el botón de play se convierte en una forma que gira y se ondula, la carátula late con un anillo y pone «Cargando…». Tocar play mientras carga ya no vuelve a empezar la carga: elige si empezará sola o se quedará en pausa.",
+    "en": "While a YouTube Music song (or any link) loads, the play button turns into a spinning, morphing shape, the cover pulses with a ring and it says “Loading…”. Tapping play while it loads no longer restarts loading: it chooses whether it starts by itself or stays paused."
+   },
+   {
+    "es": "La web de ZeroPlayer está preparada para salir en Google: título y descripción mejores, mapa del sitio y datos de la app para los buscadores.",
+    "en": "The ZeroPlayer website is ready to appear on Google: better title and description, a sitemap and app data for search engines."
+   }
+  ]
+ },
+ {
+  "version": "2.0.0",
+  "date": "2026-11-22",
+  "title": {
+   "es": "YouTube Music y Liquid Glass",
+   "en": "YouTube Music and Liquid Glass"
+  },
+  "items": [
+   {
+    "es": "YouTube Music dentro de ZeroPlayer: busca canciones (con sugerencias mientras escribes), escúchalas como música con carátula y letra, abre álbumes, listas y artistas, y mira el inicio con sus estanterías. Al acabar la cola sigue sonando música parecida (radio), y cada canción tiene menú para ponerla a continuación, iniciar su radio, guardarla en una lista, ver su vídeo o descargarla.",
+    "en": "YouTube Music inside ZeroPlayer: search songs (with suggestions as you type), play them as music with cover art and lyrics, open albums, playlists and artists, and browse the home shelves. When the queue ends, similar music keeps playing (radio), and every song has a menu to play next, start its radio, save it to a list, watch its video or download it."
+   },
+   {
+    "es": "Conecta tu cuenta de YouTube Music para ver tus listas, tus canciones que te gustan y un inicio hecho para ti, y clónalas a ZeroPlayer. Clona también listas y álbumes de Spotify (cada canción se busca en YouTube Music) o de YouTube pegando su enlace.",
+    "en": "Connect your YouTube Music account to see your playlists, liked songs and a personalised home, and clone them into ZeroPlayer. You can also clone Spotify playlists and albums (each song is matched on YouTube Music) or YouTube ones by pasting their link."
+   },
+   {
+    "es": "Liquid Glass: la barra de navegación, el reproductor pequeño y las barras flotantes son de cristal y dejan ver, desenfocado, lo que hay detrás (en Android 12 o superior; se puede quitar en Ajustes). También en Windows.",
+    "en": "Liquid Glass: the navigation bar, mini player and floating bars are glass and show what's behind, blurred (Android 12+; can be turned off in Settings). Also on Windows."
+   },
+   {
+    "es": "En el coche: la carátula también se manda como dirección (algunos coches solo la piden así) y Tesla y otros pueden ver la cola entera en «Lista de reproducción», recorrer tus favoritas, listas y canciones, y buscar desde su pantalla.",
+    "en": "In the car: the cover is also sent as an address (some cars only ask for it that way), and Tesla and others can see the whole queue under “Playlist”, browse your favourites, lists and songs, and search from their screen."
+   },
+   {
+    "es": "One UI y la Now Bar: botones de favorita y aleatorio en los controles de música (pantalla de bloqueo, Now Bar), y las descargas salen como actualización en directo en Android 16.",
+    "en": "One UI and the Now Bar: favourite and shuffle buttons in the music controls (lock screen, Now Bar), and downloads show as a live update on Android 16."
+   },
+   {
+    "es": "Chromecast más completo: radar mientras busca, tarjeta con lo que suena en la tele, botón para volver al móvil, los botones de volumen del móvil controlan la tele, pantalla de envío con la miniatura desenfocada, y calidad de envío en Ajustes.",
+    "en": "Better Chromecast: a radar while searching, a card with what's playing on the TV, a button to bring it back to the phone, the phone's volume buttons control the TV, a casting screen with the blurred thumbnail, and casting quality in Settings."
+   },
+   {
+    "es": "Al abrir, la app vuelve a la sección donde estabas, recupera también las colas de YouTube Music y, si dejaste un vídeo a medias, te ofrece seguir viéndolo.",
+    "en": "When opening, the app returns to the section you were in, also restores YouTube Music queues and, if you left a video halfway, offers to keep watching."
+   },
+   {
+    "es": "Arreglos: la fuente se ve igual en Xiaomi/Redmi que en Samsung; el botón atrás ya no te devuelve al principio de la pestaña al salir de una carpeta (cada pestaña recuerda dónde estabas); las letras ya no se cortan ni saltan de línea y el aviso de voz no tapa «Traducir»; el título largo se desliza con calma y con bordes difuminados.",
+    "en": "Fixes: the font looks the same on Xiaomi/Redmi as on Samsung; back no longer drops you at the top of the tab when leaving a folder (each tab remembers where you were); lyrics no longer get cut off or jump lines and the voice indicator no longer covers “Translate”; long titles scroll calmly with faded edges."
+   },
+   {
+    "es": "YouTube con más calidad: si las pistas separadas fallan se usa un HLS de hasta 1080p en vez del MP4 de 360p, se prefiere imagen normal a HDR (que sale lavado) y la siguiente canción se prepara antes para empezar sin esperar.",
+    "en": "Better YouTube quality: if separate streams fail, an HLS stream up to 1080p is used instead of the 360p MP4, SDR is preferred over HDR (which looks washed out), and the next song is prepared in advance so it starts without waiting."
+   },
+   {
+    "es": "Abrir enlace: botón para pegar del portapapeles (y si ya hay un enlace copiado, se pone solo).",
+    "en": "Open link: a paste-from-clipboard button (and if a link is already copied, it's filled in)."
+   },
+   {
+    "es": "Windows: mini ventana flotante también para la música (con carátula y controles), botón en la barra de música y opción de abrirla al minimizar.",
+    "en": "Windows: floating mini window for music too (with cover and controls), a button on the music bar and an option to open it when minimising."
+   }
+  ]
+ },
+ {
+  "version": "1.9.1",
+  "date": "2026-11-19",
+  "title": {
+   "es": "Menús que no se levantan",
+   "en": "Menus that stay put"
+  },
+  "items": [
+   {
+    "es": "Los menús que salen desde abajo (los tres puntos de una canción, la cola, la velocidad…) ya no se levantan ni se estiran hacia arriba al deslizarlos: se quedan en su sitio, y hacia abajo se siguen cerrando como siempre. Las listas de dentro tampoco se estiran al llegar al final.",
+    "en": "Menus that slide up from the bottom (a song's three dots, the queue, speed…) no longer lift or stretch upwards when you swipe them: they stay put, and swiping down still closes them as before. Lists inside them no longer stretch at the end either."
+   }
+  ]
+ },
+ {
+  "version": "1.9.0",
+  "date": "2026-11-19",
+  "title": {
+   "es": "Listo para el coche",
+   "en": "Ready for the car"
+  },
+  "items": [
+   {
+    "es": "Al conectarte al coche por Bluetooth (Tesla y la mayoría de marcas), su pantalla enseña bien lo que suena: título y artista limpios, álbum, duración, número de pista y carátula cuadrada, también en vídeos. En la radio sale la canción que anuncia la emisora y en la TV en directo, el programa de ahora.",
+    "en": "When you connect to your car over Bluetooth (Tesla and most brands), its screen shows what's playing properly: clean title and artist, album, length, track number and a square cover, videos included. Radio shows the song the station announces and live TV shows the current programme."
+   },
+   {
+    "es": "La carátula que ve el coche lleva un logo pequeño de ZeroPlayer en blanco, sin fondo, en la esquina de abajo a la derecha (se puede quitar).",
+    "en": "The cover the car shows carries a small white ZeroPlayer logo, with no background, in the bottom-right corner (you can turn it off)."
+   },
+   {
+    "es": "Nueva sección «En el coche» en Ajustes: cómo reconocer el coche, la marca de agua, si enseñar también los vídeos y si seguir sonando al subir. El reproductor avisa con «EN TESLA» (o tu coche) cuando está conectado.",
+    "en": "New “In the car” section in Settings: how to recognise the car, the watermark, whether to show videos too and whether to resume when you get in. The player shows “IN TESLA” (or your car) while connected."
+   },
+   {
+    "es": "Nueva animación al instalar una actualización: el logo de ZeroPlayer cae y respira mientras un anillo marca el avance; mientras Android te pregunta, salen ondas de aviso, y si cierras su ventana sin querer puedes volver a abrirla o cancelar. Al terminar te avisa de que ya tienes la versión nueva.",
+    "en": "New animation while installing an update: the ZeroPlayer logo drops in and breathes while a ring shows progress; while Android asks you, ripples pulse, and if you close its window by mistake you can reopen it or cancel. When it finishes it tells you the new version is ready."
+   }
+  ]
+ },
+ {
+  "version": "1.8.0",
+  "date": "2026-11-19",
+  "title": {
+   "es": "Vídeo y música a la vez",
+   "en": "Video and music together"
+  },
+  "items": [
+   {
+    "es": "Si estabas escuchando música y abres un vídeo (o al revés), lo de antes no se pierde: el vídeo queda en una barra flotante abajo, como la de música, y en el borde aparece una pestaña con lo otro. Tócala o deslízala y cambias de uno a otro, cada uno donde se quedó, con animaciones suaves. En Windows, una pestaña en el borde hace lo mismo.",
+    "en": "If you were listening to music and open a video (or the other way round), you don't lose it: the video sits in a floating bar at the bottom, like the music one, and a tab on the edge holds the other. Tap or swipe it to switch, each one right where it was, with smooth animations. On Windows, a tab on the edge does the same."
+   },
+   {
+    "es": "Órdenes de voz que entienden mejor cómo hablamos: muchas formas coloquiales y algún taco («para eso», «quita esa mierda», «pasa de esta», «más alto»…), coletillas como «oye», «porfa» o «tío», y más margen con acentos y frases largas, sin que la charla normal dispare órdenes.",
+    "en": "Voice commands that understand how people really talk: lots of casual phrasings and the odd swear word, fillers like “hey”, “please” or “now”, and more room for accents and longer phrases, without normal chatter triggering commands."
+   },
+   {
+    "es": "Botón atrás arreglado en Android: desde otra pestaña vuelve a la de inicio en vez de cerrar la app, respeta las secciones de Ajustes, y con el vídeo bloqueado ya no lo cierra (enseña «Desbloquear»). El reproductor de música se encoge siguiendo el gesto de atrás.",
+    "en": "Android back button fixed: from another tab it goes back to your home tab instead of closing the app, respects Settings sections, and no longer closes a locked video (it shows “Unlock”). The music player shrinks along with the back gesture."
+   },
+   {
+    "es": "Fondos y desplegables más limpios en móvil y tablet: las pantallas ya no se transparentan al cambiar de pestaña, y las hojas de canales y programación se abren enteras y se pueden desplazar en horizontal.",
+    "en": "Cleaner backgrounds and sheets on phone and tablet: screens no longer show through each other when switching tabs, and the channel and schedule sheets open fully and scroll in landscape."
+   },
+   {
+    "es": "Windows con más vida: las tarjetas entran escalonadas, las secciones se deslizan según hacia dónde vas, la barra lateral marca la sección con una rayita animada y el mini reproductor cambia de canción con transición.",
+    "en": "Windows feels livelier: cards come in one after another, sections slide in the direction you're going, the sidebar marks the section with an animated accent and the mini player transitions between songs."
+   },
+   {
+    "es": "Reconocer canciones funciona mejor: escucha lo que acaba de sonar y prueba otros momentos si no hay suerte, iguala el volumen de canciones de fondo bajitas, no gasta consultas en silencios, reintenta si falla la conexión y ahora también reconoce lo que suena en la tele en directo y la radio.",
+    "en": "Song recognition works better: it listens to what just played and tries other moments if needed, evens out quiet background songs, doesn't waste lookups on silence, retries on connection hiccups and now also recognises what's on live TV and radio."
+   }
+  ]
+ },
+ {
+  "version": "1.7.0",
+  "date": "2026-11-18",
+  "title": {
+   "es": "Tele y YouTube a lo grande",
+   "en": "TV and YouTube, bigger"
+  },
+  "items": [
+   {
+    "es": "Reproductor de TV en directo renovado: logo del canal y «EN DIRECTO», el programa de ahora con su hora y el siguiente, botones para cambiar de canal, lista de canales y programación sin salir, y «Ir al directo» si te has quedado atrás.",
+    "en": "Revamped live TV player: channel logo and “LIVE”, the current show with its times and what's next, channel up/down buttons, channel list and schedule without leaving, and “Go live” if you fall behind."
+   },
+   {
+    "es": "YouTube dentro de la app: busca vídeos y directos sin anuncios, abre listas y canales enteros, y sigue por donde ibas con «Seguir viendo».",
+    "en": "YouTube inside the app: search videos and live streams without ads, open whole playlists and channels, and pick up where you left off with “Continue watching”."
+   },
+   {
+    "es": "Más canales: Antena 3, laSexta, Neox, Nova, Mega y Atreseries (se abren en Atresplayer) y Telecinco, Cuatro, FDF, Energy, Divinity, Boing y Be Mad (en Mitele), además de canales gratis tipo Pluto TV y Rakuten TV y más canales locales y temáticos de España.",
+    "en": "More channels: Antena 3, laSexta, Neox, Nova, Mega and Atreseries (open in Atresplayer) and Telecinco, Cuatro, FDF, Energy, Divinity, Boing and Be Mad (in Mitele), plus free Pluto TV and Rakuten TV-style channels and more Spanish local and themed channels."
+   },
+   {
+    "es": "Arreglo: en Android no se veían los logos de los canales ni las imágenes de internet.",
+    "en": "Fix: channel logos and internet images didn't show on Android."
+   },
+   {
+    "es": "Se quitan de la lista mundial copias no oficiales de canales de pago.",
+    "en": "Unofficial copies of pay channels are removed from the world list."
+   }
+  ]
+ },
+ {
+  "version": "1.6.2",
+  "date": "2026-11-18",
+  "title": {
+   "es": "Firma de Windows",
+   "en": "Windows signature"
+  },
+  "items": [
+   {
+    "es": "Windows: ahora sí, ZeroPlayer.exe, el instalador y el desinstalador van firmados a nombre de Xito Development.",
+    "en": "Windows: ZeroPlayer.exe, the installer and the uninstaller are now really signed by Xito Development."
+   }
+  ]
+ },
+ {
+  "version": "1.6.1",
+  "date": "2026-11-18",
+  "title": {
+   "es": "Tú decides cuándo actualizar",
+   "en": "You decide when to update"
+  },
+  "items": [
+   {
+    "es": "Las actualizaciones ya no se descargan ni se instalan solas: primero te pregunta si quieres descargarla y, cuando termina, si quieres instalarla ahora.",
+    "en": "Updates no longer download or install on their own: you're asked first whether to download, and when it's done, whether to install now."
+   },
+   {
+    "es": "Windows: ZeroPlayer.exe, el instalador y el desinstalador van firmados digitalmente a nombre de Xito Development.",
+    "en": "Windows: ZeroPlayer.exe, the installer and the uninstaller are digitally signed by Xito Development."
+   }
+  ]
+ },
+ {
+  "version": "1.6.0",
+  "date": "2026-11-18",
+  "title": {
+   "es": "Más tele, menos datos",
+   "en": "More TV, less data"
+  },
+  "items": [
+   {
+    "es": "Nueva pestaña «Mundo» en TV: más de 2.700 canales en español de todos los países (México, Argentina, Colombia…) y deportes de todo el mundo, por categorías: deportes, noticias, cine, series, música, infantil…",
+    "en": "New “World” tab in TV: over 2,700 Spanish-language channels from every country (Mexico, Argentina, Colombia…) and sports from around the world, by category: sports, news, movies, series, music, kids…"
+   },
+   {
+    "es": "Guía de programación: cada canal de España enseña lo que se emite ahora, y puedes ver lo que viene después (mantén pulsado el canal en el móvil o pulsa el calendario en Windows).",
+    "en": "TV guide: every Spanish channel shows what's on now, and you can see what's next (long-press the channel on your phone or click the calendar on Windows)."
+   },
+   {
+    "es": "En directo ya no se aplican cosas de series: nada de saltar intros o créditos, ni «siguiente episodio», ni guardar por dónde ibas. Antes, en canales con rebobinado, podía cambiar de canal solo.",
+    "en": "Series features no longer apply to live TV: no intro or credits skipping, no “next episode”, no saving where you were. Before, channels with rewind could switch channel on their own."
+   },
+   {
+    "es": "Modo ahorro de datos: apagado, solo con datos móviles o siempre. Limita la calidad (360p, 480p o 720p) en YouTube, enlaces y TV en directo, y opcionalmente solo sonido, sin imágenes de internet y sin descargas en segundo plano.",
+    "en": "Data saver mode: off, on mobile data only, or always. Caps quality (360p, 480p or 720p) on YouTube, links and live TV, with optional sound only, no internet images and no background downloads."
+   },
+   {
+    "es": "Windows: pestaña «Mundo», guía de programación y ahorro de datos en Ajustes.",
+    "en": "Windows: “World” tab, TV guide and data saver in Settings."
+   }
+  ]
+ },
+ {
+  "version": "1.5.0",
+  "date": "2026-11-18",
+  "title": {
+   "es": "Windows, a fondo",
+   "en": "Windows, polished"
+  },
+  "items": [
+   {
+    "es": "La app de Windows ahora tiene los botones de ventana de Windows 11 (minimizar, maximizar y cerrar a la derecha). Si prefieres los de Mac, se eligen en Ajustes.",
+    "en": "The Windows app now has Windows 11 window buttons (minimize, maximize and close on the right). If you prefer the Mac ones, pick them in Settings."
+   },
+   {
+    "es": "Instalador nuevo: oscuro, con bienvenida, opciones (acceso directo, «Abrir con» y carpeta) y una pantalla final para abrir la app.",
+    "en": "New installer: dark, with a welcome screen, options (shortcut, “Open with” and folder) and a final screen to open the app."
+   },
+   {
+    "es": "Vídeos: fila «Seguir viendo», vista por carpetas, orden (episodios, fecha, tamaño…), filtros Sin ver / A medias / Vistos, duración en cada vídeo y marca de visto.",
+    "en": "Videos: “Continue watching” row, folder view, sorting (episodes, date, size…), Unwatched / In progress / Watched filters, duration on every video and a watched mark."
+   },
+   {
+    "es": "Clic derecho en un vídeo: marcar como visto o no visto, ver desde el principio y mostrarlo en su carpeta.",
+    "en": "Right-click a video: mark as watched or unwatched, play from the start and show it in its folder."
+   },
+   {
+    "es": "Mini ventana flotante (siempre encima) para seguir viendo mientras haces otra cosa.",
+    "en": "Floating mini window (always on top) to keep watching while you do something else."
+   },
+   {
+    "es": "Captura del fotograma (tecla S), ecualizador con preajustes y subtítulos arrastrando un .srt sobre el vídeo.",
+    "en": "Frame screenshot (S key), equalizer with presets and subtitles by dropping an .srt onto the video."
+   },
+   {
+    "es": "Más atajos: N/P, [ ] para la velocidad, 0-9 para saltar, Ctrl+O, Ctrl+V para pegar un enlace y F1 para verlos todos. Las teclas multimedia del teclado funcionan aunque la app esté detrás.",
+    "en": "More shortcuts: N/P, [ ] for speed, 0-9 to jump, Ctrl+O, Ctrl+V to paste a link and F1 to see them all. Your keyboard's media keys work even when the app is in the background."
+   },
+   {
+    "es": "La ventana se abre con el tamaño y el sitio donde la dejaste.",
+    "en": "The window opens at the size and position you left it."
+   },
+   {
+    "es": "Arreglos: los avisos (como «Continuando donde lo dejaste») no se veían; la pantalla de música se salía por abajo en ventanas bajas; las categorías de TV ocupaban media pantalla; el acceso directo fallaba si el Escritorio está en OneDrive; títulos con «.mp4» y otros detalles.",
+    "en": "Fixes: notices (like “Resuming where you left off”) weren't shown; the music screen overflowed in short windows; TV categories took half the screen; the shortcut failed when the Desktop is in OneDrive; titles showing “.mp4” and other details."
+   }
+  ]
+ },
+ {
+  "version": "1.4.0",
+  "date": "2026-11-18",
+  "title": {
+   "es": "Tu voz, tus series",
+   "en": "Your voice, your shows"
+  },
+  "items": [
+   {
+    "es": "El asistente de voz ya no confunde el diálogo de la serie con tu voz: quita del micrófono el sonido del vídeo y solo obedece cuando está seguro. Ya no baja el volumen sin motivo.",
+    "en": "The voice assistant no longer mistakes the show's dialogue for your voice: it removes the video's sound from the mic and only acts when it's sure. No more random volume drops."
+   },
+   {
+    "es": "Registra varias voces (la tuya y la de tu familia) y el asistente solo os hará caso a vosotros.",
+    "en": "Register several voices (yours and your family's) and the assistant will only listen to you."
+   },
+   {
+    "es": "Órdenes de brillo: «Cero sube el brillo», «Cero brillo cincuenta», «Cero brillo automático».",
+    "en": "Brightness commands: “Zero brightness up”, “Zero brightness fifty”, “Zero auto brightness”."
+   },
+   {
+    "es": "El icono del micrófono ahora es un botoncito en la esquina que se despliega al tocarlo.",
+    "en": "The microphone icon is now a small corner button that expands when tapped."
+   },
+   {
+    "es": "Omitir intros y créditos automáticamente, y detección de intros más fiable (prueba con el episodio anterior y el siguiente).",
+    "en": "Skip intros and credits automatically, with more reliable intro detection (it tries the previous and next episode)."
+   },
+   {
+    "es": "Carpetas: ordénalas como quieras (por episodio, fecha, duración…) y filtra por sin ver, a medias o vistos. La cola y «siguiente» siguen ese orden.",
+    "en": "Folders: sort them as you like (by episode, date, length…) and filter by unwatched, in progress or watched. The queue and “next” follow that order."
+   },
+   {
+    "es": "Las miniaturas de vídeo que salían negras ahora muestran un momento del vídeo con imagen.",
+    "en": "Video thumbnails that used to be black now show a frame with a picture."
+   }
+  ]
+ },
+ {
+  "version": "1.3.1",
+  "date": "2026-11-17",
+  "title": {
+   "es": "TV en directo más fiable",
+   "en": "More reliable live TV"
+  },
+  "items": [
+   {
+    "es": "Si la señal de un canal falla, prueba sola las otras señales del mismo canal (más de 120 canales tienen señal de reserva).",
+    "en": "If a channel's stream fails, it automatically tries that channel's other streams (over 120 channels have a backup)."
+   },
+   {
+    "es": "Si se corta la emisión, se vuelve a conectar al mismo canal en vez de saltar al siguiente.",
+    "en": "If the stream drops, it reconnects to the same channel instead of jumping to the next one."
+   },
+   {
+    "es": "\"Anterior\" cambia al canal anterior, y si un canal no emite te dice por qué en vez de dar un error genérico.",
+    "en": "\"Previous\" switches to the previous channel, and if a channel isn't broadcasting it tells you why instead of a generic error."
+   },
+   {
+    "es": "La categoría elegida (por ejemplo tu comunidad) siempre queda a la vista, y la radio ya no busca letras.",
+    "en": "The chosen category (like your region) always stays in view, and radio no longer looks for lyrics."
+   }
+  ]
+ },
+ {
+  "version": "1.3.0",
+  "date": "2026-11-17",
+  "title": {
+   "es": "TV y radio en directo",
+   "en": "Live TV and radio"
+  },
+  "items": [
+   {
+    "es": "Nueva sección TV y radio en directo: más de 600 canales de televisión (La 1, La 2, autonómicas de todas las comunidades, locales e internacionales) y cientos de radios, con la lista de TDTChannels.",
+    "en": "New Live TV and radio section: over 600 TV channels (Spanish national, regional, local and international) and hundreds of radio stations, from the TDTChannels list."
+   },
+   {
+    "es": "Busca por canal o comunidad, marca tus favoritos y cambia de canal con siguiente/anterior.",
+    "en": "Search by channel or region, star your favorites and zap with next/previous."
+   },
+   {
+    "es": "También en Windows, en la barra lateral.",
+    "en": "Also on Windows, in the sidebar."
+   }
+  ]
+ },
+ {
+  "version": "1.2.3",
+  "date": "2026-11-17",
+  "title": {
+   "es": "YouTube arreglado",
+   "en": "YouTube fixed"
+  },
+  "items": [
+   {
+    "es": "Arreglado: los vídeos de YouTube y otras webs no abrían (\"gc.e\") y el motor de YouTube no se podía actualizar. Era un fallo al preparar la versión final de la app.",
+    "en": "Fixed: YouTube and other web videos wouldn't open (\"gc.e\") and the YouTube engine couldn't update. It was a problem in how the final app was built."
+   }
+  ]
+ },
+ {
+  "version": "1.2.2",
+  "date": "2026-11-17",
+  "title": {
+   "es": "Deslizar para actualizar, más bonito",
+   "en": "Prettier pull to refresh"
+  },
+  "items": [
+   {
+    "es": "Nueva animación al deslizar para actualizar: una forma de estallido gira con tu dedo y, al soltar, va cambiando de forma mientras busca.",
+    "en": "New pull-to-refresh animation: a soft burst shape spins with your finger and, when you let go, keeps morphing while it looks for files."
+   }
+  ]
+ },
+ {
+  "version": "1.2.1",
+  "date": "2026-11-16",
+  "title": {
+   "es": "YouTube y actualizaciones que no fallan",
+   "en": "YouTube and updates that just work"
+  },
+  "items": [
+   {
+    "es": "YouTube vuelve a funcionar: si falla, la app prueba otras formas, actualiza su motor y, si hace falta, usa la versión diaria. Si aun así no puede, dice por qué y deja reintentar.",
+    "en": "YouTube works again: if it fails, the app tries other ways, updates its engine and, if needed, uses the nightly version. If it still can't, it says why and lets you retry."
+   },
+   {
+    "es": "Actualizar el motor de YouTube ya no falla: se baja directo de GitHub, se comprueba y, si la nueva no arranca, se queda la anterior.",
+    "en": "Updating the YouTube engine no longer fails: it downloads straight from GitHub, is verified and, if the new one doesn't start, the old one stays."
+   },
+   {
+    "es": "Las actualizaciones de la app se descargan aunque cierres el aviso, continúan si se corta la conexión y funcionan aunque GitHub esté saturado.",
+    "en": "App updates keep downloading even if you close the prompt, resume if the connection drops and work even when GitHub is busy."
+   },
+   {
+    "es": "Nueva opción: descargar sola la actualización (con wifi o siempre). Si algo falla, puedes bajarla desde la web con un toque.",
+    "en": "New option: download updates automatically (on Wi-Fi or always). If something fails, you can get it from the website in one tap."
+   },
+   {
+    "es": "Windows: YouTube funciona (incluye el motor de JavaScript que necesita), errores con botón de reintentar, la biblioteca aparece mientras se busca, volumen sin tirones y diálogos con el aspecto de Windows.",
+    "en": "Windows: YouTube works (includes the JavaScript engine it needs), errors with a retry button, the library shows up while scanning, smooth volume and native-looking dialogs."
+   }
+  ]
+ },
+ {
+  "version": "1.2.0",
+  "date": "2026-11-16",
+  "title": {
+   "es": "Más viva que nunca",
+   "en": "More alive than ever"
+  },
+  "items": [
+   {
+    "es": "Nueva animación de arranque: el nombre brilla y un ecualizador baila debajo antes de abrirse la app.",
+    "en": "New startup animation: the name shines and an equalizer dances below before the app opens."
+   },
+   {
+    "es": "Al abrir, la biblioteca dice que está buscando tus vídeos y tu música en vez de decir que no hay nada.",
+    "en": "When opening, the library says it's looking for your videos and music instead of saying there's nothing."
+   },
+   {
+    "es": "Busca actualizaciones de verdad cada vez que abres la app, y te lo enseña con una píldora arriba.",
+    "en": "Really checks for updates every time you open the app, and shows it with a pill at the top."
+   },
+   {
+    "es": "Animación de actualización nueva: la galleta se llena de líquido con olas y burbujas mientras descarga.",
+    "en": "New update animation: the cookie fills with liquid, waves and bubbles while downloading."
+   },
+   {
+    "es": "Notificaciones nuevas: versión nueva, vídeos y música nuevos, \"Sigue viendo\" y descargas, cada una con su interruptor.",
+    "en": "New notifications: new version, new videos and music, \"Keep watching\" and downloads, each with its own switch."
+   },
+   {
+    "es": "Números de versión de verdad: 1.2.0 (y así en adelante).",
+    "en": "Proper version numbers: 1.2.0 (and onward)."
+   }
+  ]
+ },
+ {
+  "date": "2026-11-16",
+  "title": {
+   "es": "Más seguro",
+   "en": "Safer"
+  },
+  "items": [
+   {
+    "es": "Las actualizaciones se comprueban antes de instalarse: que vengan de GitHub, que lleguen intactas y que estén firmadas por ZeroPlayer.",
+    "en": "Updates are checked before installing: they must come from GitHub, arrive intact and be signed by ZeroPlayer."
+   },
+   {
+    "es": "Los enlaces que otras apps comparten se validan antes de abrirlos.",
+    "en": "Links shared by other apps are validated before opening them."
+   },
+   {
+    "es": "Tus datos ya no se copian en las copias de seguridad de la nube.",
+    "en": "Your data is no longer copied to cloud backups."
+   },
+   {
+    "es": "La web tiene una política de seguridad estricta.",
+    "en": "The website now has a strict security policy."
+   }
+  ]
+ },
+ {
+  "date": "2026-11-16",
+  "title": {
+   "es": "Actualizar con estilo",
+   "en": "Updating in style"
+  },
+  "items": [
+   {
+    "es": "Actualizar ahora es una experiencia animada: anillo ondulado con porcentaje, MB y velocidad, y un check con estallido al terminar.",
+    "en": "Updating is now animated: a wavy ring with percentage, MB and speed, and a check with a burst when done."
+   },
+   {
+    "es": "Antes de actualizar ves las novedades, y al abrir la versión nueva te las enseña con una pequeña celebración.",
+    "en": "You see what's new before updating, and the new version shows it with a little celebration."
+   },
+   {
+    "es": "Deslizar para actualizar con un engranaje que gira mientras tiras.",
+    "en": "Pull to refresh with a gear that spins as you pull."
+   },
+   {
+    "es": "Animación de carga más fluida: gira sin parar y cambia de forma con rebote.",
+    "en": "Smoother loading animation: it keeps spinning and morphs with a bounce."
+   },
+   {
+    "es": "En Windows, la tarjeta de actualización también enseña novedades y progreso animado.",
+    "en": "On Windows, the update card also shows what's new and animated progress."
+   }
+  ]
+ },
+ {
+  "date": "2026-11-16",
+  "title": {
+   "es": "Windows a fondo",
+   "en": "Windows, polished"
+  },
+  "items": [
+   {
+    "es": "Windows arranca mucho más rápido: VLC se carga en segundo plano y la ventana responde al momento.",
+    "en": "Windows starts much faster: VLC loads in the background and the window responds right away."
+   },
+   {
+    "es": "Nueva bienvenida animada la primera vez: tema, color, carpetas, «Abrir con» y acceso directo.",
+    "en": "New animated welcome on first launch: theme, colour, folders, “Open with” and desktop shortcut."
+   },
+   {
+    "es": "Instalador nuevo con colores propios y el logo girando mientras instala.",
+    "en": "New installer with its own colours and the logo spinning while it installs."
+   },
+   {
+    "es": "Vídeo más fluido y barra de progreso que avanza suave, sin saltos.",
+    "en": "Smoother video and a progress bar that moves smoothly, without jumps."
+   },
+   {
+    "es": "Miniaturas reales de los vídeos y carátulas de las canciones en Windows.",
+    "en": "Real video thumbnails and song artwork on Windows."
+   },
+   {
+    "es": "La web enseña las novedades de cada versión.",
+    "en": "The website now shows what's new in every version."
+   }
+  ]
+ },
+ {
+  "date": "2026-11-15",
+  "title": {
+   "es": "Más lista que nunca",
+   "en": "Smarter than ever"
+  },
+  "items": [
+   {
+    "es": "Detecta sola la intro y los créditos de tus series comparando episodios.",
+    "en": "Finds the intro and credits of your series by itself, comparing episodes."
+   },
+   {
+    "es": "Órdenes de voz con números: «Cero, ve al minuto diez», «volumen cincuenta»…",
+    "en": "Voice commands with numbers: “Zero, go to minute ten”, “volume fifty”…"
+   },
+   {
+    "es": "Carpetas inteligentes que se llenan solas con tu música.",
+    "en": "Smart folders that fill themselves with your music."
+   },
+   {
+    "es": "Salta silencios largos y charla en canciones, y patrocinios en archivos de YouTube.",
+    "en": "Skips long silences and talking in songs, and sponsors in YouTube files."
+   },
+   {
+    "es": "Animación de carga expresiva y deslizar para actualizar.",
+    "en": "Expressive loading animation and pull to refresh."
+   },
+   {
+    "es": "Diseño para tablet, tamaño de letra y ajustes con buscador.",
+    "en": "Tablet layout, text size and searchable settings."
+   }
+  ]
+ },
+ {
+  "date": "2026-11-15",
+  "title": {
+   "es": "Descargas que no se cortan",
+   "en": "Downloads that keep going"
+  },
+  "items": [
+   {
+    "es": "Las descargas siguen aunque salgas de la app, con aviso al terminar.",
+    "en": "Downloads continue when you leave the app, with a notice when done."
+   },
+   {
+    "es": "Descarga el vídeo o el MP3 desde el propio reproductor.",
+    "en": "Download the video or MP3 right from the player."
+   },
+   {
+    "es": "Animación de arranque nueva.",
+    "en": "New launch animation."
+   }
+  ]
+ },
+ {
+  "date": "2026-11-14",
+  "title": {
+   "es": "YouTube, Chromecast y Windows",
+   "en": "YouTube, Chromecast and Windows"
+  },
+  "items": [
+   {
+    "es": "YouTube y más de mil webs con yt-dlp, y SponsorBlock.",
+    "en": "YouTube and 1000+ sites with yt-dlp, plus SponsorBlock."
+   },
+   {
+    "es": "Envía a la tele con Chromecast.",
+    "en": "Cast to your TV with Chromecast."
+   },
+   {
+    "es": "Primera versión para Windows con diseño estilo Mac.",
+    "en": "First Windows version with a Mac-style design."
+   },
+   {
+    "es": "Actualizaciones que se instalan desde la app.",
+    "en": "Updates that install from inside the app."
+   }
+  ]
+ },
+ {
+  "date": "2026-11-14",
+  "title": {
+   "es": "Letras, idiomas y voz",
+   "en": "Lyrics, languages and voice"
+  },
+  "items": [
+   {
+    "es": "Letras sincronizadas que puedes traducir, y fundido entre canciones.",
+    "en": "Synced lyrics you can translate, and crossfade between songs."
+   },
+   {
+    "es": "Reconoce qué canción suena en tus vídeos.",
+    "en": "Recognizes the song playing in your videos."
+   },
+   {
+    "es": "Asistente de voz sin internet y seis idiomas.",
+    "en": "Offline voice assistant and six languages."
+   }
+  ]
+ }
+]

@@ -1,22 +1,23 @@
-<p align="center"><img src="assets/logo.png" alt="ZeroPlayer logo" width="120"></p>
-<p align="center"><img src="assets/banner.png" alt="ZeroPlayer" width="100%"></p>
+<p align="center"><img src="web/assets/logo.png" alt="ZeroPlayer logo" width="120"></p>
+<p align="center"><img src="web/assets/banner.png" alt="ZeroPlayer" width="100%"></p>
 
 <p align="center">
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Xito-Development/ZeroPlayer?label=download&color=19C37D&style=for-the-badge" alt="Download"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-19C37D?style=for-the-badge" alt="Android 8.0+">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-19C37D?style=for-the-badge" alt="Windows 10 | 11">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-19C37D?style=for-the-badge" alt="GPL-3.0"></a>
 </p>
 
 # ZeroPlayer
 
 <p align="center">
-  <a href="https://zeroplayer.pages.dev/#demo"><img src="assets/readme/demo-preview.gif" alt="ZeroPlayer demo" width="100%"></a><br>
+  <a href="https://zeroplayer.pages.dev/#demo"><img src="web/assets/readme/demo-preview.gif" alt="ZeroPlayer demo" width="100%"></a><br>
   <b><a href="https://zeroplayer.pages.dev/#demo">▶ Watch the full demo (48 s, with sound)</a></b>
 </p>
 
-**Website:** https://zeroplayer.pages.dev/ · **Download:** https://zeroplayer.pages.dev/download/ · **Web Player:** https://zeroplayer.pages.dev/web-player/ · **Source code (GPL-3.0):** https://github.com/Xito-Development/ZeroPlayer-src
+**Website:** https://zeroplayer.pages.dev/ · **Download:** https://zeroplayer.pages.dev/download/ · **Web Player:** https://zeroplayer.pages.dev/web-player/ · **License:** [GPL-3.0](LICENSE)
 
-<p align="center"><img src="assets/screenshots.png" alt="ZeroPlayer on Windows, Android and the Web Player" width="100%"></p>
+<p align="center"><img src="web/assets/screenshots.png" alt="ZeroPlayer on Windows, Android and the Web Player" width="100%"></p>
 
 A video and music player for Android and Windows built on the **libVLC** engine, with a fresh
 **Material You** interface: wallpaper-based colours, a wavy progress bar,
@@ -26,20 +27,21 @@ shape-morphing buttons and smooth transitions. Design inspired by [PixelPlayer](
 
 | | |
 |:---:|:---:|
-| <img src="assets/readme/app-2-now-playing.jpg" alt="Now playing with living artwork"> **Living artwork & Liquid Glass** | <img src="assets/readme/d-lyrics.jpg" alt="Word-by-word lyrics"> **Word-by-word lyrics** |
-| <img src="assets/readme/d-video-subs.jpg" alt="Video with subtitles"> **Plays almost any video, with subtitles** | <img src="assets/readme/app-3-stats.jpg" alt="Your stats on Windows"> **Your stats** |
-| <img src="assets/readme/web-9-web-fullscreen.jpg" alt="Web Player in fullscreen"> **Web Player for your car's browser** | <img src="assets/readme/web-6-web-ytm.jpg" alt="Web Player YouTube Music tab"> **Mixes and search in the Web Player** |
-| <img src="assets/readme/app-1-music.jpg" alt="Music library"> **Your music library** | <img src="assets/readme/d-settings.jpg" alt="Settings"> **Themes, accent colours and Liquid Glass** |
+| <img src="web/assets/readme/app-2-now-playing.jpg" alt="Now playing with living artwork"> **Living artwork & Liquid Glass** | <img src="web/assets/readme/d-lyrics.jpg" alt="Word-by-word lyrics"> **Word-by-word lyrics** |
+| <img src="web/assets/readme/d-video-subs.jpg" alt="Video with subtitles"> **Plays almost any video, with subtitles** | <img src="web/assets/readme/app-3-stats.jpg" alt="Your stats on Windows"> **Your stats** |
+| <img src="web/assets/readme/web-9-web-fullscreen.jpg" alt="Web Player in fullscreen"> **Web Player for your car's browser** | <img src="web/assets/readme/web-6-web-ytm.jpg" alt="Web Player YouTube Music tab"> **Mixes and search in the Web Player** |
+| <img src="web/assets/readme/app-1-music.jpg" alt="Music library"> **Your music library** | <img src="web/assets/readme/d-settings.jpg" alt="Settings"> **Themes, accent colours and Liquid Glass** |
 
 <p align="center">
-  <img src="assets/readme/android-stats.jpg" alt="Your stats on Android" width="48%">
-  <img src="assets/readme/android-lyrics-card.jpg" alt="Lyrics shared as an image" width="38%">
+  <img src="web/assets/readme/android-stats.jpg" alt="Your stats on Android" width="48%">
+  <img src="web/assets/readme/android-lyrics-card.jpg" alt="Lyrics shared as an image" width="38%">
 </p>
 <p align="center"><sub>"Your stats" on Android · lyrics shared as an image</sub></p>
 
 ## Features
 
 **New**
+- **Your YouTube Music account (optional):** liked songs, playlists, saved albums and artists, your home feed and history, in the app and in the Web Player. Import it all into ZeroPlayer with one tap.
 - **Your stats:** minutes listened, listening streak, top songs and artists and the hours you listen most, for 7 days, 30 days, this year or all time.
 - **Auto subtitles:** your phone listens to the video and writes subtitles offline (6 languages), with optional translation.
 - **Living artwork** player background and more detailed **Liquid Glass** (the reflection follows your phone's tilt, or the mouse on Windows).
@@ -90,13 +92,44 @@ Both apps check this page for new versions and update themselves.
 
 ## Credits
 
-- **ZeroPlayer is open source** under the GPL-3.0: [source code](https://github.com/Xito-Development/ZeroPlayer-src) · [third-party licenses](https://github.com/Xito-Development/ZeroPlayer-src/blob/main/THIRD_PARTY_NOTICES.md).
+- **ZeroPlayer is open source** under the [GPL-3.0](LICENSE). The libraries it uses and their licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Playback engine: [libVLC](https://www.videolan.org/vlc/libvlc.html) by VideoLAN (LGPL 2.1). ZeroPlayer is not an official VideoLAN or VLC product.
 - Internet links: [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense). Segments: [SponsorBlock](https://sponsor.ajay.app). Lyrics: [LRCLIB](https://lrclib.net).
 - Windows version: [vlcj](https://github.com/caprica/vlcj) (GPL 3) and Compose Multiplatform.
 - Design inspired by [PixelPlayer](https://github.com/PixelPlayerHQ/PixelPlayer) by theovilardo.
 - Typeface: Google Sans Flex (SIL Open Font License 1.1).
 - ZeroPlayer is an independent project, not affiliated with or endorsed by VideoLAN, Google or YouTube. YouTube and YouTube Music are trademarks of Google LLC.
+
+## Source code
+
+ZeroPlayer is free software (GPL-3.0) and all of its code is in this repository.
+
+| Folder | What it is |
+|---|---|
+| `app/` | Android app (Kotlin, Jetpack Compose, libVLC) |
+| `desktop/` | Windows app (Kotlin, Compose Multiplatform, vlcj) and its installer (`desktop/installer`, Inno Setup) |
+| `web/` | This website: landing page, download page, privacy policy and the Web Player (`web/web-player/`) |
+| `functions/` | The Web Player relay (Cloudflare Pages Functions + D1), database schema in `cloudflare/` |
+| `translate/` | Translation helpers (English, Español, Português, Français, Deutsch, Italiano) |
+
+### Build it yourself
+
+You need **JDK 17 or newer** and the **Android SDK** (Android Studio is the easiest way).
+
+```bash
+# Android (debug APK)
+./gradlew :app:assembleDebug
+# Windows app (run it, or build the app folder; the installer is built on Windows with Inno Setup)
+./gradlew :desktop:run
+./gradlew :desktop:createDistributable
+```
+
+Official releases are built and signed automatically with the project's own key, which is never stored in the code.
+Your own builds use your debug key, so Android treats them as a different app signature: uninstall the official app
+first, or change `applicationId`.
+
+Bug reports and ideas are welcome in [Issues](../../issues). Found a security problem? Please report it privately:
+see [SECURITY.md](SECURITY.md).
 
 ## Privacy
 
@@ -110,4 +143,4 @@ If you like ZeroPlayer, a ⭐ on this repository helps a lot: it's free, takes o
 
 <sub>Demo music: Robin Hustin x TobiMorrow - Light It Up (feat. Jex) [NCS Release]. Music provided by NoCopyrightSounds. Free Download/Stream: https://ncs.io/lightitup</sub>
 
-<p align="center"><img src="assets/logo.png" alt="" width="96"></p>
+<p align="center"><img src="web/assets/logo.png" alt="" width="96"></p>

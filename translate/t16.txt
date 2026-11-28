@@ -1,0 +1,19 @@
+, de |, by |, de |, de |, von |, di 
+Añadida a favoritas|Added to favorites|Adicionada às favoritas|Ajoutée aux favoris|Zu Favoriten hinzugefügt|Aggiunta ai preferiti
+Añadiendo canciones parecidas|Adding similar songs|Adicionando músicas parecidas|Ajout de titres similaires|Ähnliche Songs werden hinzugefügt|Aggiungo brani simili
+Dejar de escuchar|Stop listening|Parar de ouvir|Arrêter d'écouter|Nicht mehr zuhören|Smetti di ascoltare
+Escucha algo de YouTube Music para tener tu mix|Listen to some YouTube Music to get your mix|Ouça algo no YouTube Music para ter seu mix|Écoutez un peu de YouTube Music pour avoir votre mix|Hör etwas auf YouTube Music, um deinen Mix zu bekommen|Ascolta qualcosa su YouTube Music per avere il tuo mix
+Escuchar siempre «{0}»|Always listen for “{0}”|Ouvir sempre «{0}»|Toujours écouter « {0} »|Immer auf „{0}" hören|Ascolta sempre «{0}»
+La radio funciona con canciones de YouTube Music|Radio works with YouTube Music songs|O rádio funciona com músicas do YouTube Music|La radio fonctionne avec les titres YouTube Music|Das Radio funktioniert mit YouTube-Music-Songs|La radio funziona con i brani di YouTube Music
+No he encontrado «{0}»|Couldn't find “{0}”|Não encontrei «{0}»|Introuvable : « {0} »|„{0}" nicht gefunden|Non ho trovato «{0}»
+No suena nada|Nothing is playing|Nada está tocando|Rien n'est en lecture|Es läuft nichts|Non sta suonando niente
+No te he entendido|I didn't understand you|Não entendi|Je n'ai pas compris|Ich habe dich nicht verstanden|Non ho capito
+Poniendo tu mix|Playing your mix|Tocando seu mix|Lecture de votre mix|Dein Mix wird abgespielt|Riproduco il tuo mix
+Poniendo «{0}»|Playing “{0}”|Tocando «{0}»|Lecture de « {0} »|„{0}" wird abgespielt|Riproduco «{0}»
+Por ejemplo: «{0} pon…», «{0} pausa», «{0} qué suena»|For example: “{0} put on…”, “{0} pause”, “{0} what is playing”|Por exemplo: «{0} toca…», «{0} pausa», «{0} o que está tocando»|Par exemple : « {0} mets… », « {0} pause », « {0} qu'est-ce qui joue »|Zum Beispiel: „{0} spiel…", „{0} Pause", „{0} was läuft"|Per esempio: «{0} metti…», «{0} pausa», «{0} cosa suona»
+Se parará al acabar la canción|Will stop at the end of the song|Vai parar no fim da música|S'arrêtera à la fin du titre|Stoppt am Ende des Songs|Si fermerà alla fine del brano
+Se parará dentro de {0} min|Will stop in {0} min|Vai parar em {0} min|S'arrêtera dans {0} min|Stoppt in {0} Min.|Si fermerà tra {0} min
+También con la app cerrada o la pantalla apagada (verás una notificación). Gasta algo más de batería|Even with the app closed or the screen off (you'll see a notification). Uses a bit more battery|Mesmo com o app fechado ou a tela desligada (você verá uma notificação). Gasta um pouco mais de bateria|Même app fermée ou écran éteint (une notification s'affiche). Consomme un peu plus de batterie|Auch bei geschlossener App oder ausgeschaltetem Bildschirm (du siehst eine Benachrichtigung). Braucht etwas mehr Akku|Anche con l'app chiusa o lo schermo spento (vedrai una notifica). Consuma un po' più di batteria
+Te escucho: di «{0}…»|I'm listening: say “{0}…”|Estou ouvindo: diga «{0}…»|Je vous écoute : dites « {0}… »|Ich höre zu: sag „{0}…"|Ti ascolto: di' «{0}…»
+Temporizador quitado|Sleep timer off|Temporizador desligado|Minuterie désactivée|Sleep-Timer aus|Timer disattivato
+¿Qué pongo?|What should I play?|O que eu toco?|Je mets quoi ?|Was soll ich spielen?|Cosa metto?

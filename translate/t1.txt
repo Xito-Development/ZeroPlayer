@@ -1,0 +1,204 @@
+ · {0} kb/s| · {0} kb/s| · {0} kb/s| · {0} kb/s| · {0} kb/s| · {0} kb/s
+A CONTINUACIÓN|UP NEXT|A SEGUIR|À SUIVRE|ALS NÄCHSTES|A SEGUIRE
+A en {0}|A at {0}|A em {0}|A à {0}|A bei {0}|A a {0}
+A en {0} · toca otra vez para marcar el final (B)|A at {0} · tap again to set the end (B)|A em {0} · toque de novo para marcar o fim (B)|A à {0} · touchez à nouveau pour marquer la fin (B)|A bei {0} · erneut tippen, um das Ende (B) zu setzen|A a {0} · tocca di nuovo per segnare la fine (B)
+A mano|Manual|Manual|Manuel|Manuell|Manuale
+Abrir archivo|Open file|Abrir arquivo|Ouvrir un fichier|Datei öffnen|Apri file
+Abrir enlace|Open link|Abrir link|Ouvrir un lien|Link öffnen|Apri link
+Abrir enlace de red|Open network link|Abrir link de rede|Ouvrir un lien réseau|Netzwerklink öffnen|Apri link di rete
+Acerca de|About|Sobre|À propos|Über|Informazioni
+Activado|On|Ativado|Activé|An|Attivo
+Activado · se guarda entre sesiones|On · kept between sessions|Ativado · guardado entre sessões|Activé · conservé entre les sessions|An · bleibt gespeichert|Attivo · salvato tra le sessioni
+Activar analizador de espectro|Enable spectrum analyzer|Ativar analisador de espectro|Activer l'analyseur de spectre|Spektrumanalyse aktivieren|Attiva analizzatore di spettro
+Activar ecualizador|Enable equalizer|Ativar equalizador|Activer l'égaliseur|Equalizer aktivieren|Attiva equalizzatore
+Actualizaciones|Updates|Atualizações|Mises à jour|Updates|Aggiornamenti
+Actualizar|Update|Atualizar|Mettre à jour|Aktualisieren|Aggiorna
+Actualizar a {0}|Update to {0}|Atualizar para {0}|Mettre à jour vers {0}|Auf {0} aktualisieren|Aggiorna a {0}
+Agudos|Treble|Agudos|Aigus|Höhen|Acuti
+Ajustar|Fit|Ajustar|Ajuster|Einpassen|Adatta
+Ajustes|Settings|Definições|Réglages|Einstellungen|Impostazioni
+Al abrir la app, deja lista la música donde la dejaste|When you open the app, your music is ready where you left it|Ao abrir a app, a música fica pronta onde parou|À l'ouverture, votre musique reprend là où vous l'avez laissée|Beim Öffnen ist deine Musik dort bereit, wo du aufgehört hast|All'apertura, la musica è pronta dove l'avevi lasciata
+Al acabar la cuenta atrás de 10 segundos|When the 10-second countdown ends|Ao fim da contagem de 10 segundos|À la fin du compte à rebours de 10 secondes|Nach dem 10-Sekunden-Countdown|Alla fine del conto alla rovescia di 10 secondi
+Al salir del vídeo|When leaving a video|Ao sair do vídeo|En quittant la vidéo|Beim Verlassen des Videos|Uscendo dal video
+Al terminar la pista|At end of track|No fim da faixa|À la fin du titre|Am Ende des Titels|A fine brano
+Al volver a abrir la app|Next time you open the app|Ao abrir a app novamente|À la prochaine ouverture|Beim nächsten Öffnen|Alla prossima apertura
+Aleatorio|Shuffle|Aleatório|Aléatoire|Zufällig|Casuale
+Almacenamiento|Storage|Armazenamento|Stockage|Speicher|Archiviazione
+Almacenamiento interno|Internal storage|Armazenamento interno|Stockage interne|Interner Speicher|Memoria interna
+Amplificación|Volume boost|Amplificação|Amplification|Verstärkung|Amplificazione
+Analizador de espectro|Spectrum analyzer|Analisador de espectro|Analyseur de spectre|Spektrumanalyse|Analizzatore di spettro
+Anterior|Previous|Anterior|Précédent|Zurück|Precedente
+Apariencia|Appearance|Aparência|Apparence|Darstellung|Aspetto
+Aquí aparecerán los enlaces que abras: HTTP, HLS (m3u8), RTSP, RTMP y otros formatos que admite el motor de VLC.|Links you open will appear here: HTTP, HLS (m3u8), RTSP, RTMP and other formats supported by the VLC engine.|Os links que abrir aparecerão aqui: HTTP, HLS (m3u8), RTSP, RTMP e outros formatos suportados pelo motor do VLC.|Les liens ouverts apparaîtront ici : HTTP, HLS (m3u8), RTSP, RTMP et autres formats pris en charge par le moteur VLC.|Geöffnete Links erscheinen hier: HTTP, HLS (m3u8), RTSP, RTMP und weitere Formate der VLC-Engine.|Qui appariranno i link aperti: HTTP, HLS (m3u8), RTSP, RTMP e altri formati supportati dal motore VLC.
+Aquí no hay carpetas ni archivos de vídeo o audio.|No folders or video or audio files here.|Não há pastas nem arquivos de vídeo ou áudio aqui.|Aucun dossier ni fichier vidéo ou audio ici.|Hier gibt es keine Ordner oder Video- und Audiodateien.|Nessuna cartella o file video o audio qui.
+Archivo .lrc|.lrc file|Arquivo .lrc|Fichier .lrc|.lrc-Datei|File .lrc
+Arriba y abajo en la mitad derecha|Up and down on the right half|Para cima e para baixo na metade direita|Haut et bas sur la moitié droite|Hoch und runter auf der rechten Hälfte|Su e giù nella metà destra
+Arriba y abajo en la mitad izquierda|Up and down on the left half|Para cima e para baixo na metade esquerda|Haut et bas sur la moitié gauche|Hoch und runter auf der linken Hälfte|Su e giù nella metà sinistra
+Artista|Artist|Artista|Artiste|Künstler|Artista
+Artista desconocido|Unknown artist|Artista desconhecido|Artiste inconnu|Unbekannter Künstler|Artista sconosciuto
+Artistas|Artists|Artistas|Artistes|Künstler|Artisti
+Asistente de voz|Voice assistant|Assistente de voz|Assistant vocal|Sprachassistent|Assistente vocale
+Atrás|Back|Voltar|Retour|Zurück|Indietro
+Audio|Audio|Áudio|Audio|Audio|Audio
+Audio y subtítulos|Audio & subtitles|Áudio e legendas|Audio et sous-titres|Audio und Untertitel|Audio e sottotitoli
+Auriculares|Headphones|Fones|Casque|Kopfhörer|Cuffie
+Automático|Automatic|Automático|Automatique|Automatisch|Automatico
+Avanzar|Seek|Avançar|Avancer|Spulen|Avanza
+Avisa cuando haya una versión nueva|Notifies you when there's a new version|Avisa quando houver uma nova versão|Vous prévient d'une nouvelle version|Benachrichtigt bei neuer Version|Avvisa quando c'è una nuova versione
+Aviso de siguiente vídeo|Next video prompt|Aviso do próximo vídeo|Annonce de la vidéo suivante|Hinweis auf nächstes Video|Avviso video successivo
+Añadido|Added|Adicionado|Ajouté|Hinzugefügt|Aggiunto
+Añadir a favoritas|Add to favourites|Adicionar aos favoritos|Ajouter aux favoris|Zu Favoriten hinzufügen|Aggiungi ai preferiti
+Añadir a la cola|Add to queue|Adicionar à fila|Ajouter à la file|Zur Warteschlange|Aggiungi alla coda
+Añadir a una lista|Add to a playlist|Adicionar a uma playlist|Ajouter à une playlist|Zu einer Playlist hinzufügen|Aggiungi a una playlist
+Añadir a una lista…|Add to a playlist…|Adicionar a uma playlist…|Ajouter à une playlist…|Zu einer Playlist hinzufügen…|Aggiungi a una playlist…
+Añadir archivo de subtítulos|Add subtitle file|Adicionar arquivo de legendas|Ajouter un fichier de sous-titres|Untertiteldatei hinzufügen|Aggiungi file di sottotitoli
+Añadir servidor|Add server|Adicionar servidor|Ajouter un serveur|Server hinzufügen|Aggiungi server
+Baile|Dance|Dança|Danse|Tanz|Dance
+Bajar|Move down|Descer|Descendre|Nach unten|Sposta giù
+Barra ondulada|Wavy bar|Barra ondulada|Barre ondulée|Wellige Leiste|Barra ondulata
+Barras|Bars|Barras|Barres|Balken|Barre
+Bienvenido a ZeroPlayer|Welcome to ZeroPlayer|Bem-vindo ao ZeroPlayer|Bienvenue dans ZeroPlayer|Willkommen bei ZeroPlayer|Benvenuto in ZeroPlayer
+Bloquear|Lock|Bloquear|Verrouiller|Sperren|Blocca
+Borrar|Clear|Apagar|Effacer|Löschen|Cancella
+Borrar historial|Clear history|Apagar histórico|Effacer l'historique|Verlauf löschen|Cancella cronologia
+Borrar las marcas de esta serie|Clear this series' marks|Apagar as marcas desta série|Effacer les repères de cette série|Markierungen dieser Serie löschen|Cancella i segni di questa serie
+Botón|Button|Botão|Bouton|Taste|Pulsante
+Brillo deslizando|Swipe for brightness|Brilho ao deslizar|Luminosité par glissement|Helligkeit per Wischen|Luminosità scorrendo
+Buscando qué canción suena|Finding out what's playing|Procurando qual música está tocando|Recherche du titre en cours|Suche, welcher Song läuft|Cerco quale canzone suona
+Buscando…|Searching…|Procurando…|Recherche…|Suche…|Ricerca…
+Buscar|Search|Buscar|Rechercher|Suchen|Cerca
+Buscar actualizaciones|Check for updates|Procurar atualizações|Rechercher des mises à jour|Nach Updates suchen|Cerca aggiornamenti
+Buscar al abrir la app|Check when the app opens|Procurar ao abrir a app|Vérifier à l'ouverture|Beim Öffnen prüfen|Controlla all'apertura
+Buscar canciones, artistas o álbumes|Search songs, artists or albums|Buscar músicas, artistas ou álbuns|Rechercher titres, artistes ou albums|Songs, Künstler oder Alben suchen|Cerca brani, artisti o album
+Buscar en Google|Search on Google|Pesquisar no Google|Rechercher sur Google|Bei Google suchen|Cerca su Google
+Buscar letras en internet|Find lyrics online|Buscar letras na internet|Chercher les paroles en ligne|Songtexte online suchen|Cerca testi online
+Buscar vídeos|Search videos|Buscar vídeos|Rechercher des vidéos|Videos suchen|Cerca video
+CANCIÓN DETECTADA|SONG DETECTED|MÚSICA DETECTADA|TITRE DÉTECTÉ|SONG ERKANNT|CANZONE RILEVATA
+CONTINUAR VIENDO|CONTINUE WATCHING|CONTINUAR ASSISTINDO|REPRENDRE|WEITERSCHAUEN|CONTINUA A GUARDARE
+Calidad y sonido|Quality & sound|Qualidade e som|Qualité et son|Qualität und Ton|Qualità e audio
+Cambiar vista|Change view|Mudar visualização|Changer d'affichage|Ansicht wechseln|Cambia vista
+Cambiar vídeo|Change video|Mudar vídeo|Changer de vidéo|Video wechseln|Cambia video
+Cancelar|Cancel|Cancelar|Annuler|Abbrechen|Annulla
+Canciones|Songs|Músicas|Titres|Songs|Brani
+Capítulo {0}|Chapter {0}|Capítulo {0}|Chapitre {0}|Kapitel {0}|Capitolo {0}
+Capítulos|Chapters|Capítulos|Chapitres|Kapitel|Capitoli
+Carpeta (opcional)|Folder (optional)|Pasta (opcional)|Dossier (facultatif)|Ordner (optional)|Cartella (facoltativa)
+Carpetas|Folders|Pastas|Dossiers|Ordner|Cartelle
+Cero|Zero|Zero|Zéro|Null|Zero
+Cerrar|Close|Fechar|Fermer|Schließen|Chiudi
+Claro|Light|Claro|Clair|Hell|Chiaro
+Clave de AudD (opcional)|AudD key (optional)|Chave AudD (opcional)|Clé AudD (facultative)|AudD-Schlüssel (optional)|Chiave AudD (facoltativa)
+Clásica|Classical|Clássica|Classique|Klassik|Classica
+Cola|Queue|Fila|File d'attente|Warteschlange|Coda
+Cola de reproducción|Play queue|Fila de reprodução|File de lecture|Wiedergabeliste|Coda di riproduzione
+Cola · {0}|Queue · {0}|Fila · {0}|File · {0}|Warteschlange · {0}|Coda · {0}
+Color de la app|App colour|Cor da app|Couleur de l'app|App-Farbe|Colore dell'app
+Colores de la carátula|Album art colours|Cores da capa|Couleurs de la pochette|Cover-Farben|Colori della copertina
+Colores del fondo de pantalla|Wallpaper colours|Cores do papel de parede|Couleurs du fond d'écran|Hintergrundfarben|Colori dello sfondo
+Colores tomados de cada carátula|Colours taken from each cover|Cores tiradas de cada capa|Couleurs tirées de chaque pochette|Farben aus jedem Cover|Colori presi da ogni copertina
+Colores vivos|Vivid colours|Cores vivas|Couleurs vives|Kräftige Farben|Colori vivaci
+Compartir|Share|Partilhar|Partager|Teilen|Condividi
+Compartir «{0}»|Share “{0}”|Partilhar «{0}»|Partager « {0} »|„{0}“ teilen|Condividi «{0}»
+Comprobando…|Checking…|Verificando…|Vérification…|Prüfe…|Controllo…
+Conectar|Connect|Conectar|Connecter|Verbinden|Connetti
+Continúa cada vídeo donde lo dejaste|Continue each video where you left off|Continua cada vídeo onde parou|Reprend chaque vidéo là où vous l'avez laissée|Jedes Video dort fortsetzen, wo du aufgehört hast|Riprende ogni video da dove l'hai lasciato
+Contraseña (opcional)|Password (optional)|Senha (opcional)|Mot de passe (facultatif)|Passwort (optional)|Password (facoltativa)
+Copia archivos al teléfono o usa la pestaña Explorar para abrir un archivo, una carpeta o un enlace.|Copy files to your phone or use the Browse tab to open a file, folder or link.|Copie arquivos para o telefone ou use a aba Explorar para abrir um arquivo, uma pasta ou um link.|Copiez des fichiers sur le téléphone ou utilisez l'onglet Explorer pour ouvrir un fichier, un dossier ou un lien.|Kopiere Dateien aufs Handy oder öffne über „Entdecken“ eine Datei, einen Ordner oder Link.|Copia file sul telefono o usa la scheda Esplora per aprire un file, una cartella o un link.
+Crear|Create|Criar|Créer|Erstellen|Crea
+Cuánto antes del final aparece. También sale al llegar a los créditos|How long before the end it appears. Also shows at the credits|Quanto tempo antes do fim aparece. Também aparece nos créditos|Combien de temps avant la fin il apparaît. S'affiche aussi au générique|Wie lange vor dem Ende er erscheint. Auch beim Abspann|Quanto prima della fine compare. Appare anche ai titoli di coda
+Dar permiso|Grant permission|Dar permissão|Autoriser|Erlauben|Concedi permesso
+De {0} a {1} en todos los vídeos de la carpeta · toca para cambiarla|From {0} to {1} in every video in the folder · tap to change|De {0} a {1} em todos os vídeos da pasta · toque para mudar|De {0} à {1} dans toutes les vidéos du dossier · touchez pour changer|Von {0} bis {1} in allen Videos des Ordners · tippen zum Ändern|Da {0} a {1} in tutti i video della cartella · tocca per cambiare
+Decodificación por hardware|Hardware decoding|Decodificação por hardware|Décodage matériel|Hardware-Dekodierung|Decodifica hardware
+Desactiva los colores del fondo para elegir uno|Turn off wallpaper colours to pick one|Desative as cores do papel de parede para escolher|Désactivez les couleurs du fond d'écran pour en choisir une|Hintergrundfarben ausschalten, um eine zu wählen|Disattiva i colori dello sfondo per sceglierne uno
+Desactivado|Off|Desativado|Désactivé|Aus|Disattivato
+Desactivados|Off|Desativadas|Désactivés|Aus|Disattivati
+Desactivar|Turn off|Desativar|Désactiver|Ausschalten|Disattiva
+Desbloquear|Unlock|Desbloquear|Déverrouiller|Entsperren|Sblocca
+Descargada. Si el instalador no se abrió, toca Instalar|Downloaded. If the installer didn't open, tap Install|Baixada. Se o instalador não abriu, toque em Instalar|Téléchargée. Si l'installateur ne s'est pas ouvert, touchez Installer|Heruntergeladen. Falls der Installer nicht startete, tippe auf Installieren|Scaricata. Se il programma di installazione non si è aperto, tocca Installa
+Descargando voz… {0} %|Downloading voice… {0} %|Baixando voz… {0} %|Téléchargement de la voix… {0} %|Stimme wird geladen… {0} %|Scaricamento voce… {0} %
+Descargando {0}… {1} %|Downloading {0}… {1} %|Baixando {0}… {1} %|Téléchargement de {0}… {1} %|Lade {0}… {1} %|Scaricamento di {0}… {1} %
+Descargar la voz (~40 MB)|Download voice (~40 MB)|Baixar a voz (~40 MB)|Télécharger la voix (~40 Mo)|Stimme laden (~40 MB)|Scarica la voce (~40 MB)
+Desliza para brillo, volumen y avanzar|Swipe for brightness, volume and seeking|Deslize para brilho, volume e avançar|Glissez pour la luminosité, le volume et l'avance|Wischen für Helligkeit, Lautstärke und Spulen|Scorri per luminosità, volume e avanzamento
+Deslizar de lado|Horizontal swipe|Deslizar para o lado|Glisser horizontalement|Seitlich wischen|Scorrimento laterale
+Di «{0}…»|Say “{0}…”|Diga «{0}…»|Dites « {0}… »|Sag „{0}…“|Di' «{0}…»
+Dirección|Address|Endereço|Adresse|Adresse|Indirizzo
+Dirección (p. ej. 192.168.1.20)|Address (e.g. 192.168.1.20)|Endereço (ex. 192.168.1.20)|Adresse (ex. 192.168.1.20)|Adresse (z. B. 192.168.1.20)|Indirizzo (es. 192.168.1.20)
+Directo|Live|Ao vivo|Live|Live|Live
+Disponible a partir de Android 12|Available from Android 12|Disponível a partir do Android 12|Disponible à partir d'Android 12|Ab Android 12 verfügbar|Disponibile da Android 12
+Doble toque a los lados para saltar|Double tap the sides to skip|Toque duplo nas laterais para pular|Double touche sur les côtés pour sauter|Doppeltippen an den Seiten zum Springen|Doppio tocco ai lati per saltare
+Doble toque para saltar|Double tap to skip|Toque duplo para pular|Double touche pour sauter|Doppeltippen zum Springen|Doppio tocco per saltare
+Duración|Duration|Duração|Durée|Dauer|Durata
+Duración total: {0}|Total length: {0}|Duração total: {0}|Durée totale : {0}|Gesamtdauer: {0}|Durata totale: {0}
+Ecualizador|Equalizer|Equalizador|Égaliseur|Equalizer|Equalizzatore
+Ecualizador y analizador de espectro|Equalizer and spectrum analyzer|Equalizador e analisador de espectro|Égaliseur et analyseur de spectre|Equalizer und Spektrumanalyse|Equalizzatore e analizzatore di spettro
+El archivo o el enlace no está disponible o no es compatible.|The file or link is unavailable or not supported.|O arquivo ou link não está disponível ou não é compatível.|Le fichier ou le lien est indisponible ou non pris en charge.|Die Datei oder der Link ist nicht verfügbar oder wird nicht unterstützt.|Il file o il link non è disponibile o non è supportato.
+El de la app|Same as app|O da app|Celle de l'app|Wie die App|Come l'app
+El micrófono no está disponible|Microphone unavailable|O microfone não está disponível|Micro indisponible|Mikrofon nicht verfügbar|Microfono non disponibile
+El reproductor de música toma los colores del disco|The music player takes the album's colours|O leitor de música usa as cores do álbum|Le lecteur prend les couleurs de l'album|Der Musikplayer übernimmt die Albumfarben|Il lettore prende i colori dell'album
+El servicio de reconocimiento no responde|The recognition service isn't responding|O serviço de reconhecimento não responde|Le service de reconnaissance ne répond pas|Der Erkennungsdienst antwortet nicht|Il servizio di riconoscimento non risponde
+Elige dónde buscar|Choose where to look|Escolha onde procurar|Choisissez où chercher|Wähle, wo gesucht wird|Scegli dove cercare
+Elige el color base de la paleta|Pick the palette's base colour|Escolha a cor base da paleta|Choisissez la couleur de base|Wähle die Grundfarbe|Scegli il colore base della tavolozza
+Eliminar|Delete|Eliminar|Supprimer|Löschen|Elimina
+Eliminar del teléfono|Delete from phone|Eliminar do telefone|Supprimer du téléphone|Vom Handy löschen|Elimina dal telefono
+Eliminar lista|Delete playlist|Eliminar playlist|Supprimer la playlist|Playlist löschen|Elimina playlist
+Emisiones y vídeos de internet|Streams and online videos|Transmissões e vídeos da internet|Flux et vidéos en ligne|Streams und Online-Videos|Stream e video online
+Empezar|Get started|Começar|Commencer|Los geht's|Inizia
+En directo|Live|Ao vivo|En direct|Live|In diretta
+En el reproductor. Toca el analizador para cambiar de estilo|In the player. Tap the analyzer to switch style|No leitor. Toque no analisador para mudar o estilo|Dans le lecteur. Touchez l'analyseur pour changer de style|Im Player. Tippe auf die Analyse, um den Stil zu wechseln|Nel lettore. Tocca l'analizzatore per cambiare stile
+En los lados de la pantalla. Si lo quitas, el doble toque pausa|On the sides of the screen. If off, double tap pauses|Nas laterais da tela. Se desativar, o toque duplo pausa|Sur les côtés de l'écran. Désactivé, la double touche met en pause|An den Bildschirmseiten. Wenn aus, pausiert Doppeltippen|Ai lati dello schermo. Se disattivato, il doppio tocco mette in pausa
+Encontrados en la red|Found on the network|Encontrados na rede|Trouvés sur le réseau|Im Netzwerk gefunden|Trovati in rete
+Enlaces recientes|Recent links|Links recentes|Liens récents|Letzte Links|Link recenti
+Enorme|Huge|Enorme|Énorme|Riesig|Enorme
+Envía 9 segundos del sonido al servicio AudD para saber qué canción suena|Sends 9 seconds of audio to the AudD service to find out what song is playing|Envia 9 segundos de som ao serviço AudD para saber qual música está tocando|Envoie 9 secondes de son au service AudD pour identifier le titre|Sendet 9 Sekunden Ton an AudD, um den Song zu erkennen|Invia 9 secondi di audio al servizio AudD per sapere quale canzone suona
+Equilibrado|Balanced|Equilibrado|Équilibré|Ausgewogen|Bilanciato
+Escuchadas hace poco|Recently played|Ouvidas recentemente|Écoutés récemment|Kürzlich gehört|Ascoltati di recente
+Escuchando…|Listening…|Ouvindo…|Écoute…|Höre zu…|In ascolto…
+Esta copia no busca actualizaciones (se activa al compilar con GitHub Actions)|This copy doesn't check for updates (enabled when built with GitHub Actions)|Esta cópia não procura atualizações (ativa ao compilar com GitHub Actions)|Cette copie ne recherche pas de mises à jour (activé lors de la compilation avec GitHub Actions)|Diese Kopie sucht keine Updates (aktiv bei Build mit GitHub Actions)|Questa copia non cerca aggiornamenti (si attiva compilando con GitHub Actions)
+Esta copia no tiene configurado el repositorio de actualizaciones|This copy has no update repository configured|Esta cópia não tem repositório de atualizações configurado|Cette copie n'a pas de dépôt de mises à jour configuré|Für diese Kopie ist kein Update-Repository eingerichtet|Questa copia non ha un repository di aggiornamenti configurato
+Esta lista está vacía. Añade canciones desde el menú ⋮ de cada canción.|This playlist is empty. Add songs from each song's ⋮ menu.|Esta playlist está vazia. Adicione músicas pelo menu ⋮ de cada música.|Cette playlist est vide. Ajoutez des titres depuis le menu ⋮ de chaque titre.|Diese Playlist ist leer. Füge Songs über das ⋮-Menü hinzu.|Questa playlist è vuota. Aggiungi brani dal menu ⋮ di ogni brano.
+Este archivo no se puede compartir|This file can't be shared|Este arquivo não pode ser partilhado|Ce fichier ne peut pas être partagé|Diese Datei kann nicht geteilt werden|Questo file non può essere condiviso
+Este archivo no se puede eliminar desde aquí|This file can't be deleted from here|Este arquivo não pode ser eliminado daqui|Ce fichier ne peut pas être supprimé d'ici|Diese Datei kann hier nicht gelöscht werden|Questo file non può essere eliminato da qui
+Estirar|Stretch|Esticar|Étirer|Strecken|Allunga
+Explorar|Browse|Explorar|Explorer|Entdecken|Esplora
+Expresivo|Expressive|Expressivo|Expressif|Ausdrucksstark|Espressivo
+Extra con Bluetooth|Extra with Bluetooth|Extra com Bluetooth|Supplément en Bluetooth|Zusatz bei Bluetooth|Extra con Bluetooth
+Falta el permiso de micrófono|Microphone permission missing|Falta a permissão do microfone|Autorisation du micro manquante|Mikrofonberechtigung fehlt|Manca il permesso del microfono
+Falta un permiso|A permission is missing|Falta uma permissão|Une autorisation manque|Eine Berechtigung fehlt|Manca un permesso
+Faltando {0} para el final · toca para cambiarlo|{0} before the end · tap to change|Faltando {0} para o fim · toque para mudar|À {0} de la fin · touchez pour changer|{0} vor dem Ende · tippen zum Ändern|A {0} dalla fine · tocca per cambiare
+Favoritas|Favourites|Favoritos|Favoris|Favoriten|Preferiti
+Fiel|Faithful|Fiel|Fidèle|Originalgetreu|Fedele
+Fiesta|Party|Festa|Fête|Party|Festa
+Flotante|Floating|Flutuante|Flottant|Schwebend|Mobile
+Fondo oscuro|Dark background|Fundo escuro|Fond sombre|Dunkler Hintergrund|Sfondo scuro
+Fondo totalmente negro en el tema oscuro (pantallas AMOLED)|Pure black background in dark theme (AMOLED screens)|Fundo totalmente preto no tema escuro (ecrãs AMOLED)|Fond noir pur en thème sombre (écrans AMOLED)|Reines Schwarz im dunklen Design (AMOLED)|Sfondo nero puro nel tema scuro (schermi AMOLED)
+Fuente: {0}|Source: {0}|Fonte: {0}|Source : {0}|Quelle: {0}|Fonte: {0}
+Fundido entre canciones|Crossfade|Transição entre músicas|Fondu enchaîné|Überblendung|Dissolvenza tra brani
+Fundido suave entre canciones|Smooth crossfade between songs|Transição suave entre músicas|Fondu doux entre les titres|Sanfte Überblendung zwischen Songs|Dissolvenza morbida tra i brani
+Gestos del vídeo|Video gestures|Gestos do vídeo|Gestes vidéo|Video-Gesten|Gesti del video
+Girar|Rotate|Rodar|Pivoter|Drehen|Ruota
+GitHub respondió {0}|GitHub replied {0}|O GitHub respondeu {0}|GitHub a répondu {0}|GitHub antwortete {0}|GitHub ha risposto {0}
+Google Sans Flex (licencia SIL Open Font 1.1).|Google Sans Flex (SIL Open Font License 1.1).|Google Sans Flex (licença SIL Open Font 1.1).|Google Sans Flex (licence SIL Open Font 1.1).|Google Sans Flex (SIL Open Font License 1.1).|Google Sans Flex (licenza SIL Open Font 1.1).
+Grande|Large|Grande|Grand|Groß|Grande
+Graves|Bass|Graves|Basses|Bässe|Bassi
+Graves y agudos|Bass & treble|Graves e agudos|Basses et aigus|Bässe und Höhen|Bassi e acuti
+Guardados|Saved|Guardados|Enregistrés|Gespeichert|Salvati
+Guardar|Save|Guardar|Enregistrer|Speichern|Salva
+Guardar como lista|Save as playlist|Guardar como playlist|Enregistrer comme playlist|Als Playlist speichern|Salva come playlist
+Guardar la cola como lista|Save queue as playlist|Guardar a fila como playlist|Enregistrer la file comme playlist|Warteschlange als Playlist speichern|Salva la coda come playlist
+Hay una versión nueva disponible.|A new version is available.|Há uma nova versão disponível.|Une nouvelle version est disponible.|Eine neue Version ist verfügbar.|È disponibile una nuova versione.
+Hay una versión nueva: {0}|New version available: {0}|Há uma nova versão: {0}|Nouvelle version : {0}|Neue Version: {0}|Nuova versione: {0}
+Historial|History|Histórico|Historique|Verlauf|Cronologia
+Horas|Hours|Horas|Heures|Stunden|Ore
+Idioma|Language|Idioma|Langue|Sprache|Lingua
+Idioma de la app|App language|Idioma da app|Langue de l'app|App-Sprache|Lingua dell'app
+Idioma de las órdenes|Command language|Idioma dos comandos|Langue des commandes|Befehlssprache|Lingua dei comandi
+Idioma preferido|Preferred language|Idioma preferido|Langue préférée|Bevorzugte Sprache|Lingua preferita
+Imagen al abrir un vídeo|Picture when opening a video|Imagem ao abrir um vídeo|Image à l'ouverture d'une vidéo|Bild beim Öffnen eines Videos|Immagine all'apertura di un video
+Información|Info|Informação|Informations|Informationen|Informazioni
+Inglés|English|Inglês|Anglais|Englisch|Inglese
+Inicio en {0} · avanza hasta donde acaba la intro y toca otra vez|Start at {0} · go to where the intro ends and tap again|Início em {0} · avance até onde a intro acaba e toque de novo|Début à {0} · allez à la fin de l'intro et touchez à nouveau|Start bei {0} · spule zum Intro-Ende und tippe erneut|Inizio a {0} · vai dove finisce l'intro e tocca di nuovo
+Instalar|Install|Instalar|Installer|Installieren|Installa
+Intros|Intros|Intros|Intros|Intros|Intro
+Intros y siguiente vídeo|Intros & next video|Intros e próximo vídeo|Intros et vidéo suivante|Intros und nächstes Video|Intro e video successivo
+Ir|Go|Ir|Aller|Los|Vai
+Ir a un momento|Go to time|Ir para um momento|Aller à un moment|Zu Zeitpunkt springen|Vai a un momento

@@ -1,0 +1,33 @@
+1 vez|1 time|1 vez|1 fois|1-mal|1 volta
+Aún no hay nada en este periodo. Escucha música de YouTube Music en ZeroPlayer y aquí verás tu resumen.|Nothing in this period yet. Listen to YouTube Music in ZeroPlayer and your stats will show up here.|Ainda não há nada neste período. Ouça músicas do YouTube Music no ZeroPlayer e verá seu resumo aqui.|Rien pour cette période. Écoutez YouTube Music dans ZeroPlayer et votre résumé apparaîtra ici.|In diesem Zeitraum gibt es noch nichts. Hör YouTube Music in ZeroPlayer und hier erscheint deine Zusammenfassung.|Ancora niente in questo periodo. Ascolta YouTube Music in ZeroPlayer e qui vedrai il tuo riepilogo.
+Brillo que sigue al móvil|Shine that follows your phone|Brilho que segue o celular|Reflet qui suit le téléphone|Glanz folgt dem Handy|Riflesso che segue il telefono
+Canciones más escuchadas|Most played songs|Músicas mais ouvidas|Titres les plus écoutés|Meistgehörte Songs|Brani più ascoltati
+Carátula viva|Living artwork|Capa viva|Pochette vivante|Lebendiges Cover|Copertina viva
+Color|Color|Cor|Couleur|Farbe|Colore
+Compartir letra|Share lyrics|Compartilhar letra|Partager les paroles|Songtext teilen|Condividi il testo
+Cuándo escuchas|When you listen|Quando você ouve|Quand vous écoutez|Wann du hörst|Quando ascolti
+Degradado|Gradient|Degradê|Dégradé|Verlauf|Sfumato
+El reflejo del cristal se mueve un poco al inclinar el teléfono|The glass reflection moves slightly when you tilt the phone|O reflexo do vidro se move um pouco ao inclinar o celular|Le reflet du verre bouge légèrement quand vous inclinez le téléphone|Die Spiegelung des Glases bewegt sich leicht, wenn du das Handy neigst|Il riflesso del vetro si muove un po' quando inclini il telefono
+Elige hasta 5 líneas|Choose up to 5 lines|Escolha até 5 linhas|Choisissez jusqu'à 5 lignes|Wähle bis zu 5 Zeilen|Scegli fino a 5 righe
+Este año|This year|Este ano|Cette année|Dieses Jahr|Quest'anno
+Fondo del reproductor|Player background|Fundo do player|Arrière-plan du lecteur|Player-Hintergrund|Sfondo del lettore
+Has escuchado|You listened to|Você ouviu|Vous avez écouté|Du hast gehört|Hai ascoltato
+Imagen guardada en Imágenes/ZeroPlayer|Image saved to Pictures/ZeroPlayer|Imagem salva em Imagens/ZeroPlayer|Image enregistrée dans Images/ZeroPlayer|Bild in Bilder/ZeroPlayer gespeichert|Immagine salvata in Immagini/ZeroPlayer
+Las ponías mucho y hace tiempo que no suenan|You used to play them a lot and haven't heard them in a while|Você ouvia muito e faz tempo que não tocam|Vous les écoutiez souvent et ne les avez pas entendues depuis longtemps|Früher oft gehört und schon länger nicht mehr gespielt|Le ascoltavi spesso e non suonano da tempo
+No se pudo guardar la imagen|Couldn't save the image|Não foi possível salvar a imagem|Impossible d'enregistrer l'image|Das Bild konnte nicht gespeichert werden|Impossibile salvare l'immagine
+Olvidadas favoritas|Forgotten favorites|Favoritas esquecidas|Favoris oubliés|Vergessene Favoriten|Preferiti dimenticati
+Racha de {0} días seguidos escuchando|{0}-day listening streak|Sequência de {0} dias seguidos ouvindo|{0} jours d'écoute d'affilée|{0} Tage am Stück gehört|{0} giorni di ascolto di fila
+Se calcula solo en tu móvil con lo que suena en ZeroPlayer (cuenta si suena al menos 30 segundos).|Calculated only on your phone from what plays in ZeroPlayer (a song counts after 30 seconds).|Calculado só no seu celular com o que toca no ZeroPlayer (conta se tocar pelo menos 30 segundos).|Calculé uniquement sur votre téléphone à partir de ce qui joue dans ZeroPlayer (compte après 30 secondes).|Wird nur auf deinem Handy aus dem berechnet, was in ZeroPlayer läuft (zählt ab 30 Sekunden).|Calcolato solo sul tuo telefono con ciò che suona in ZeroPlayer (conta dopo 30 secondi).
+Sobre todo por la mañana (a las {0}:00)|Mostly in the morning (at {0}:00)|Principalmente de manhã (às {0}:00)|Surtout le matin (à {0} h)|Vor allem morgens (um {0}:00)|Soprattutto al mattino (alle {0}:00)
+Sobre todo por la noche (a las {0}:00)|Mostly at night (at {0}:00)|Principalmente à noite (às {0}:00)|Surtout la nuit (à {0} h)|Vor allem nachts (um {0}:00)|Soprattutto di notte (alle {0}:00)
+Sobre todo por la tarde (a las {0}:00)|Mostly in the afternoon (at {0}:00)|Principalmente à tarde (às {0}:00)|Surtout l'après-midi (à {0} h)|Vor allem nachmittags (um {0}:00)|Soprattutto di pomeriggio (alle {0}:00)
+Tu artista nº 1|Your #1 artist|Seu artista nº 1|Votre artiste nº 1|Dein Top-Künstler|Il tuo artista n. 1
+Tu resumen|Your stats|Seu resumo|Votre résumé|Deine Zusammenfassung|Il tuo riepilogo
+Tus artistas|Your artists|Seus artistas|Vos artistes|Deine Künstler|I tuoi artisti
+Tus canciones y artistas más escuchados, y cuándo escuchas más|Your most played songs and artists, and when you listen most|Suas músicas e artistas mais ouvidos, e quando você ouve mais|Vos titres et artistes les plus écoutés, et quand vous écoutez le plus|Deine meistgehörten Songs und Künstler und wann du am meisten hörst|I tuoi brani e artisti più ascoltati, e quando ascolti di più
+artistas|artists|artistas|artistes|Künstler|artisti
+escuchas|plays|reproduções|écoutes|Wiedergaben|ascolti
+minutos de música|minutes of music|minutos de música|minutes de musique|Minuten Musik|minuti di musica
+{0} minutos esta semana · tu top de canciones y artistas|{0} minutes this week · your top songs and artists|{0} minutos esta semana · seu top de músicas e artistas|{0} minutes cette semaine · vos titres et artistes préférés|{0} Minuten diese Woche · deine Top-Songs und -Künstler|{0} minuti questa settimana · i tuoi brani e artisti top
+{0} veces|{0} times|{0} vezes|{0} fois|{0}-mal|{0} volte
+{0} · {1} min|{0} · {1} min|{0} · {1} min|{0} · {1} min|{0} · {1} Min.|{0} · {1} min
