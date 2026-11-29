@@ -20,6 +20,10 @@ const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toStr
 const isHex = (s, len) => typeof s === 'string' && s.length === len && /^[0-9a-f]+$/i.test(s);
 async function sha256(s) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 
+// Lo que contesta el móvil nunca se trata como una página: solo JSON, imágenes o texto, y sin poder ejecutar nada.
+const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' };
+const safeType = t => /^(application\/json|image\/(jpeg|png|webp)|text\/plain)(;\s*charset=utf-8)?$/i.test(String(t || '')) ? String(t) : 'application/json; charset=utf-8';
+
 class Fail extends Error { constructor(status, why) { super(why); this.status = status; } }
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', ...headers },
@@ -41,7 +45,9 @@ const codeHash = async (db, code) => (await sha256((await salt(db)) + ':' + code
 
 /** Límite de intentos por dirección. */
 async function limit(db, req, what, max, windowS) {
-  const ip = req.headers.get('CF-Connecting-IP') || '';
+  let ip = req.headers.get('CF-Connecting-IP') || '';
+  // IPv6: cada casa o móvil tiene millones de direcciones (un bloque /64); se cuentan juntas.
+  if (ip.includes(':')) ip = ip.split(':').slice(0, 4).join(':') + '::/64';
   const k = what + ':' + (await sha256(ip + 'zp')).slice(0, 24) + ':' + Math.floor(now() / windowS);
   const r = await db.prepare('INSERT INTO rate (k, n, t) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n').bind(k, now()).first();
   if (r && r.n > max) throw new Fail(429, 'slow_down');
@@ -264,13 +270,15 @@ const actions = {
     await limit(db, req, 'pair', 12, 600);
     // Freno general: si alguien prueba códigos a lo loco desde muchas direcciones, se cierra un rato para todos.
     const g = await db.prepare("INSERT INTO rate (k, n, t) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind('pairall:' + Math.floor(now() / 3600), now()).first();
-    if (g && g.n > 150) throw new Fail(429, 'slow_down');
+    if (g && g.n > 60) throw new Fail(429, 'slow_down');
     const b = await readBody(req);
     if (!(await checkCaptcha(db, b.cid, b.cans))) throw new Fail(403, 'captcha');
     const code = String(b.code || '').replace(/\D/g, '');
     if (code.length !== 6) throw new Fail(400, 'code');
-    const s = await db.prepare('SELECT sid, name FROM sessions WHERE code_h = ?').bind(await codeHash(db, code)).first();
-    if (!s) throw new Fail(404, 'code');
+    const s = await db.prepare('SELECT sid, name, seen FROM sessions WHERE code_h = ?').bind(await codeHash(db, code)).first();
+    // Solo se puede emparejar con un móvil que tiene el mando por internet encendido AHORA (si no, el código de un móvil
+    // apagado se podría ir adivinando con tiempo). Mismo error en los dos casos: no se sabe si el código existe.
+    if (!s || !online(s)) throw new Fail(404, 'code');
     const token = hex(16);
     const ua = describeUa(req.headers.get('User-Agent') || '');
     await db.prepare('INSERT INTO tokens (token, sid, created, used, ua) VALUES (?, ?, ?, ?, ?)').bind(token, s.sid, now(), now(), ua).run();
@@ -308,7 +316,7 @@ const actions = {
     const r = await tunnel(db, s, path, b.body ?? null);
     // Una orden devuelve el estado ya cambiado: se guarda para que la siguiente consulta no enseñe el de antes.
     if (path === '/api/cmd' && r.status === 200 && r.body) { try { const st = JSON.parse(r.body); if (st && st.has !== undefined) await db.prepare('UPDATE sessions SET state = ?, state_at = ? WHERE sid = ?').bind(r.body, now(), s.sid).run(); } catch (e) {} }
-    const headers = { 'Content-Type': r.type || 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+    const headers = { 'Content-Type': safeType(r.type), 'Cache-Control': 'no-store', ...SAFE };
     return new Response(r.b64 != null ? b64ToBytes(r.b64) : (r.body ?? ''), { status: r.status || 200, headers });
   },
 
@@ -325,7 +333,7 @@ const actions = {
       if (r.b64.length < 1500000) await db.prepare('INSERT OR REPLACE INTO art (k, b64, t) VALUES (?, ?, ?)').bind(k, r.b64, now()).run();
       row = { b64: r.b64 };
     }
-    return new Response(b64ToBytes(row.b64), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400' } });
+    return new Response(b64ToBytes(row.b64), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400', ...SAFE } });
   },
 };
 

@@ -260,7 +260,7 @@ object WebRemote {
                 // Un navegador nuevo se ha emparejado: aviso (por si no has sido tú).
                 val lastPair = r.optLong("lastPair")
                 val known = Prefs.getString("webLastPair")?.toLongOrNull() ?: 0L
-                if (lastPair > known) { Prefs.putString("webLastPair", lastPair.toString()); if (known > 0) notifyNewDevice() }
+                if (lastPair > known) { Prefs.putString("webLastPair", lastPair.toString()); notifyNewDevice() }
                 backoff = 2000L
                 val reqs = r.optJSONArray("reqs") ?: JSONArray()
                 for (i in 0 until reqs.length()) {

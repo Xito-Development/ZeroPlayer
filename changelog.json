@@ -1,5 +1,35 @@
 [
  {
+  "version": "2.16.4",
+  "date": "2026-11-29",
+  "title": {
+   "es": "Revisión de seguridad",
+   "en": "Security review"
+  },
+  "items": [
+   {
+    "es": "Mando por internet: un navegador nuevo solo se puede emparejar mientras el móvil tiene el mando encendido, y hay menos intentos para adivinar el código.",
+    "en": "Remote over the internet: a new browser can only pair while the phone has the remote switched on, and there are fewer attempts to guess the code."
+   },
+   {
+    "es": "El móvil te avisa también del primer navegador que se conecta al mando.",
+    "en": "The phone now also tells you about the first browser that connects to the remote."
+   },
+   {
+    "es": "Enviar archivos: otra app ya no puede hacer que envíes a otro dispositivo archivos internos de ZeroPlayer, y al recibir nada puede ocupar más de lo que anunció.",
+    "en": "Send files: other apps can no longer get you to send ZeroPlayer's internal files to another device, and nothing you receive can take more space than it announced."
+   },
+   {
+    "es": "Al entrar en YouTube Music, el navegador interno borra todo lo que guardó, no solo las cookies.",
+    "en": "After signing in to YouTube Music, the built-in browser clears everything it stored, not just cookies."
+   },
+   {
+    "es": "Web Player: protección extra sobre lo que llega del móvil.",
+    "en": "Web Player: extra protection on what comes from the phone."
+   }
+  ]
+ },
+ {
   "version": "2.16.3",
   "date": "2026-11-28",
   "title": {

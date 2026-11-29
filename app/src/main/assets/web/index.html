@@ -422,7 +422,7 @@ const svg = k => `<svg viewBox="0 0 24 24">${ICONS[k]}</svg>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = ms => { ms = Math.max(0, ms | 0); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`; };
 const artUrl = a => !a ? '' : !a.startsWith('/api/') ? a : RELAY ? `${RELAY}?a=art&t=${encodeURIComponent(PIN)}&p=${encodeURIComponent(a)}` : a + (a.includes('?') ? '&' : '?') + 'pin=' + encodeURIComponent(PIN);
-const bgImg = a => a ? `background-image:url("${artUrl(a).replace(/"/g, '%22')}")` : '';
+const bgImg = a => a ? `background-image:url("${artUrl(a).replace(/["'\\<>]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())}")` : '';
 const big = (u, id) => u ? u.replace(/=w\d+-h\d+/, '=w544-h544').replace(/\/(default|mqdefault)\.jpg/, '/hqdefault.jpg') : (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '');
 let toastT;
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
@@ -490,7 +490,7 @@ async function tryLogin() {
       const r = await fetch(RELAY + '?a=pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: typed, cid: CAPID, cans: $('capin').value }) });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.token) { PIN = j.token; ls.set(KEY, PIN); $('login').style.display = 'none'; start(); return; }
-      $('err').textContent = r.status === 429 ? T('Demasiados intentos. Espera unos minutos', 'Too many attempts. Wait a few minutes') : j.error === 'captcha' ? T('Las cifras de la imagen no coinciden', 'The picture digits don’t match') : T('Código incorrecto', 'Wrong code');
+      $('err').textContent = r.status === 429 ? T('Demasiados intentos. Espera unos minutos', 'Too many attempts. Wait a few minutes') : j.error === 'captcha' ? T('Las cifras de la imagen no coinciden', 'The picture digits don’t match') : T('Código incorrecto, o el móvil no tiene encendido el mando por internet', 'Wrong code, or remote control over the internet is off on the phone');
       loadCaptcha();
     } catch (e) { $('err').textContent = T('Sin conexión a internet', 'No internet connection'); }
     return;

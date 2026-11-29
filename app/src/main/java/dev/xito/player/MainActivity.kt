@@ -292,19 +292,19 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_VIEW -> {
                 val uri = intent.data ?: return
                 // Seguridad: no se abren archivos de dentro de la propia app que otra app intente pasar.
-                if (uri.scheme == "file" && uri.path?.let { p -> runCatching { java.io.File(p).canonicalPath.startsWith(applicationInfo.dataDir) }.getOrDefault(true) } != false) return
+                if (isPrivateFile(uri)) return
                 // Enlaces de webs (YouTube…): se pregunta si reproducir o descargar.
                 if (dev.xito.player.features.Resolver.needsResolve(uri)) pendingLink.value = uri.toString() else openUri(uri, intent.type)
             }
             Intent.ACTION_SEND_MULTIPLE -> {
-                @Suppress("DEPRECATION") val list = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
+                @Suppress("DEPRECATION") val list = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty().filterNot { isPrivateFile(it) }
                 // «Reproducir con ZeroPlayer» con varios archivos: se reproducen en orden.
                 if (intent.component?.className?.endsWith("PlayShared") == true) { playShared(list, intent.type); return }
                 // "Enviar a otro dispositivo" desde la galería u otra app: se abre Enviar archivos con ellos.
                 if (list.isNotEmpty()) { dev.xito.player.transfer.Transfer.shared.value = list; transferRequest.intValue++ }
             }
             Intent.ACTION_SEND -> {
-                @Suppress("DEPRECATION") val stream = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+                @Suppress("DEPRECATION") val stream = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.takeUnless { isPrivateFile(it) }
                 if (stream != null && intent.component?.className?.endsWith("SendFiles") == true) { dev.xito.player.transfer.Transfer.shared.value = listOf(stream); transferRequest.intValue++; return }
                 // «Reproducir con ZeroPlayer» desde el menú Compartir.
                 if (stream != null && intent.component?.className?.endsWith("PlayShared") == true) { playShared(listOf(stream), intent.type); return }
@@ -313,6 +313,20 @@ class MainActivity : ComponentActivity() {
                 if (dev.xito.player.features.Resolver.isSafeWebUrl(url)) pendingLink.value = url
             }
         }
+    }
+
+    /**
+     * ¿Es un archivo de dentro de la propia app (ajustes, sesiones, biblioteca…)? Otra app podría intentar pasárnoslo
+     * con «Abrir con» o «Compartir» para que lo enviemos a otro dispositivo; esos se ignoran.
+     */
+    private fun isPrivateFile(uri: Uri): Boolean {
+        if (uri.scheme?.lowercase() != "file") return false
+        val path = uri.path ?: return true
+        return runCatching {
+            val c = java.io.File(path).canonicalPath
+            listOfNotNull(java.io.File(applicationInfo.dataDir).canonicalPath, filesDir.parentFile?.canonicalPath, getExternalFilesDir(null)?.parentFile?.canonicalPath)
+                .any { d -> c == d || c.startsWith(d.trimEnd('/') + "/") }
+        }.getOrDefault(true)
     }
 
     /** Archivos compartidos con «Reproducir con ZeroPlayer»: uno se abre como siempre; varios, en lista. */

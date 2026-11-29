@@ -92,6 +92,8 @@ class LocalSend(private val host: Host) {
         @Volatile var done = 0L
     }
     @Volatile private var session: Session? = null
+    // Hay una petición esperando a que aceptes (las demás se rechazan mientras tanto: así no se amontonan avisos).
+    private val asking = java.util.concurrent.atomic.AtomicBoolean(false)
     @Volatile private var cancelSend = false
 
     // ---------------------------------------------------------------- Arranque
@@ -415,8 +417,12 @@ class LocalSend(private val host: Host) {
             InFile(f.optString("id", k), safeName(f.optString("fileName", k)), f.optLong("size"), f.optString("fileType"))
         }.toList()
         if (files.isEmpty()) return 204 to null
-        progress.value = Progress(from, true, files.first().name, 0, files.sumOf { it.size }, files.size, 0, Progress.State.WAITING)
-        val ok = runBlocking { withTimeoutOrNull(120_000) { host.accept(from, files) } } == true
+        if (!asking.compareAndSet(false, true)) return 409 to JSONObject().put("message", "Blocked by another session")
+        val ok = try {
+            if (session != null) return 409 to JSONObject().put("message", "Blocked by another session")
+            progress.value = Progress(from, true, files.first().name, 0, files.sumOf { it.size }, files.size, 0, Progress.State.WAITING)
+            runBlocking { withTimeoutOrNull(120_000) { host.accept(from, files) } } == true
+        } finally { asking.set(false) }
         if (!ok) { progress.value = null; return 403 to null }
         val tokens = files.associate { it.id to UUID.randomUUID().toString() }
         val s = Session(UUID.randomUUID().toString(), from, files.associateBy { it.id }, tokens)
@@ -432,8 +438,10 @@ class LocalSend(private val host: Host) {
         if (s.tokens[fid] != r.query["token"]) return 403 to null
         val f = s.files[fid] ?: return 400 to null
         progress.value = progress.value?.copy(fileName = f.name, state = Progress.State.RUNNING)
+        if (s.received.containsKey(fid)) return 409 to null
         val sink = host.sink(f)
         var ok = false
+        var written = 0L
         try {
             sink.out.use { out ->
                 val buf = ByteArray(256 * 1024)
@@ -441,12 +449,15 @@ class LocalSend(private val host: Host) {
                 while (true) {
                     if (session !== s) break
                     val n = r.input.read(buf); if (n < 0) break
+                    // Nunca más de lo que dijo que ocupaba (si no, alguien podría llenar el almacenamiento).
+                    written += n
+                    if (f.size > 0 && written > f.size) { written = -1; break }
                     out.write(buf, 0, n)
                     synchronized(s) { s.done += n }
                     if (s.done - last > 512 * 1024) { last = s.done; progress.value = progress.value?.copy(done = s.done) }
                 }
             }
-            ok = session === s
+            ok = session === s && written >= 0
         } finally {
             val saved = sink.finish(ok)
             if (ok && saved != null) s.received[fid] = saved

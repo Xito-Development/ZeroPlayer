@@ -534,7 +534,7 @@ private fun LibraryPane(onLogin: () -> Unit, onOpen: (Open) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary)
             Text(YtMusic.accountName ?: I18n.L("Tu cuenta"), Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.titleMedium)
-            IconButton({ YtMusic.signOut(); CookieManager.getInstance().removeAllCookies(null); signed = false; lists = null }) { Icon(Icons.Rounded.Logout, I18n.L("Cerrar sesión")) }
+            IconButton({ YtMusic.signOut(); CookieManager.getInstance().removeAllCookies(null); android.webkit.WebStorage.getInstance().deleteAllData(); signed = false; lists = null }) { Icon(Icons.Rounded.Logout, I18n.L("Cerrar sesión")) }
         }
         MenuRow(Icons.Rounded.Favorite, I18n.L("Canciones que te gustan")) { onOpen(Open.Liked) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
@@ -802,7 +802,7 @@ private fun LoginDialog(onDone: () -> Unit) {
                         override fun onPageFinished(view: WebView, url: String) {
                             if (url.startsWith("https://music.youtube.com")) {
                                 val c = CookieManager.getInstance().getCookie("https://music.youtube.com").orEmpty()
-                                if (c.contains("SAPISID")) { YtMusic.signIn(c); CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush(); onDone() }
+                                if (c.contains("SAPISID")) { YtMusic.signIn(c); CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush(); android.webkit.WebStorage.getInstance().deleteAllData(); view.clearCache(true); view.clearHistory(); onDone() }
                             }
                         }
                     }
