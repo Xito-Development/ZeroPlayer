@@ -45,6 +45,8 @@ object Settings {
         val saverQuality: Int = 1,      // calidad máxima ahorrando: 0 360p · 1 480p · 2 720p
         val liquidGlass: Boolean = true, // barras flotantes de cristal
         val autoPip: Boolean = false,    // al minimizar con un vídeo sonando, abrir la mini ventana
+        val sponsorBlock: Boolean = true, // saltar tramos de YouTube con SponsorBlock
+        val sbCategories: Int = SponsorBlock.DEFAULT_MASK, // qué tramos (ver SponsorBlock.CATEGORIES)
         // Funciones ocultas (se desbloquean tocando 7 veces la versión en Ajustes)
         val hidden: Boolean = false,
         val rpc: Boolean = false,        // estado de Discord ("Escuchando…")
@@ -63,6 +65,7 @@ object Settings {
         eq = p.getInt("eq", -1), mediaKeys = p.getBoolean("mediaKeys", true),
         dataSaver = p.getBoolean("dataSaver", false), saverQuality = p.getInt("saverQuality", 1),
         liquidGlass = p.getBoolean("liquidGlass", true), autoPip = p.getBoolean("autoPip", false),
+        sponsorBlock = p.getBoolean("sponsorBlock", true), sbCategories = p.getInt("sbCategories", SponsorBlock.DEFAULT_MASK),
         hidden = p.getBoolean("hidden", false), rpc = p.getBoolean("rpc", false), rpcAppId = p.get("rpcAppId", ""),
         rpcDetails = p.get("rpcDetails", "{title}"), rpcState = p.get("rpcState", "{artist}"), rpcButton = p.getBoolean("rpcButton", false),
     )
@@ -75,6 +78,7 @@ object Settings {
         p.putBoolean("macButtons", v.macButtons); p.putInt("eq", v.eq); p.putBoolean("mediaKeys", v.mediaKeys)
         p.putBoolean("dataSaver", v.dataSaver); p.putInt("saverQuality", v.saverQuality)
         p.putBoolean("liquidGlass", v.liquidGlass); p.putBoolean("autoPip", v.autoPip)
+        p.putBoolean("sponsorBlock", v.sponsorBlock); p.putInt("sbCategories", v.sbCategories)
         p.putBoolean("hidden", v.hidden); p.putBoolean("rpc", v.rpc); p.put("rpcAppId", v.rpcAppId.take(30))
         p.put("rpcDetails", v.rpcDetails.take(120)); p.put("rpcState", v.rpcState.take(120)); p.putBoolean("rpcButton", v.rpcButton)
     }

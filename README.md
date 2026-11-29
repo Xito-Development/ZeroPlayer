@@ -68,7 +68,7 @@ shape-morphing buttons and smooth transitions. Design inspired by [PixelPlayer](
 **Internet**
 - YouTube and 1000+ sites through yt-dlp (updates itself daily): play right away or download the video or the MP3.
 - Share a link with ZeroPlayer from YouTube or your browser.
-- SponsorBlock: skips sponsors, intros and reminders automatically. Also skips silent parts in songs.
+- SponsorBlock (official API, on Android and Windows): skips sponsors, intros and reminders automatically. Only a short piece of a hash of the video ID is sent, never the video itself. Also skips silent parts in songs.
 - Cast to Chromecast and compatible devices.
 
 **Browse**
@@ -94,7 +94,7 @@ Both apps check this page for new versions and update themselves.
 
 - **ZeroPlayer is open source** under the [GPL-3.0](LICENSE). The libraries it uses and their licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Playback engine: [libVLC](https://www.videolan.org/vlc/libvlc.html) by VideoLAN (LGPL 2.1). ZeroPlayer is not an official VideoLAN or VLC product.
-- Internet links: [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense). Segments: [SponsorBlock](https://sponsor.ajay.app). Lyrics: [LRCLIB](https://lrclib.net).
+- Internet links: [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense). Uses SponsorBlock data from <https://sponsor.ajay.app/> ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)). Lyrics: [LRCLIB](https://lrclib.net).
 - Windows version: [vlcj](https://github.com/caprica/vlcj) (GPL 3) and Compose Multiplatform.
 - Design inspired by [PixelPlayer](https://github.com/PixelPlayerHQ/PixelPlayer) by theovilardo.
 - Typeface: Google Sans Flex (SIL Open Font License 1.1).

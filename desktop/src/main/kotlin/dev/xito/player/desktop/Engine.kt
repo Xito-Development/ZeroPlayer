@@ -156,6 +156,12 @@ object Engine {
             timeStamp = System.nanoTime()
             state.value = state.value.copy(time = newTime)
             if (newTime - lastSavedAt > 10_000 || newTime < lastSavedAt) { lastSavedAt = newTime; savePosition() }
+            // SponsorBlock: salta los tramos marcados de los vídeos de YouTube (una vez cada uno: si vuelves atrás, se respeta).
+            segments.firstOrNull { newTime >= it.start && newTime < it.end - 600 && it.start !in skippedSegments }?.let { seg ->
+                skippedSegments += seg.start
+                mediaPlayer.submit { mediaPlayer.controls().setTime(seg.end) }
+                notices.tryEmit(t("Saltado: ", "Skipped: ") + SponsorBlock.label(seg.category))
+            }
         }
         override fun lengthChanged(mediaPlayer: MediaPlayer, newLength: Long) { state.value = state.value.copy(length = newLength) }
         override fun buffering(mediaPlayer: MediaPlayer, newCache: Float) { state.value = state.value.copy(buffering = newCache < 100f) }
@@ -206,6 +212,9 @@ object Engine {
     }
 
     @Volatile private var lastSavedAt = 0L
+    /** Tramos de SponsorBlock del vídeo que suena y los que ya se han saltado. */
+    @Volatile private var segments: List<SponsorBlock.Segment> = emptyList()
+    private val skippedSegments = java.util.Collections.synchronizedSet(HashSet<Long>())
 
     private fun savePosition() {
         val s = state.value; val c = s.current ?: return
@@ -319,6 +328,7 @@ object Engine {
         // Un canal en directo con emisión directa (m3u8, mp3…) se abre tal cual; si es de YouTube/Twitch, pasa por yt-dlp.
         val resolve = item.remote && Resolver.needsResolve(item.location) && !(item.live && !Resolver.isWebVideo(item.location))
         state.value = state.value.copy(current = item, title = item.title, artist = item.artist, time = 0, length = 0, error = null, art = item.art, videoW = 0, videoH = 0, resolving = resolve)
+        segments = emptyList(); skippedSegments.clear()
         if (resolve) {
             val forcedStart = startAt; startAt = 0
             scope.launch {
@@ -329,6 +339,13 @@ object Engine {
                     state.value = if (item.live) state.value.copy(resolving = false) else state.value.copy(resolving = false, title = if (known) item.title else s.title, artist = item.artist ?: s.uploader)
                     val ytId = if (!item.live && item.video && Resolver.isYoutube(item.location)) Regex("""(?:v=|youtu\.be/|shorts/|live/)([\w-]{11})""").find(item.location)?.groupValues?.get(1) else null
                     ytId?.let { YouTubeHistory.add(Resolver.YtVideo(it, s.title, s.uploader.orEmpty(), 0, false)) }
+                    // SponsorBlock (vídeos y canciones de YouTube; los directos no tienen tramos).
+                    val sbId = if (!item.live && Resolver.isYoutube(item.location)) Regex("""(?:v=|youtu\.be/|shorts/)([\w-]{11})""").find(item.location)?.groupValues?.get(1) else null
+                    val cfg = Settings.values.value
+                    if (sbId != null && cfg.sponsorBlock) scope.launch {
+                        val segs = SponsorBlock.segments(sbId, cfg.sbCategories)
+                        if (state.value.current == item) segments = segs
+                    }
                     // YouTube: sigue donde lo dejaste.
                     val ytResume = if (forcedStart > 0 && !item.live) forcedStart else if (ytId != null && Settings.values.value.resume) Settings.position(item.key) else 0L
                     if (ytResume > 0) notices.tryEmit(t("Continuando donde lo dejaste", "Resuming where you left off"))

@@ -617,6 +617,19 @@ fun SettingsScreen() {
             SettingsGroup(t("Reproducción", "Playback"), Icons.Rounded.PlayCircle) {
                 SwitchRow(t("Decodificación por hardware", "Hardware decoding"), t("Usa la tarjeta gráfica. Se aplica al reiniciar la app", "Uses the graphics card. Applies after restarting"), s.hwDecoding) { v -> Settings.update { it.copy(hwDecoding = v) } }
                 SwitchRow(t("Reanudar vídeos", "Resume videos"), t("Continúa cada vídeo donde lo dejaste", "Continue each video where you left off"), s.resume) { v -> Settings.update { it.copy(resume = v) } }
+                SwitchRow(t("SponsorBlock en YouTube", "SponsorBlock on YouTube"), t("Salta solos los tramos que marca la comunidad", "Skips the parts the community marks, automatically"), s.sponsorBlock) { v -> Settings.update { it.copy(sponsorBlock = v) } }
+                if (s.sponsorBlock) {
+                    FlowRow(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SponsorBlock.CATEGORIES.forEachIndexed { i, c ->
+                            val on = s.sbCategories and (1 shl i) != 0
+                            FilterChip(selected = on, onClick = { Settings.update { it.copy(sbCategories = it.sbCategories xor (1 shl i)) } },
+                                label = { Text(t(c.second, c.third)) }, modifier = Modifier.pointerHoverIcon(Hand))
+                        }
+                    }
+                    Text(t("Usa datos de SponsorBlock: sponsor.ajay.app", "Uses SponsorBlock data: sponsor.ajay.app"),
+                        Modifier.padding(top = 2.dp, bottom = 4.dp).pointerHoverIcon(Hand).clickable { runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI(SponsorBlock.SITE)) } },
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                }
                 SettingRow(t("Calidad en internet", "Online quality")) { Segmented(listOf(t("Máxima", "Highest"), "1080p", "720p"), s.netQuality) { v -> Settings.update { it.copy(netQuality = v) } } }
                 SwitchRow(t("Ahorro de datos", "Data saver"), t("Para conexiones con tarifa limitada: menos calidad en internet y en la TV en directo, y listas de canales cada 3 días", "For metered connections: lower quality online and on live TV, and channel lists every 3 days"), s.dataSaver) { v -> Settings.update { it.copy(dataSaver = v) } }
                 if (s.dataSaver) SettingRow(t("Calidad máxima ahorrando", "Max quality while saving")) { Segmented(listOf("360p", "480p", "720p"), s.saverQuality) { v -> Settings.update { it.copy(saverQuality = v) } } }

@@ -576,6 +576,10 @@ private fun SettingsPage(sec: Section, bottomPad: Dp, showBack: Boolean = true, 
                                     FilterChip(selected = on, enabled = s.sponsorBlock, onClick = { Prefs.update { it.copy(sbCategories = it.sbCategories xor (1 shl i)) } }, label = { Text(I18n.L(label)) })
                                 }
                             }
+                            Gap(8.dp)
+                            Text(I18n.L("Usa datos de SponsorBlock: sponsor.ajay.app"),
+                                Modifier.clickable { runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SponsorBlock.SITE))) } },
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                     Section.MUSIC -> {

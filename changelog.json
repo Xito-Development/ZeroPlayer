@@ -1,5 +1,31 @@
 [
  {
+  "version": "2.17.0",
+  "date": "2026-11-29",
+  "title": {
+   "es": "SponsorBlock oficial, también en Windows",
+   "en": "Official SponsorBlock, now on Windows too"
+  },
+  "items": [
+   {
+    "es": "SponsorBlock usa la API oficial (sponsor.ajay.app) de la forma más privada: ya no se envía qué vídeo ves, solo 4 caracteres de un código calculado a partir de él.",
+    "en": "SponsorBlock uses the official API (sponsor.ajay.app) in its most private way: the app no longer sends which video you watch, only 4 characters of a code calculated from it."
+   },
+   {
+    "es": "Windows: SponsorBlock salta patrocinios, autopromoción y recordatorios en YouTube. Eliges qué saltar en Ajustes › Reproducción.",
+    "en": "Windows: SponsorBlock skips sponsors, self-promotion and reminders on YouTube. Choose what to skip in Settings › Playback."
+   },
+   {
+    "es": "Al volver a un vídeo ya no se pregunta otra vez a SponsorBlock.",
+    "en": "Going back to a video no longer asks SponsorBlock again."
+   },
+   {
+    "es": "Ajustes y web citan a SponsorBlock como pide su licencia (CC BY-NC-SA 4.0).",
+    "en": "Settings and the website credit SponsorBlock as its license asks (CC BY-NC-SA 4.0)."
+   }
+  ]
+ },
+ {
   "version": "2.16.4",
   "date": "2026-11-29",
   "title": {

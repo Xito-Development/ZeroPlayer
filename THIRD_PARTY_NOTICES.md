@@ -27,6 +27,12 @@ It is built on the work of these projects, each under its own license:
 Online services used by some features (YouTube, LRCLIB and other lyrics providers, Shazam, SponsorBlock,
 ListenBrainz, Discord, song.link) belong to their owners. See the [privacy policy](https://zeroplayer.pages.dev/privacy/).
 
+### Data
+
+Uses SponsorBlock data licensed used under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+from <https://sponsor.ajay.app/>. ZeroPlayer reads it through the official SponsorBlock API, sending only the first
+4 characters of the SHA-256 hash of each video ID.
+
 ## Additional permission (GPL-3.0 section 7)
 
 As an additional permission, the copyright holder of ZeroPlayer allows the Android app to be combined and
