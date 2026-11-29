@@ -589,7 +589,9 @@ object Player {
             state.update { it.copy(resolving = true, resolveStage = null, holdPaused = false) }
             scope.launch {
                 val result = runCatching {
-                    Resolver.resolve(app, entry.uri.toString(), combined || renderer != null, live = entry.live, audioOnly = !entry.isVideo || state.value.asAudio) { st -> if (gen == generation) state.update { it.copy(resolveStage = st) } }
+                    // Chromecast (motor de VLC): no le llega el sonido si va aparte → un solo archivo (o solo el audio en música).
+                    val audioOnly = !entry.isVideo || state.value.asAudio
+                    Resolver.resolve(app, entry.uri.toString(), combined || (renderer != null && !audioOnly), live = entry.live, audioOnly = audioOnly) { st -> if (gen == generation) state.update { it.copy(resolveStage = st) } }
                 }
                 if (gen != generation) return@launch
                 state.update { it.copy(resolving = false, resolveStage = null) }
@@ -689,6 +691,9 @@ object Player {
         media.setHWDecoderEnabled(Prefs.settings.value.hwAccel && !software, false)
         if (resumeAt > 0 && !entry.live) media.addOption(":start-time=${resumeAt / 1000}")
         entry.subs.forEach { runCatching { media.addSlave(IMedia.Slave(IMedia.Slave.Type.Subtitle, 4, it)) } }
+        // Título y artista de verdad (si no, el Chromecast y los mandos del coche enseñan «videoplayback» o la dirección).
+        if (entry.title.isNotBlank()) media.addOption(":meta-title=${entry.title.replace('\n', ' ')}")
+        if (entry.artist.isNotBlank()) { media.addOption(":meta-artist=${entry.artist.replace('\n', ' ')}"); media.addOption(":meta-author=${entry.artist.replace('\n', ' ')}") }
         // Enviando a la tele: calidad de la conversión según Ajustes (0 ahorro · 1 normal · 2 alta).
         if (renderer != null) media.addOption(":sout-chromecast-conversion-quality=" + when (Prefs.settings.value.castQuality) { 0 -> 2; 2 -> 0; else -> 1 })
         // Canales de la lista mundial que piden cabeceras para abrirse.
@@ -705,7 +710,15 @@ object Player {
             stream.headers["User-Agent"]?.let { media.addOption(":http-user-agent=${it}") }
             stream.headers["Referer"]?.let { media.addOption(":http-referrer=${it}") }
             // YouTube da el vídeo y el audio por separado en la mejor calidad: el audio entra como pista extra.
-            if (stream.videoUrl != null && stream.audioUrl != null) media.addSlave(IMedia.Slave(IMedia.Slave.Type.Audio, 4, stream.audioUrl))
+            if (stream.videoUrl != null && stream.audioUrl != null) {
+                if (renderer != null && !combinedRetry) {
+                    combinedRetry = true
+                    media.release()
+                    loadCurrent(resumeAt, combined = true)
+                    return
+                }
+                media.addSlave(IMedia.Slave(IMedia.Slave.Type.Audio, 4, stream.audioUrl))
+            }
             // Cuánto se guarda antes de empezar: poco para música (empieza antes); algo más para vídeo.
             val caching = when {
                 stream.videoUrl == null || !entry.isVideo || state.value.asAudio -> 1000

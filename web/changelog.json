@@ -1,5 +1,27 @@
 [
  {
+  "version": "2.18.1",
+  "date": "2026-11-29",
+  "title": {
+   "es": "Chromecast con YouTube, arreglado",
+   "en": "Chromecast with YouTube, fixed"
+  },
+  "items": [
+   {
+    "es": "Chromecast: los vídeos de YouTube llegan siempre con sonido, también si el enlace ya estaba guardado o si empiezas a enviar con el vídeo a medias.",
+    "en": "Chromecast: YouTube videos always arrive with sound, also if the link was already saved or you start casting halfway through."
+   },
+   {
+    "es": "Chromecast: la tele enseña el título y el artista de verdad (antes salía «videoplayback»). La música de YouTube se envía solo como audio, que carga antes.",
+    "en": "Chromecast: the TV shows the real title and artist (it used to say “videoplayback”). YouTube music is sent as audio only, which loads faster."
+   },
+   {
+    "es": "Enviar a TV o altavoz: acceso directo para conectar un altavoz Echo (Alexa) u otro altavoz por Bluetooth.",
+    "en": "Send to TV or speaker: shortcut to connect an Echo speaker (Alexa) or another speaker over Bluetooth."
+   }
+  ]
+ },
+ {
   "version": "2.18.0",
   "date": "2026-11-29",
   "title": {

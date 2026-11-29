@@ -245,6 +245,10 @@ fun CastSheet(onDismiss: () -> Unit) {
                 )
             }
             dev.xito.player.ui.components.MenuRow(androidx.compose.material.icons.Icons.Rounded.Add, I18n.L("Añadir una tele por su dirección")) { addIp = true }
+            // Los Echo (Alexa) no aceptan que otras apps les envíen por wifi; por Bluetooth sí, y suena todo.
+            dev.xito.player.ui.components.MenuRow(androidx.compose.material.icons.Icons.Rounded.Speaker, I18n.L("Altavoz Echo (Alexa) u otro altavoz Bluetooth"), I18n.L("Di «Alexa, empareja Bluetooth» y elígelo aquí")) {
+                runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
             // Fire TV y las teles Android no reciben Chromecast (o lo convierten todo): con ZeroPlayer TV, sí.
             Text(
                 I18n.L("¿Tienes Android TV, Google TV o Fire TV? Instala ZeroPlayer TV en la tele: zeroplayer.pages.dev/tv"),
