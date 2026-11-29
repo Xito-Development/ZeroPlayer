@@ -1,5 +1,39 @@
 [
  {
+  "version": "2.18.0",
+  "date": "2026-11-29",
+  "title": {
+   "es": "ZeroPlayer TV, y enviar a la tele mejor que nunca",
+   "en": "ZeroPlayer TV, and sending to your TV better than ever"
+  },
+  "items": [
+   {
+    "es": "Nueva app ZeroPlayer TV para Android TV, Google TV y Fire TV, hecha para el mando: tus vídeos, TV en directo (arriba y abajo cambian de canal), YouTube y música. Se instala con la app Downloader escribiendo zeroplayer.pages.dev/tv.",
+    "en": "New ZeroPlayer TV app for Android TV, Google TV and Fire TV, made for the remote: your videos, live TV (up and down change channel), YouTube and music. Install it with the Downloader app by typing zeroplayer.pages.dev/tv."
+   },
+   {
+    "es": "Envía del móvil a ZeroPlayer TV en calidad original: la tele abre el archivo tal cual (también los del móvil, con sus subtítulos) y el móvil queda como mando, con la cola, el volumen y los saltos.",
+    "en": "Send from your phone to ZeroPlayer TV in original quality: the TV opens the file as it is (phone files too, with their subtitles) and the phone becomes the remote, with the queue, volume and seeking."
+   },
+   {
+    "es": "La tele pregunta antes de aceptar un móvil nuevo, y todo va solo por tu wifi.",
+    "en": "The TV asks before accepting a new phone, and everything stays on your Wi-Fi."
+   },
+   {
+    "es": "Chromecast: ahora aparece en más móviles, los aparatos apagados desaparecen de la lista y ya no salen repetidos.",
+    "en": "Chromecast: it now shows up on more phones, devices that are switched off leave the list and no longer appear twice."
+   },
+   {
+    "es": "Chromecast: los vídeos de YouTube ya llegan con sonido, y si la tele falla la reproducción sigue en el móvil donde iba.",
+    "en": "Chromecast: YouTube videos now arrive with sound, and if the TV fails, playback continues on the phone where it was."
+   },
+   {
+    "es": "Puedes añadir una tele por su dirección si no aparece sola.",
+    "en": "You can add a TV by its address if it doesn't show up by itself."
+   }
+  ]
+ },
+ {
   "version": "2.17.0",
   "date": "2026-11-29",
   "title": {

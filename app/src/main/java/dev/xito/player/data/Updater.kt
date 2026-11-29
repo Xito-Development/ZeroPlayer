@@ -57,8 +57,13 @@ object Updater {
     /** Nombre del archivo de la APK para este teléfono. */
     private fun apkName(): String {
         val abis = android.os.Build.SUPPORTED_ABIS.orEmpty()
-        return if (abis.any { it == "arm64-v8a" } || abis.none { it.startsWith("armeabi") }) "ZeroPlayer-arm64-v8a.apk" else "ZeroPlayer-armeabi-v7a.apk"
+        // ZeroPlayer TV tiene sus propias APK (otra app): ZeroPlayer-TV-….apk
+        val prefix = if (BuildConfig.IS_TV) "ZeroPlayer-TV-" else "ZeroPlayer-"
+        return if (abis.any { it == "arm64-v8a" } || abis.none { it.startsWith("armeabi") }) "${prefix}arm64-v8a.apk" else "${prefix}armeabi-v7a.apk"
     }
+
+    /** Las APK de esta app (móvil o TV), sin mezclar unas con otras. */
+    private fun mine(name: String) = name.endsWith(".apk") && name.startsWith("ZeroPlayer-TV-") == BuildConfig.IS_TV
 
     /** Busca la última versión con la API de GitHub (trae notas y huella). */
     private fun viaApi(): State {
@@ -69,7 +74,7 @@ object Updater {
             val tag = json.getString("tag_name")
             if (!newer(tag, BuildConfig.VERSION_NAME)) return State.UpToDate
             val assets = json.getJSONArray("assets")
-            val all = (0 until assets.length()).map { assets.getJSONObject(it) }.filter { it.getString("name").endsWith(".apk") }
+            val all = (0 until assets.length()).map { assets.getJSONObject(it) }.filter { mine(it.getString("name")) }
             val apk = all.firstOrNull { it.getString("name") == apkName() } ?: all.firstOrNull { it.getString("name").contains("arm64") } ?: all.firstOrNull()
                 ?: return State.UpToDate
             return State.Available(tag.removePrefix("v"), json.optString("body"), apk.getString("browser_download_url"), apk.optString("digest").takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:"))

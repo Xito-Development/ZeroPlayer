@@ -1,0 +1,63 @@
+Abre ZeroPlayer TV en la tele para aceptar este móvil|Open ZeroPlayer TV on the TV to accept this phone|Abra o ZeroPlayer TV na TV para aceitar este telemóvel|Ouvrez ZeroPlayer TV sur la télé pour accepter ce téléphone|Öffne ZeroPlayer TV auf dem Fernseher, um dieses Handy zuzulassen|Apri ZeroPlayer TV sulla TV per accettare questo telefono
+Acepta este móvil en la tele (solo la primera vez)…|Accept this phone on the TV (only the first time)…|Aceite este telemóvel na TV (só da primeira vez)…|Acceptez ce téléphone sur la télé (la première fois seulement)…|Lass dieses Handy am Fernseher zu (nur beim ersten Mal)…|Accetta questo telefono sulla TV (solo la prima volta)…
+Adelante 10 s|Forward 10 s|Avançar 10 s|Avancer de 10 s|10 s vor|Avanti 10 s
+Ahora suena|Now playing|A tocar agora|En cours de lecture|Läuft gerade|In riproduzione
+Arriba y abajo cambian de canal mientras ves uno|Up and down change the channel while you watch|Cima e baixo mudam de canal enquanto vê um|Haut et bas changent de chaîne pendant que vous regardez|Hoch und runter wechseln den Sender beim Zuschauen|Su e giù cambiano canale mentre ne guardi uno
+Atrás 10 s|Back 10 s|Recuar 10 s|Reculer de 10 s|10 s zurück|Indietro 10 s
+Añadir una tele por su dirección|Add a TV by its address|Adicionar uma TV pelo endereço|Ajouter une télé par son adresse|Fernseher über seine Adresse hinzufügen|Aggiungi una TV dal suo indirizzo
+Aún no hay vídeos ni música en esta tele. Prueba la TV en directo, busca en YouTube o envía algo desde el móvil.|There are no videos or music on this TV yet. Try live TV, search YouTube or send something from your phone.|Ainda não há vídeos nem música nesta TV. Experimente a TV em direto, pesquise no YouTube ou envie algo do telemóvel.|Pas encore de vidéos ni de musique sur cette télé. Essayez la TV en direct, cherchez sur YouTube ou envoyez quelque chose depuis le téléphone.|Auf diesem Fernseher gibt es noch keine Videos oder Musik. Probiere Live-TV, suche auf YouTube oder sende etwas vom Handy.|Non ci sono ancora video né musica su questa TV. Prova la TV in diretta, cerca su YouTube o invia qualcosa dal telefono.
+Canales favoritos|Favorite channels|Canais favoritos|Chaînes favorites|Lieblingssender|Canali preferiti
+Código abierto (GPL-3.0)|Open source (GPL-3.0)|Código aberto (GPL-3.0)|Open source (GPL-3.0)|Open Source (GPL-3.0)|Open source (GPL-3.0)
+Dirección: {0}|Address: {0}|Endereço: {0}|Adresse : {0}|Adresse: {0}|Indirizzo: {0}
+En ZeroPlayer del móvil: Enviar a TV o altavoz. Misma wifi.|In ZeroPlayer on your phone: Send to TV or speaker. Same Wi-Fi.|No ZeroPlayer do telemóvel: Enviar para TV ou coluna. Mesmo Wi-Fi.|Dans ZeroPlayer sur le téléphone : Envoyer vers TV ou enceinte. Même Wi-Fi.|In ZeroPlayer auf dem Handy: An TV oder Lautsprecher senden. Gleiches WLAN.|In ZeroPlayer sul telefono: Invia a TV o altoparlante. Stessa Wi-Fi.
+En esta tele|On this TV|Nesta TV|Sur cette télé|Auf diesem Fernseher|Su questa TV
+Enormes|Huge|Enormes|Énormes|Riesig|Enormi
+Enviado desde {0}|Sent from {0}|Enviado de {0}|Envoyé depuis {0}|Gesendet von {0}|Inviato da {0}
+Envía desde el móvil a «{0}»|Send from your phone to “{0}”|Envie do telemóvel para «{0}»|Envoyez depuis le téléphone vers « {0} »|Sende vom Handy an „{0}“|Invia dal telefono a «{0}»
+Escribe algo y pulsa Buscar|Type something and press Search|Escreva algo e prima Pesquisar|Tapez quelque chose et appuyez sur Rechercher|Gib etwas ein und drücke Suchen|Scrivi qualcosa e premi Cerca
+Está al día|Up to date|Está atualizada|À jour|Aktuell|È aggiornata
+Está en la pantalla de inicio de ZeroPlayer TV, por ejemplo 192.168.1.40|It's on the ZeroPlayer TV home screen, for example 192.168.1.40|Está no ecrã inicial do ZeroPlayer TV, por exemplo 192.168.1.40|Elle est sur l'écran d'accueil de ZeroPlayer TV, par exemple 192.168.1.40|Sie steht auf dem Startbildschirm von ZeroPlayer TV, z. B. 192.168.1.40|È nella schermata iniziale di ZeroPlayer TV, per esempio 192.168.1.40
+Grandes|Large|Grandes|Grands|Groß|Grandi
+Idioma preferido de audio y subtítulos|Preferred audio and subtitle language|Idioma preferido de áudio e legendas|Langue préférée de l'audio et des sous-titres|Bevorzugte Sprache für Ton und Untertitel|Lingua preferita di audio e sottotitoli
+En español|In Spanish|Em espanhol|En espagnol|Auf Spanisch|In spagnolo
+En inglés|In English|Em inglês|En anglais|Auf Englisch|In inglese
+La tele no ha aceptado este móvil|The TV didn't accept this phone|A TV não aceitou este telemóvel|La télé n'a pas accepté ce téléphone|Der Fernseher hat dieses Handy nicht zugelassen|La TV non ha accettato questo telefono
+La tele no ha podido abrirlo|The TV couldn't open it|A TV não conseguiu abrir|La télé n'a pas pu l'ouvrir|Der Fernseher konnte es nicht öffnen|La TV non è riuscita ad aprirlo
+Lista para instalar|Ready to install|Pronta para instalar|Prête à installer|Bereit zur Installation|Pronta da installare
+Lista para recibir del móvil|Ready to receive from your phone|Pronta para receber do telemóvel|Prête à recevoir depuis le téléphone|Bereit, vom Handy zu empfangen|Pronta a ricevere dal telefono
+Ninguno|None|Nenhum|Aucun|Keins|Nessuno
+No hay música en esta tele (ni en un USB conectado)|There's no music on this TV (or on a connected USB drive)|Não há música nesta TV (nem numa pen USB ligada)|Pas de musique sur cette télé (ni sur une clé USB branchée)|Keine Musik auf diesem Fernseher (oder einem angeschlossenen USB-Stick)|Non c'è musica su questa TV (né su una chiavetta USB collegata)
+No hay vídeos en esta tele (ni en un USB conectado)|There are no videos on this TV (or on a connected USB drive)|Não há vídeos nesta TV (nem numa pen USB ligada)|Pas de vidéos sur cette télé (ni sur une clé USB branchée)|Keine Videos auf diesem Fernseher (oder einem angeschlossenen USB-Stick)|Non ci sono video su questa TV (né su una chiavetta USB collegata)
+No permitir|Don't allow|Não permitir|Ne pas autoriser|Nicht zulassen|Non consentire
+No se encuentra ZeroPlayer TV en esa dirección|ZeroPlayer TV wasn't found at that address|Não se encontra o ZeroPlayer TV nesse endereço|ZeroPlayer TV introuvable à cette adresse|ZeroPlayer TV wurde unter dieser Adresse nicht gefunden|ZeroPlayer TV non trovato a quell'indirizzo
+No se encuentra la tele. ¿Está encendida y en la misma wifi?|Can't find the TV. Is it on and on the same Wi-Fi?|Não se encontra a TV. Está ligada e no mesmo Wi-Fi?|Télé introuvable. Est-elle allumée et sur le même Wi-Fi ?|Fernseher nicht gefunden. Ist er an und im selben WLAN?|TV non trovata. È accesa e sulla stessa Wi-Fi?
+No se han podido cargar los canales|The channels couldn't be loaded|Não foi possível carregar os canais|Impossible de charger les chaînes|Die Sender konnten nicht geladen werden|Impossibile caricare i canali
+No se pudo buscar. ¿Hay internet?|Couldn't search. Is there internet?|Não foi possível pesquisar. Há internet?|Recherche impossible. Y a-t-il internet ?|Suche fehlgeschlagen. Gibt es Internet?|Impossibile cercare. C'è internet?
+No se pudo comprobar|Couldn't check|Não foi possível verificar|Vérification impossible|Konnte nicht prüfen|Impossibile verificare
+No se pudo enviar a {0}. Sigue en el móvil|Couldn't send to {0}. Playing on the phone|Não foi possível enviar para {0}. Continua no telemóvel|Impossible d'envoyer vers {0}. La lecture continue sur le téléphone|Senden an {0} fehlgeschlagen. Läuft auf dem Handy weiter|Impossibile inviare a {0}. Continua sul telefono
+Nombre de esta tele|Name of this TV|Nome desta TV|Nom de cette télé|Name dieses Fernsehers|Nome di questa TV
+Normales|Normal|Normais|Normaux|Normal|Normali
+Olvidar los móviles aceptados|Forget accepted phones|Esquecer os telemóveis aceites|Oublier les téléphones acceptés|Zugelassene Handys vergessen|Dimentica i telefoni accettati
+Pequeños|Small|Pequenas|Petits|Klein|Piccoli
+Preguntar antes de aceptar un móvil nuevo|Ask before accepting a new phone|Perguntar antes de aceitar um telemóvel novo|Demander avant d'accepter un nouveau téléphone|Vor dem Zulassen eines neuen Handys fragen|Chiedi prima di accettare un nuovo telefono
+Recibir aunque la app esté cerrada|Receive even when the app is closed|Receber mesmo com a app fechada|Recevoir même quand l'app est fermée|Auch bei geschlossener App empfangen|Ricevi anche con l'app chiusa
+Recibir del móvil|Receive from your phone|Receber do telemóvel|Recevoir depuis le téléphone|Vom Handy empfangen|Ricevi dal telefono
+Recomendado: así nadie más de la wifi puede enviarte cosas|Recommended: so nobody else on the Wi-Fi can send you things|Recomendado: assim mais ninguém no Wi-Fi lhe pode enviar coisas|Recommandé : ainsi personne d'autre sur le Wi-Fi ne peut vous envoyer de contenu|Empfohlen: So kann dir sonst niemand im WLAN etwas senden|Consigliato: così nessun altro sulla Wi-Fi può inviarti contenuti
+Reproducir o pausar|Play or pause|Reproduzir ou pausar|Lire ou mettre en pause|Abspielen oder pausieren|Riproduci o metti in pausa
+Saltar patrocinios en YouTube (SponsorBlock)|Skip sponsors on YouTube (SponsorBlock)|Saltar patrocínios no YouTube (SponsorBlock)|Passer les sponsors sur YouTube (SponsorBlock)|Sponsoren auf YouTube überspringen (SponsorBlock)|Salta gli sponsor su YouTube (SponsorBlock)
+Se ha perdido la conexión con {0}|Lost connection with {0}|Perdeu-se a ligação com {0}|Connexion perdue avec {0}|Verbindung zu {0} verloren|Connessione persa con {0}
+Se queda lista al encender la tele|It's ready as soon as the TV turns on|Fica pronta ao ligar a TV|Prête dès que la télé s'allume|Bereit, sobald der Fernseher eingeschaltet wird|Pronta appena accendi la TV
+Si lo permites, ese móvil podrá enviar vídeos y música cuando quiera. Puedes quitarlo en Ajustes.|If you allow it, that phone can send videos and music whenever it wants. You can remove it in Settings.|Se permitir, esse telemóvel poderá enviar vídeos e música quando quiser. Pode removê-lo nas Definições.|Si vous l'autorisez, ce téléphone pourra envoyer vidéos et musique quand il veut. Vous pouvez le retirer dans les Réglages.|Wenn du es zulässt, kann dieses Handy jederzeit Videos und Musik senden. Du kannst es in den Einstellungen entfernen.|Se lo consenti, quel telefono potrà inviare video e musica quando vuole. Puoi rimuoverlo nelle Impostazioni.
+Sin subtítulos|No subtitles|Sem legendas|Sans sous-titres|Keine Untertitel|Nessun sottotitolo
+Todo en aleatorio|Shuffle everything|Tudo aleatório|Tout en aléatoire|Alles zufällig|Tutto in casuale
+Versión nueva: {0}|New version: {0}|Nova versão: {0}|Nouvelle version : {0}|Neue Version: {0}|Nuova versione: {0}
+Vídeos recientes|Recent videos|Vídeos recentes|Vidéos récentes|Neueste Videos|Video recenti
+YouTube y los vídeos de esta tele|YouTube and the videos on this TV|YouTube e os vídeos desta TV|YouTube et les vidéos de cette télé|YouTube und die Videos auf diesem Fernseher|YouTube e i video di questa TV
+YouTube: visto hace poco|YouTube: watched recently|YouTube: visto recentemente|YouTube : vu récemment|YouTube: kürzlich angesehen|YouTube: visti di recente
+ZeroPlayer TV · calidad original|ZeroPlayer TV · original quality|ZeroPlayer TV · qualidade original|ZeroPlayer TV · qualité d'origine|ZeroPlayer TV · Originalqualität|ZeroPlayer TV · qualità originale
+{0} carpetas|{0} folders|{0} pastas|{0} dossiers|{0} Ordner|{0} cartelle
+{0} está reproduciendo otra cosa|{0} is playing something else|{0} está a reproduzir outra coisa|{0} lit autre chose|{0} spielt etwas anderes ab|{0} sta riproducendo altro
+{0} quiere enviar a esta tele|{0} wants to send to this TV|{0} quer enviar para esta TV|{0} veut envoyer vers cette télé|{0} möchte an diesen Fernseher senden|{0} vuole inviare a questa TV
+{0} vídeos|{0} videos|{0} vídeos|{0} vidéos|{0} Videos|{0} video
+¿Qué quieres ver?|What do you want to watch?|O que quer ver?|Que voulez-vous regarder ?|Was möchtest du sehen?|Cosa vuoi guardare?
+¿Tienes Android TV, Google TV o Fire TV? Instala ZeroPlayer TV en la tele: zeroplayer.pages.dev/tv|Got Android TV, Google TV or Fire TV? Install ZeroPlayer TV on the TV: zeroplayer.pages.dev/tv|Tem Android TV, Google TV ou Fire TV? Instale o ZeroPlayer TV na TV: zeroplayer.pages.dev/tv|Vous avez Android TV, Google TV ou Fire TV ? Installez ZeroPlayer TV sur la télé : zeroplayer.pages.dev/tv|Hast du Android TV, Google TV oder Fire TV? Installiere ZeroPlayer TV auf dem Fernseher: zeroplayer.pages.dev/tv|Hai Android TV, Google TV o Fire TV? Installa ZeroPlayer TV sulla TV: zeroplayer.pages.dev/tv

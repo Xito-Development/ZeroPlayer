@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.draw.clip
@@ -59,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.xito.player.data.I18n
+import kotlinx.coroutines.launch
 import dev.xito.player.ui.components.scallopShape
 
 /** Estado de la tarjeta de canción reconocida en el vídeo. */
@@ -175,16 +177,28 @@ fun VoiceAssistantEffect(active: Boolean) {
     }
 }
 
-/** Lista de televisores y altavoces de la red a los que se puede enviar, con un radar mientras busca. */
+/**
+ * Lista de televisores y altavoces de la red a los que se puede enviar, con un radar mientras busca.
+ * Primero las teles con ZeroPlayer TV (Android TV, Google TV, Fire TV: calidad original) y después los Chromecast.
+ */
 @Composable
 fun CastSheet(onDismiss: () -> Unit) {
+    val context = LocalContext.current
     val devices by Cast.devices.collectAsState()
     val current by Cast.current.collectAsState()
+    val tvs by TvLink.devices.collectAsState()
+    val tvCurrent by TvLink.current.collectAsState()
+    val waiting by TvLink.waitingAccept.collectAsState()
     val state by dev.xito.player.playback.Player.state.collectAsState()
-    androidx.compose.runtime.DisposableEffect(Unit) { Cast.startDiscovery(); onDispose { Cast.stopDiscovery() } }
+    var addIp by remember { mutableStateOf(false) }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        Cast.startDiscovery(context); TvLink.startDiscovery(context)
+        onDispose { Cast.stopDiscovery(); TvLink.stopDiscovery() }
+    }
+    val connectedName = tvCurrent?.name ?: current?.name
     dev.xito.player.ui.components.XitoSheet(I18n.L("Enviar a TV o altavoz"), onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            current?.let { d ->
+            connectedName?.let { name ->
                 // Conectado: tarjeta con lo que suena, ondas y botón para volver al móvil.
                 Row(
                     Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.primaryContainer).padding(14.dp),
@@ -192,30 +206,87 @@ fun CastSheet(onDismiss: () -> Unit) {
                 ) {
                     CastWaves(Modifier.size(56.dp), MaterialTheme.colorScheme.primary)
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text(I18n.L("Reproduciendo en {0}", d.name), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(I18n.L("Reproduciendo en {0}", name), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         Text(state.current?.title.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f), maxLines = 1)
                         Text(I18n.L("Los botones de volumen del móvil cambian el de la tele"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f))
                     }
                 }
-                dev.xito.player.ui.components.ExpressiveTextButton(I18n.L("Desconectar y seguir en el móvil"), androidx.compose.material.icons.Icons.Rounded.PhoneAndroid, { Cast.select(null); onDismiss() }, Modifier.fillMaxWidth(), primary = false)
+                dev.xito.player.ui.components.ExpressiveTextButton(I18n.L("Desconectar y seguir en el móvil"), androidx.compose.material.icons.Icons.Rounded.PhoneAndroid, {
+                    if (tvCurrent != null) dev.xito.player.playback.Player.setTv(null) else Cast.select(null)
+                    onDismiss()
+                }, Modifier.fillMaxWidth(), primary = false)
             }
-            if (current == null) dev.xito.player.ui.components.MenuRow(androidx.compose.material.icons.Icons.Rounded.PhoneAndroid, I18n.L("Este teléfono"), highlighted = true) { onDismiss() }
+            if (connectedName == null) dev.xito.player.ui.components.MenuRow(androidx.compose.material.icons.Icons.Rounded.PhoneAndroid, I18n.L("Este teléfono"), highlighted = true) { onDismiss() }
+            if (waiting) Text(
+                I18n.L("Acepta este móvil en la tele (solo la primera vez)…"),
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+            )
+            // Teles con ZeroPlayer TV: abren el archivo original, sin convertir nada en el móvil.
+            tvs.forEach { d ->
+                val on = tvCurrent?.key == d.key
+                dev.xito.player.ui.components.MenuRow(
+                    androidx.compose.material.icons.Icons.Rounded.Tv, d.name,
+                    if (on) I18n.L("Conectado") else I18n.L("ZeroPlayer TV · calidad original"), highlighted = on,
+                ) { if (!on) dev.xito.player.playback.Player.setTv(d); onDismiss() }
+            }
             devices.forEach { d ->
                 val speaker = d.name.contains("speaker", true) || d.name.contains("altavoz", true) || d.name.contains("home mini", true) || d.name.contains("nest audio", true) || d.name.contains("audio", true)
+                val on = current?.key == d.key
                 dev.xito.player.ui.components.MenuRow(
                     if (speaker) androidx.compose.material.icons.Icons.Rounded.Speaker else androidx.compose.material.icons.Icons.Rounded.Tv,
-                    d.name, if (current?.item == d.item) I18n.L("Conectado") else null, highlighted = current?.item == d.item,
-                ) { Cast.select(d); onDismiss() }
+                    d.name, if (on) I18n.L("Conectado") else "Chromecast", highlighted = on,
+                ) { if (!on) Cast.select(d); onDismiss() }
             }
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 CastRadar(Modifier.size(34.dp), MaterialTheme.colorScheme.primary)
                 Text(
-                    if (devices.isEmpty()) I18n.L("Buscando Chromecast y otros dispositivos en tu wifi…") else I18n.L("Buscando más dispositivos…"),
+                    if (devices.isEmpty() && tvs.isEmpty()) I18n.L("Buscando Chromecast y otros dispositivos en tu wifi…") else I18n.L("Buscando más dispositivos…"),
                     Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            dev.xito.player.ui.components.MenuRow(androidx.compose.material.icons.Icons.Rounded.Add, I18n.L("Añadir una tele por su dirección")) { addIp = true }
+            // Fire TV y las teles Android no reciben Chromecast (o lo convierten todo): con ZeroPlayer TV, sí.
+            Text(
+                I18n.L("¿Tienes Android TV, Google TV o Fire TV? Instala ZeroPlayer TV en la tele: zeroplayer.pages.dev/tv"),
+                Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).clickable {
+                    runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://zeroplayer.pages.dev/download/#tv"))) }
+                }.padding(horizontal = 16.dp, vertical = 10.dp),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
+    if (addIp) AddTvDialog({ addIp = false }) { d -> addIp = false; dev.xito.player.playback.Player.setTv(d); onDismiss() }
+}
+
+/** La tele enseña su dirección en su pantalla de inicio (por si no aparece sola en la lista). */
+@Composable
+private fun AddTvDialog(onDismiss: () -> Unit, onAdded: (TvLink.Device) -> Unit) {
+    var text by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(I18n.L("Añadir una tele por su dirección")) },
+        text = {
+            Column {
+                Text(I18n.L("Está en la pantalla de inicio de ZeroPlayer TV, por ejemplo 192.168.1.40"), style = MaterialTheme.typography.bodyMedium)
+                androidx.compose.material3.OutlinedTextField(
+                    text, { text = it; failed = false }, Modifier.fillMaxWidth().padding(top = 12.dp), singleLine = true,
+                    placeholder = { Text("192.168.1.40") }, isError = failed,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri),
+                    supportingText = if (failed) ({ Text(I18n.L("No se encuentra ZeroPlayer TV en esa dirección")) }) else null,
+                )
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(enabled = !busy && text.isNotBlank(), onClick = {
+                busy = true
+                scope.launch { val d = TvLink.addManual(text); busy = false; if (d != null) onAdded(d) else failed = true }
+            }) { Text(I18n.L("Añadir")) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(I18n.L("Cancelar")) } },
+    )
 }
 
 /** Radar que gira mientras se buscan dispositivos. */

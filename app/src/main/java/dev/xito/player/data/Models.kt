@@ -25,6 +25,7 @@ data class MediaEntry(
     val live: Boolean = false,      // canal de TV o radio en directo (se reproduce tal cual, sin buscar el título)
     val alts: List<String> = emptyList(), // otras señales del mismo canal, por si la primera no funciona
     val epg: String? = null,        // identificador del canal en la guía de programación
+    val subs: List<String> = emptyList(), // subtítulos externos por internet (los que manda el móvil a ZeroPlayer TV)
 ) {
     /** Identificador estable para guardar por dónde se quedó la reproducción. */
     val key: String get() = path ?: uri.toString()

@@ -29,6 +29,7 @@ class XitoApp : Application(), SingletonImageLoader.Factory {
         Thread { dev.xito.player.features.FastYouTube.warmUp() }.start()
         dev.xito.player.features.VoiceAssistant.init(this)
         Player.init(this)
+        dev.xito.player.features.TvLink.init(this)
         dev.xito.player.features.CarLink.init(this)
         // Control remoto web: si lo dejaste encendido, se vuelve a encender.
         if (dev.xito.player.features.WebRemote.autoStart) dev.xito.player.features.WebRemote.start(this)

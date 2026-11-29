@@ -104,6 +104,12 @@ object Player {
     private var silence: Silence.Bounds? = null
     private val skippedSegments = HashSet<Long>()
     private var renderer: org.videolan.libvlc.RendererItem? = null
+    /** Enviando a ZeroPlayer TV: la tele reproduce y aquí solo se manda (la cola sigue en el móvil). */
+    private var tv: dev.xito.player.features.TvLink.Device? = null
+    /**
+     * En ZeroPlayer TV, mientras manda un móvil: al acabar una pista no se pasa a otra (lo decide el móvil, que lleva la cola).
+     */
+    @Volatile var externalQueue = false
     private var watchdog: Job? = null
     val position = MutableStateFlow(0L)
     val eq = MutableStateFlow(EqState())
@@ -245,6 +251,13 @@ object Player {
             MediaPlayer.Event.Stopped -> state.update { it.copy(playing = false, buffering = false) }
             MediaPlayer.Event.EndReached -> onEnded()
             MediaPlayer.Event.EncounteredError -> {
+                if (renderer != null) {
+                    // El televisor no ha podido con ello (o se ha desconectado): se sigue en el móvil donde iba.
+                    val name = state.value.casting.orEmpty()
+                    notices.tryEmit(I18n.L("No se pudo enviar a {0}. Sigue en el móvil", name))
+                    dev.xito.player.features.Cast.select(null)
+                    return
+                }
                 // Enlace de internet con vídeo y audio separados que el motor no abre: se pide en un solo archivo.
                 if (currentStream != null && !combinedRetry && state.value.current != null) {
                     combinedRetry = true
@@ -536,7 +549,7 @@ object Player {
         state.value.current?.let { e -> if (!e.live) Prefs.putString("lastKind", if (e.isVideo && !state.value.asAudio) "video" else "music") }
         fadeJob?.cancel()
         val entry = state.value.current ?: return
-        if (needsRecreate) releaseEngine()
+        if (needsRecreate && renderer == null) releaseEngine()
         val m = ensure()
         val l = lib ?: return
         generation++
@@ -566,12 +579,17 @@ object Player {
         skippedSegments.clear()
         state.update { it.copy(resolving = false, audioOnlyStream = false, segments = emptyList()) }
         val gen = generation
+        tv?.let { d ->
+            background.execute { runCatching { m.stop() } }
+            sendToTv(d, entry, resumeAt, gen)
+            return
+        }
         if (Resolver.needsResolve(entry.uri) && !(entry.live && Resolver.isDirectStream(entry.uri))) {
             // Enlace de YouTube u otra web: primero se saca la dirección real con yt-dlp.
             state.update { it.copy(resolving = true, resolveStage = null, holdPaused = false) }
             scope.launch {
                 val result = runCatching {
-                    Resolver.resolve(app, entry.uri.toString(), combined, live = entry.live, audioOnly = !entry.isVideo || state.value.asAudio) { st -> if (gen == generation) state.update { it.copy(resolveStage = st) } }
+                    Resolver.resolve(app, entry.uri.toString(), combined || renderer != null, live = entry.live, audioOnly = !entry.isVideo || state.value.asAudio) { st -> if (gen == generation) state.update { it.copy(resolveStage = st) } }
                 }
                 if (gen != generation) return@launch
                 state.update { it.copy(resolving = false, resolveStage = null) }
@@ -670,6 +688,7 @@ object Player {
         }
         media.setHWDecoderEnabled(Prefs.settings.value.hwAccel && !software, false)
         if (resumeAt > 0 && !entry.live) media.addOption(":start-time=${resumeAt / 1000}")
+        entry.subs.forEach { runCatching { media.addSlave(IMedia.Slave(IMedia.Slave.Type.Subtitle, 4, it)) } }
         // Enviando a la tele: calidad de la conversión según Ajustes (0 ahorro · 1 normal · 2 alta).
         if (renderer != null) media.addOption(":sout-chromecast-conversion-quality=" + when (Prefs.settings.value.castQuality) { 0 -> 2; 2 -> 0; else -> 1 })
         // Canales de la lista mundial que piden cabeceras para abrirse.
@@ -743,6 +762,7 @@ object Player {
 
     /** Enviando a la tele: los botones de volumen del móvil cambian el de la tele. Devuelve true si se ha usado. */
     fun castVolumeStep(up: Boolean): Boolean {
+        if (tv != null) { dev.xito.player.features.TvLink.volumeStep(up); return true }
         if (renderer == null) return false
         val m = mp ?: return false
         castVolume = (castVolume + if (up) 10 else -10).coerceIn(0, 100)
@@ -753,6 +773,8 @@ object Player {
 
     /** Envía la reproducción a un Chromecast u otro receptor (o la devuelve al teléfono con null). */
     fun setRenderer(item: org.videolan.libvlc.RendererItem?) {
+        if (item != null && tv != null) { tv = null; dev.xito.player.features.TvLink.disconnect(stopTv = true) }
+        castVolume = 100
         renderer = item
         state.update { it.copy(casting = item?.let { r -> r.displayName ?: r.name }) }
         val m = mp ?: return
@@ -761,6 +783,66 @@ object Player {
             background.execute { runCatching { m.stop() } }
             loadCurrent(at)
         } else runCatching { m.setRenderer(item) }
+    }
+
+    // ------------------------------------------------------------ ZeroPlayer TV
+
+    /** Envía la reproducción a ZeroPlayer TV (o la devuelve al móvil con null), siguiendo por donde iba. */
+    fun setTv(d: dev.xito.player.features.TvLink.Device?, stopTv: Boolean = true, resumeHere: Boolean = true) {
+        val old = tv
+        if (d != null && renderer != null) { renderer = null; dev.xito.player.features.Cast.current.value = null; runCatching { mp?.setRenderer(null) } }
+        if (old != null && old != d) dev.xito.player.features.TvLink.disconnect(stopTv)
+        tv = d
+        dev.xito.player.features.TvLink.current.value = d
+        state.update { it.copy(casting = d?.name) }
+        val at = position.value
+        if (state.value.current != null && (loaded || d != null)) {
+            if (d == null && !resumeHere) {
+                // Se ha perdido la tele: queda en pausa en el móvil, por donde iba (al darle a reproducir sigue aquí).
+                loaded = false
+                state.update { it.copy(playing = false, buffering = false) }
+            } else loadCurrent(at)
+        }
+    }
+
+    private fun sendToTv(d: dev.xito.player.features.TvLink.Device, entry: MediaEntry, startAt: Long, gen: Int) {
+        val asAudio = state.value.asAudio
+        remoteEnded = false
+        state.update { it.copy(buffering = true) }
+        scope.launch {
+            val err = dev.xito.player.features.TvLink.load(d, entry, startAt.coerceAtLeast(0), asAudio)
+            if (gen != generation || tv != d) return@launch
+            if (err != null) {
+                notices.tryEmit(err)
+                setTv(null, stopTv = false, resumeHere = false)
+            } else {
+                Library.addHistory(entry.key)
+                saveSession()
+            }
+        }
+    }
+
+    private var remoteEnded = false
+
+    /** Lo que cuenta ZeroPlayer TV de lo que está reproduciendo (cada segundo). */
+    fun remoteStatus(playing: Boolean, buffering: Boolean, position: Long, duration: Long, ended: Boolean, error: Boolean, errorText: String?) {
+        if (tv == null) return
+        this.position.value = position
+        state.update {
+            it.copy(playing = playing, buffering = buffering && !playing, duration = if (duration > 0) duration else it.duration,
+                error = error, errorText = if (error) errorText else null, ended = false)
+        }
+        if (playing && PlaybackService.shouldRun(state.value)) PlaybackService.start(app)
+        if (ended && !remoteEnded) { remoteEnded = true; this.ended = true; onEnded() }
+        if (!ended) remoteEnded = false
+    }
+
+    /** ZeroPlayer TV: reproduce lo que llega del móvil, empezando en [startAt]. */
+    fun playAt(items: List<MediaEntry>, index: Int, startAt: Long, asAudio: Boolean = false) {
+        if (items.isEmpty()) return
+        original = items
+        state.update { it.copy(queue = items, index = index.coerceIn(0, items.lastIndex), shuffle = false, asAudio = asAudio) }
+        loadCurrent(startAt.coerceAtLeast(0))
     }
 
     /** Directo: reconexiones seguidas (si se corta la señal, se vuelve a conectar al mismo canal, no se pasa al siguiente). */
@@ -782,6 +864,12 @@ object Player {
     }
 
     private fun onEnded() {
+        if (externalQueue) {
+            // ZeroPlayer TV mandada desde el móvil: el móvil decide qué viene ahora.
+            ended = true
+            state.update { it.copy(playing = false, buffering = false, ended = true) }
+            return
+        }
         val s = state.value
         val entry = s.current
         if (entry != null && entry.live) {
@@ -936,6 +1024,10 @@ object Player {
 
     fun play() {
         if (state.value.current == null) return
+        if (tv != null) {
+            if (ended || state.value.error || !loaded) { loadCurrent(if (ended) 0 else position.value); return }
+            dev.xito.player.features.TvLink.cmd("play"); state.update { it.copy(playing = true) }; return
+        }
         // Todavía cargando: no se vuelve a empezar, solo se quita la pausa pedida.
         if (state.value.resolving) { state.update { it.copy(holdPaused = false) }; return }
         if (!loaded) { loadCurrent(position.value); return }
@@ -945,6 +1037,7 @@ object Player {
     }
 
     fun pause() {
+        if (tv != null) { dev.xito.player.features.TvLink.cmd("pause"); state.update { it.copy(playing = false) }; saveResume(); return }
         if (state.value.resolving) { state.update { it.copy(holdPaused = true) }; return }
         mp?.pause()
         saveResume()
@@ -1098,6 +1191,7 @@ object Player {
         if (!loaded) { position.value = target; return }
         if (ended) { loadCurrent(target); return }
         position.value = target
+        if (tv != null) { dev.xito.player.features.TvLink.cmd("seek", target); return }
         mp?.setTime(target)
     }
 

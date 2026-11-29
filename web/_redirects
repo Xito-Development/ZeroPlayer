@@ -2,3 +2,6 @@
 /descargar/ /download/ 301
 /webplayer /web-player/ 301
 /web /web-player/ 301
+# ZeroPlayer TV: dirección corta para la app Downloader de Fire TV / Android TV
+/tv https://github.com/Xito-Development/ZeroPlayer/releases/latest/download/ZeroPlayer-TV-armeabi-v7a.apk 302
+/tv64 https://github.com/Xito-Development/ZeroPlayer/releases/latest/download/ZeroPlayer-TV-arm64-v8a.apk 302

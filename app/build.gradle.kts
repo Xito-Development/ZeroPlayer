@@ -42,6 +42,21 @@ android {
         }
     }
 
+    // Dos apps con el mismo código: la del móvil (phone) y ZeroPlayer TV para Android TV, Google TV y Fire TV (tv),
+    // que se instala aparte (otro identificador) y tiene su propia interfaz para el mando a distancia.
+    flavorDimensions += "device"
+    productFlavors {
+        create("phone") {
+            dimension = "device"
+            buildConfigField("boolean", "IS_TV", "false")
+        }
+        create("tv") {
+            dimension = "device"
+            applicationIdSuffix = ".tv"
+            buildConfigField("boolean", "IS_TV", "true")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -117,4 +132,6 @@ dependencies {
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.google.mlkit:language-id:17.0.6")
+    // ZeroPlayer TV: componentes pensados para el mando (tarjetas que crecen al enfocarlas, menú lateral…)
+    "tvImplementation"("androidx.tv:tv-material:1.0.0")
 }

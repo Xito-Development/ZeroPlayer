@@ -45,6 +45,8 @@ object LiveTv {
     /** Cabeceras que pide cada emisión de la lista mundial (algunas no se abren sin ellas). */
     private val headers = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
     fun headersFor(url: String): Map<String, String> = headers[url].orEmpty()
+    /** Cabeceras que pide un canal, recibidas de otro dispositivo (el móvil que envía a ZeroPlayer TV). */
+    fun rememberHeaders(url: String, h: Map<String, String>) { if (h.isNotEmpty()) headers[url] = h }
     val radio = MutableStateFlow<List<Channel>>(emptyList())
     val loading = MutableStateFlow(false)
     val failed = MutableStateFlow(false)

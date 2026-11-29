@@ -41,6 +41,7 @@ shape-morphing buttons and smooth transitions. Design inspired by [PixelPlayer](
 ## Features
 
 **New**
+- **ZeroPlayer TV:** a new app for Android TV, Google TV and Fire TV. On the TV, open the Downloader app and type `zeroplayer.pages.dev/tv`. Then send anything from your phone with *Send to TV or speaker*.
 - **Your YouTube Music account (optional):** liked songs, playlists, saved albums and artists, your home feed and history, in the app and in the Web Player. Import it all into ZeroPlayer with one tap.
 - **Your stats:** minutes listened, listening streak, top songs and artists and the hours you listen most, for 7 days, 30 days, this year or all time.
 - **Auto subtitles:** your phone listens to the video and writes subtitles offline (6 languages), with optional translation.
@@ -69,7 +70,7 @@ shape-morphing buttons and smooth transitions. Design inspired by [PixelPlayer](
 - YouTube and 1000+ sites through yt-dlp (updates itself daily): play right away or download the video or the MP3.
 - Share a link with ZeroPlayer from YouTube or your browser.
 - SponsorBlock (official API, on Android and Windows): skips sponsors, intros and reminders automatically. Only a short piece of a hash of the video ID is sent, never the video itself. Also skips silent parts in songs.
-- Cast to Chromecast and compatible devices.
+- **ZeroPlayer TV** for Android TV, Google TV and Fire TV: a separate app made for the remote (your videos, live TV, YouTube) that also receives from your phone in original quality, no Chromecast needed. Chromecast still works too.
 
 **Browse**
 - Open any file or network stream (HTTP, HLS, RTSP…).
@@ -107,6 +108,7 @@ ZeroPlayer is free software (GPL-3.0) and all of its code is in this repository.
 | Folder | What it is |
 |---|---|
 | `app/` | Android app (Kotlin, Jetpack Compose, libVLC) |
+| `app/src/tv/` | ZeroPlayer TV (Android TV, Google TV, Fire TV): interface for the remote and the receiver for the phone (`./gradlew :app:assembleTvDebug`) |
 | `desktop/` | Windows app (Kotlin, Compose Multiplatform, vlcj) and its installer (`desktop/installer`, Inno Setup) |
 | `web/` | This website: landing page, download page, privacy policy and the Web Player (`web/web-player/`) |
 | `functions/` | The Web Player relay (Cloudflare Pages Functions + D1), database schema in `cloudflare/` |
@@ -117,8 +119,9 @@ ZeroPlayer is free software (GPL-3.0) and all of its code is in this repository.
 You need **JDK 17 or newer** and the **Android SDK** (Android Studio is the easiest way).
 
 ```bash
-# Android (debug APK)
-./gradlew :app:assembleDebug
+# Android (debug APK) and ZeroPlayer TV
+./gradlew :app:assemblePhoneDebug
+./gradlew :app:assembleTvDebug
 # Windows app (run it, or build the app folder; the installer is built on Windows with Inno Setup)
 ./gradlew :desktop:run
 ./gradlew :desktop:createDistributable
