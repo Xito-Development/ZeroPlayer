@@ -1,5 +1,31 @@
 [
  {
+  "version": "2.18.2",
+  "date": "2026-11-30",
+  "title": {
+   "es": "Radio de YouTube Music que no se va por las ramas",
+   "en": "YouTube Music radio that stays on track"
+  },
+  "items": [
+   {
+    "es": "La cola automática vuelve siempre a las canciones que elegiste tú, en vez de encadenar parecidas de parecidas (y una al azar de tu historial), que acababa en estilos e idiomas que no tenían nada que ver.",
+    "en": "The automatic queue always goes back to the songs you chose, instead of chaining similar-of-similar songs (plus a random one from your history), which ended up in unrelated styles and languages."
+   },
+   {
+    "es": "Primero las canciones que más se parecen: las de arriba de la radio y las que comparten varias radios.",
+    "en": "The most similar songs come first: the top of the radio and the ones several radios share."
+   },
+   {
+    "es": "Ya no se cuelan canciones en otro alfabeto (árabe, coreano…) si no es lo que escuchas, ni vídeos de letras o traducciones subidos por cualquiera.",
+    "en": "No more songs in another alphabet (Arabic, Korean…) unless that's what you listen to, and no lyric or translation videos uploaded by anyone."
+   },
+   {
+    "es": "Si suena un vídeo y no una canción, la radio se hace a partir de la canción oficial.",
+    "en": "If a video is playing instead of a song, the radio is built from the official song."
+   }
+  ]
+ },
+ {
   "version": "2.18.1",
   "date": "2026-11-29",
   "title": {

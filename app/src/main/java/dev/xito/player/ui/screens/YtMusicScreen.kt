@@ -134,7 +134,8 @@ private fun playWithRadio(scope: kotlinx.coroutines.CoroutineScope, t: YtMusic.T
         val b = dev.xito.player.features.QueueBrain
         val radio = runCatching { YtMusic.radio(t.id) }.getOrDefault(emptyList()).filter { it.id != t.id }
         val more = b.radioBatch(listOf(radio), knownIds = setOf(t.id), knownKeys = setOf(b.songKey(t.title, t.artists)),
-            recentIds = dev.xito.player.features.MusicHistory.recent(40).mapTo(HashSet()) { it.id }, lastArtists = listOf(b.mainArtist(t.artists)), limit = 25)
+            recentIds = dev.xito.player.features.MusicHistory.recent(40).mapTo(HashSet()) { it.id }, lastArtists = listOf(b.mainArtist(t.artists)), limit = 25,
+            seedTexts = listOf(t.title + " " + t.artists), seedArtists = setOf(b.mainArtist(t.artists)))
         if (Player.state.value.current?.remoteId == t.id) Player.appendQueue(more.map { it.entry() })
     }
 }

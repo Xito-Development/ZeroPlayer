@@ -511,8 +511,9 @@ object WebRemote {
                             val radio = runBlocking { runCatching { YtMusic.radio(t0.id) }.getOrDefault(emptyList()) }.filter { it.id != t0.id }
                             val qb = QueueBrain
                             val list = listOf(t0) + qb.radioBatch(listOf(radio), setOf(t0.id), setOf(qb.songKey(t0.title, t0.artists)),
-                                MusicHistory.recent(40).mapTo(HashSet()) { it.id }, listOf(qb.mainArtist(t0.artists)), limit = 25)
-                            onMain { Player.playQueue(list.map { it.entry() }, 0) }
+                                MusicHistory.recent(40).mapTo(HashSet()) { it.id }, listOf(qb.mainArtist(t0.artists)), limit = 25,
+                                seedTexts = listOf(t0.title + " " + t0.artists), seedArtists = setOf(qb.mainArtist(t0.artists)))
+                            onMain { Player.playQueue(list.map { it.entry() }, 0); Player.anchorOn(list.first().entry()) }
                         }
                         else -> onMain { Player.playQueue(tracks.map { it.entry() }, start) }
                     }

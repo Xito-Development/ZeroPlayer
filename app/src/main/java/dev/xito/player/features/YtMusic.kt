@@ -376,10 +376,46 @@ object YtMusic {
         title to shelvesOf(o.optJSONObject("contents") ?: o)
     }
 
-    /** Radio: canciones parecidas a [videoId] (lo que suena después en YouTube Music). */
+    /**
+     * Radio: canciones parecidas a [videoId] (lo que suena después en YouTube Music).
+     *
+     * Si [videoId] es un vídeo (subido por cualquiera: una letra, una traducción, un directo…) y no una canción, la
+     * radio de YouTube sale llena de vídeos parecidos y, al quitarlos, lo poco que queda de canciones puede no tener
+     * nada que ver (otro idioma, otro estilo). En ese caso se busca la canción oficial y se usa su radio.
+     */
     suspend fun radio(videoId: String): List<Track> = withContext(Dispatchers.IO) {
+        val first = radioOnce(videoId)
+        if (first.count { !it.video } >= 15) return@withContext first.filter(::visible)
+        val song = runCatching { songFor(videoId, first) }.getOrNull()
+        if (song == null || song == videoId) return@withContext first.filter(::visible)
+        val second = runCatching { radioOnce(song) }.getOrDefault(emptyList())
+        (second + first.filter { it.id != videoId }).distinctBy { it.id }.filter(::visible)
+    }
+
+    private fun radioOnce(videoId: String): List<Track> {
         val o = post("next", JSONObject().put("videoId", videoId).put("playlistId", "RDAMVM$videoId").put("isAudioOnly", true), auth = signedIn)
-        find(o, "playlistPanelVideoRenderer").mapNotNull { parsePanel(it) }.distinctBy { it.id }.filter(::visible)
+        return find(o, "playlistPanelVideoRenderer").mapNotNull { parsePanel(it) }.distinctBy { it.id }
+    }
+
+    private val songOf = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** La canción oficial (de YouTube Music) que corresponde a un vídeo, buscándola por su título. */
+    private fun songFor(videoId: String, radio: List<Track>): String? {
+        songOf[videoId]?.let { return it }
+        val me = radio.firstOrNull { it.id == videoId } ?: return null
+        if (!me.video) return videoId
+        val clean = me.title.replace(Regex("""[(\[][^)\]]*[)\]]"""), " ").replace(Regex("""\|.*$"""), " ").replace(Regex("\\s+"), " ").trim()
+        if (clean.length < 2) return null
+        val query = if (clean.contains(" - ")) clean else "$clean ${me.artists}".trim()
+        // Filtro «Canciones» de la búsqueda de YouTube Music.
+        val o = post("search", JSONObject().put("query", query).put("params", "EgWKAQIIAWoMEA4QChADEAQQCRAF"), auth = signedIn)
+        val words = QueueBrain.songKey(clean, "").substringBefore('|').split(' ').filter { it.length > 2 }.toSet()
+        val hit = items(o).filterIsInstance<Track>().filter { !it.video }.firstOrNull { t ->
+            val tw = QueueBrain.songKey(t.title + " " + t.artists, "").substringBefore('|').split(' ').toSet()
+            words.isEmpty() || words.count { it in tw } * 2 >= words.size
+        } ?: return null
+        songOf[videoId] = hit.id
+        return hit.id
     }
 
     /**

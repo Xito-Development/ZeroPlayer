@@ -803,7 +803,7 @@ object VoiceAssistant {
             Player.notices.tryEmit(I18n.L("Poniendo «{0}»", t.title + (if (t.artists.isNotBlank()) " · " + t.artists else "")))
             val more = withContext(Dispatchers.IO) {
                 val radio = runCatching { YtMusic.radio(t.id) }.getOrDefault(emptyList()).filter { it.id != t.id }
-                QueueBrain.radioBatch(listOf(radio), setOf(t.id), setOf(QueueBrain.songKey(t.title, t.artists)), MusicHistory.recent(40).mapTo(HashSet()) { it.id }, listOf(QueueBrain.mainArtist(t.artists)), limit = 25)
+                QueueBrain.radioBatch(listOf(radio), setOf(t.id), setOf(QueueBrain.songKey(t.title, t.artists)), MusicHistory.recent(40).mapTo(HashSet()) { it.id }, listOf(QueueBrain.mainArtist(t.artists)), limit = 25, seedTexts = listOf(t.title + " " + t.artists), seedArtists = setOf(QueueBrain.mainArtist(t.artists)))
             }
             if (Player.state.value.current?.remoteId == t.id) Player.appendQueue(more.map { it.entry() })
             delay(1500); if (state.value is State.Heard) state.value = State.Listening

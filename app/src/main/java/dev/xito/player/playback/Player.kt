@@ -360,6 +360,7 @@ object Player {
     fun playQueue(items: List<MediaEntry>, index: Int, shuffle: Boolean = false, asAudio: Boolean = false) {
         if (items.isEmpty()) return
         saveResume()
+        setAnchors(items, index)
         parkFor(items[index.coerceIn(0, items.lastIndex)].isVideo)
         original = items
         val start = index.coerceIn(0, items.lastIndex)
@@ -960,25 +961,44 @@ object Player {
      * y la de una de tus favoritas, y la filtra con [dev.xito.player.features.QueueBrain] (sin repetidas, sin
      * lo escuchado hace poco, repartiendo artistas).
      */
+    /**
+     * Las canciones que TÚ elegiste para esta cola (no las que añadió la radio): la radio vuelve siempre a ellas,
+     * para no ir derivando canción a canción hacia cosas que no tienen nada que ver.
+     */
+    private var anchors: List<MediaEntry> = emptyList()
+
+    private fun setAnchors(items: List<MediaEntry>, index: Int) {
+        val music = items.filter { it.remoteId != null && !it.isVideo }
+        val chosen = items.getOrNull(index)?.takeIf { it.remoteId != null && !it.isVideo }
+        anchors = (listOfNotNull(chosen) + music.filter { it != chosen }.shuffled().take(5)).distinctBy { it.remoteId }
+    }
+
+    /** La radio se ancla solo a esta canción (cuando la cola ya viene con su radio detrás). */
+    fun anchorOn(e: MediaEntry) { if (e.remoteId != null) anchors = listOf(e) }
+
     private suspend fun radioBatch(seed: MediaEntry, limit: Int): List<MediaEntry> {
         val q = state.value.queue
-        val other = q.filter { it.key != seed.key && it.remoteId != null && !it.isVideo }.takeLast(8).randomOrNull()
-        val fav = dev.xito.player.features.MusicHistory.recent(15).filter { t -> q.none { it.remoteId == t.id } }.randomOrNull()
-        val seeds = listOfNotNull(seed.remoteId, other?.remoteId, fav?.id).distinct()
+        // Semillas: lo que suena y una de las que elegiste tú (antes también una al azar del historial, y eso
+        // hacía que la cola se fuera a otros estilos e idiomas).
+        val anchor = anchors.firstOrNull { it.remoteId != seed.remoteId }?.takeIf { anchors.size == 1 || Math.random() < 0.6 }
+            ?: anchors.filter { it.remoteId != seed.remoteId }.randomOrNull()
+        val seeds = listOfNotNull(seed, anchor).distinctBy { it.remoteId }
         val lists = kotlinx.coroutines.coroutineScope {
-            seeds.map { id -> async { runCatching { dev.xito.player.features.YtMusic.radio(id) }.getOrDefault(emptyList()).filter { it.id != id } } }.map { it.await() }
+            seeds.map { e -> async { runCatching { dev.xito.player.features.YtMusic.radio(e.remoteId!!) }.getOrDefault(emptyList()).filter { it.id != e.remoteId } } }.map { it.await() }
         }
         val brain = dev.xito.player.features.QueueBrain
         return brain.radioBatch(
             lists, knownIds = q.mapNotNullTo(HashSet()) { it.remoteId }, knownKeys = q.mapTo(HashSet()) { brain.songKey(it.title, it.artist) },
             recentIds = dev.xito.player.features.MusicHistory.recent(40).mapTo(HashSet()) { it.id },
             lastArtists = q.takeLast(2).map { brain.mainArtist(it.artist) }, limit = limit,
+            seedTexts = (seeds + anchors).map { it.title + " " + it.artist },
+            seedArtists = (seeds + anchors).map { brain.mainArtist(it.artist) }.toSet(),
         ).map { it.entry() }
     }
 
     /** Añade ya una tanda de canciones parecidas al final de la cola (botón de la cola). */
     fun extendNow() {
-        val seed = state.value.queue.lastOrNull { it.remoteId != null && !it.isVideo } ?: state.value.current?.takeIf { it.remoteId != null } ?: return
+        val seed = state.value.current?.takeIf { it.remoteId != null && !it.isVideo } ?: state.value.queue.lastOrNull { it.remoteId != null && !it.isVideo } ?: return
         scope.launch {
             val more = radioBatch(seed, 15)
             if (more.isEmpty()) return@launch
