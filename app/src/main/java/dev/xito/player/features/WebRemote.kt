@@ -315,6 +315,21 @@ object WebRemote {
                     registered = true
                     status.value = status.value.copy(cloudCode = code)
                 }
+                // 2.21 · Primero la conexión directa (WebSocket): no gasta nada mientras no pasa nada. Si el servidor no la
+                // tiene, o esta red no la deja pasar, se vuelve a las consultas de siempre y se reintenta más tarde.
+                if (System.currentTimeMillis() >= directOffUntil) {
+                    when (runDirect()) {
+                        DIRECT_NONE -> directOffUntil = System.currentTimeMillis() + 10 * 60_000L
+                        DIRECT_REGISTER -> { registered = false; continue }
+                        DIRECT_CLOSED -> { directFails = 0; backoff = 2000L; runCatching { Thread.sleep(1000) }.onFailure { return }; continue }
+                        else -> {
+                            status.value = status.value.copy(cloudOnline = false)
+                            if (++directFails >= 3) { directFails = 0; directOffUntil = System.currentTimeMillis() + 2 * 60_000L }
+                            else { runCatching { Thread.sleep(backoff) }.onFailure { return }; backoff = (backoff * 2).coerceAtMost(30_000); continue }
+                        }
+                    }
+                    if (!cloudOn) return
+                }
                 val r = relay("pull", JSONObject().put("secret", secret()).put("name", Build.MODEL).put("approve", 1).put("state", state()), readTimeout = 45_000)
                 status.value = status.value.copy(cloudOnline = true, cloudViewer = r.optBoolean("viewer"))
                 if (r.optBoolean("viewer")) lastViewer = System.currentTimeMillis()
@@ -349,14 +364,109 @@ object WebRemote {
 
     /** Contesta una petición que llega por internet (la misma API que la página local). */
     private fun answer(q: JSONObject) {
+        val o = answerObj(q, "type")
+        runCatching { relay("push", JSONObject().put("secret", secret()).put("responses", JSONArray().put(o))) }
+    }
+
+    /** La respuesta a una petición: id, código, tipo (en [typeKey]) y el contenido (texto o base64). */
+    private fun answerObj(q: JSONObject, typeKey: String): JSONObject {
         val full = q.optString("path")
         val res = runCatching {
             val body = q.opt("body").let { if (it == null || it == JSONObject.NULL) "" else it.toString() }
             api(full.substringBefore('?'), parseQuery(full.substringAfter('?', "")), body)
         }.getOrElse { Diag.e("remote", "api ${full.substringBefore('?')}", it); jr(JSONObject().put("error", "error"), 500) }
-        val o = JSONObject().put("id", q.optString("id")).put("status", res.code).put("type", res.type)
+        val o = JSONObject().put("id", q.optString("id")).put("status", res.code).put(typeKey, res.type)
         if (res.type.startsWith("application/json")) o.put("body", String(res.data)) else o.put("b64", android.util.Base64.encodeToString(res.data, android.util.Base64.NO_WRAP))
-        runCatching { relay("push", JSONObject().put("secret", secret()).put("responses", JSONArray().put(o))) }
+        return o
+    }
+
+    // ------------------------------------------------------------------ Conexión directa (2.21)
+
+    private const val DIRECT_NONE = 0      // el servidor no tiene conexión directa
+    private const val DIRECT_CLOSED = 1    // estuvo conectada y se cortó (se vuelve a conectar)
+    private const val DIRECT_FAILED = 2    // no se pudo conectar (sin red, o la red no la deja pasar)
+    private const val DIRECT_REGISTER = 3  // el servidor no conoce este móvil: hay que registrarlo otra vez
+    @Volatile private var directOffUntil = 0L
+    private var directFails = 0
+    private val wsClient by lazy {
+        okhttp3.OkHttpClient.Builder().pingInterval(25, java.util.concurrent.TimeUnit.SECONDS)
+            .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS).readTimeout(0, java.util.concurrent.TimeUnit.MILLISECONDS).build()
+    }
+
+    /**
+     * El móvil se queda conectado al servidor por WebSocket hasta que se corta. Le llegan al momento las órdenes de los
+     * navegadores y les manda el estado solo cuando alguien está mirando (y solo si cambia algo más que la posición).
+     */
+    private fun runDirect(): Int {
+        val done = java.util.concurrent.LinkedBlockingQueue<Int>()
+        val kick = java.util.concurrent.LinkedBlockingQueue<Boolean>()
+        val viewers = java.util.concurrent.atomic.AtomicInteger(0)
+        val openedF = java.util.concurrent.atomic.AtomicBoolean(false)
+        val req = okhttp3.Request.Builder().url("$RELAY_API?a=ws&role=phone")
+            .header("X-ZP-Secret", secret()).header("User-Agent", "ZeroPlayer-Android").build()
+        val ws = wsClient.newWebSocket(req, object : okhttp3.WebSocketListener() {
+            override fun onOpen(webSocket: okhttp3.WebSocket, response: okhttp3.Response) {
+                openedF.set(true)
+                status.value = status.value.copy(cloudOnline = true)
+            }
+            override fun onMessage(webSocket: okhttp3.WebSocket, text: String) {
+                val m = runCatching { JSONObject(text) }.getOrNull() ?: return
+                when (m.optString("type")) {
+                    "viewers" -> {
+                        val n = m.optInt("n"); viewers.set(n)
+                        status.value = status.value.copy(cloudViewer = n > 0)
+                        if (n > 0) { lastViewer = System.currentTimeMillis(); kick.offer(true) }
+                    }
+                    "hello" -> kick.offer(true)
+                    "req" -> {
+                        if (m.optString("path") == "/zp/pair") { m.optJSONObject("body")?.let { askPair(it.optString("pid"), it.optString("ua")) }; return }
+                        runCatching {
+                            pool.execute {
+                                val o = answerObj(m, "ctype").put("type", "res")
+                                webSocket.send(o.toString())
+                                if (m.optString("path").startsWith("/api/cmd")) kick.offer(true) // el estado ha cambiado
+                            }
+                        }.onFailure { webSocket.send(JSONObject().put("type", "res").put("id", m.optString("id")).put("status", 503).put("ctype", "application/json").put("body", "{\"error\":\"busy\"}").toString()) }
+                    }
+                }
+            }
+            override fun onClosing(webSocket: okhttp3.WebSocket, code: Int, reason: String) { webSocket.close(1000, null) }
+            override fun onClosed(webSocket: okhttp3.WebSocket, code: Int, reason: String) { done.offer(DIRECT_CLOSED) }
+            override fun onFailure(webSocket: okhttp3.WebSocket, t: Throwable, response: okhttp3.Response?) {
+                val code = response?.code ?: 0
+                val err = runCatching { JSONObject(response?.body?.string().orEmpty()).optString("error") }.getOrDefault("")
+                done.offer(when {
+                    err == "register" -> DIRECT_REGISTER
+                    code == 404 || code == 405 || code == 426 -> DIRECT_NONE
+                    openedF.get() -> DIRECT_CLOSED
+                    else -> DIRECT_FAILED
+                })
+                if (!openedF.get() && code == 0) Diag.e("relay", "conexión directa", t)
+            }
+        })
+        var lastKey = ""
+        var lastSent = 0L
+        try {
+            while (cloudOn) {
+                val force = kick.poll(1, java.util.concurrent.TimeUnit.SECONDS) == true
+                done.peek()?.let { return it }
+                if (!openedF.get()) continue
+                if (viewers.get() <= 0 && !force) continue
+                if (viewers.get() > 0) lastViewer = System.currentTimeMillis()
+                val st = state()
+                val key = JSONObject(st.toString()).apply { remove("pos"); remove("t") }.toString()
+                val nowMs = System.currentTimeMillis()
+                if (force || key != lastKey || nowMs - lastSent > 15_000) {
+                    if (!ws.send(JSONObject().put("type", "state").put("state", st).toString())) continue
+                    lastKey = key; lastSent = nowMs
+                }
+            }
+        } catch (_: InterruptedException) {
+            ws.close(1000, null); throw InterruptedException()
+        }
+        ws.close(1000, null)
+        status.value = status.value.copy(cloudViewer = false)
+        return done.poll() ?: DIRECT_CLOSED
     }
 
     /** Dirección en la red de casa (la del Wi-Fi si hay varias). */

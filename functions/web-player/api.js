@@ -106,6 +106,29 @@ async function viewer(db, req, token) {
 }
 
 const online = s => now() - (s.seen || 0) < ONLINE;
+/** Conectado por consultas (y la conexión directa no dice que se fue después) o conectado directamente. */
+const gone = (s, d) => !!(d && d.gone && d.gone / 1000 >= (s.seen || 0));
+const onlineD = (s, d) => !!d?.phone || (online(s) && !gone(s, d));
+
+// ------------------------------------------------------------ Conexión directa (2.21)
+// Si la web tiene la variable SESSION (el «Durable Object» de cloudflare/relay-do), el móvil y los navegadores se
+// conectan por WebSocket y todo pasa al momento sin tocar la base de datos. Sin ella, o con apps antiguas, todo sigue
+// funcionando como antes (consultas cada pocos segundos).
+const stub = (env, sid) => env.SESSION ? env.SESSION.get(env.SESSION.idFromName(sid)) : null;
+async function doJson(env, sid, path, init) {
+  const st = stub(env, sid); if (!st) return null;
+  try { const r = await st.fetch('https://do' + path, init); return { status: r.status, j: await r.json().catch(() => ({})) }; } catch { return null; }
+}
+/** ¿Está el móvil conectado directamente? (y su último estado) */
+async function doState(env, sid) { const r = await doJson(env, sid, '/state'); return r && r.status === 200 ? r.j : null; }
+/** Pregunta al móvil por la conexión directa; null si no está conectado así (entonces se usa la base de datos). */
+async function relayCall(db, env, s, path, body) {
+  const r = await doJson(env, s.sid, '/call', { method: 'POST', body: JSON.stringify({ path, body }) });
+  if (r && r.status === 504) throw new Fail(504, 'timeout');
+  if (r && r.status === 200) return r.j;
+  if (r && r.status === 503 && gone(s, r.j)) throw new Fail(503, 'offline'); // se desconectó: no esperar en balde
+  return tunnel(db, s, path, body);
+}
 
 /** Pasa una petición del navegador al móvil y espera su respuesta. */
 async function tunnel(db, s, path, body) {
@@ -327,7 +350,7 @@ const actions = {
     const s = await db.prepare('SELECT sid, name, seen, appr FROM sessions WHERE code_h = ?').bind(await codeHash(db, code)).first();
     // Solo se puede emparejar con un móvil que tiene el mando por internet encendido AHORA (si no, el código de un móvil
     // apagado se podría ir adivinando con tiempo). Mismo error en los dos casos: no se sabe si el código existe.
-    if (!s || !online(s)) {
+    if (!s || !onlineD(s, env.SESSION ? await doState(env, s.sid) : null)) {
       // Freno general (si alguien prueba códigos desde muchas direcciones): cuentan solo los códigos que fallan.
       await db.prepare('INSERT INTO rate (k, n, t) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1').bind(hour, now()).run();
       throw new Fail(404, 'code');
@@ -336,10 +359,10 @@ const actions = {
     if (s.appr) {
       // El móvil tiene que aceptar este navegador: adivinar el código ya no sirve de nada.
       const pid = hex(16);
-      await db.batch([
-        db.prepare('INSERT INTO pending (pid, sid, ua, t, ok) VALUES (?, ?, ?, ?, 0)').bind(pid, s.sid, ua, now()),
-        db.prepare('INSERT INTO reqs (id, sid, path, body, t) VALUES (?, ?, ?, ?, ?)').bind(hex(8), s.sid, '/zp/pair', JSON.stringify({ pid, ua }), now()),
-      ]);
+      await db.prepare('INSERT INTO pending (pid, sid, ua, t, ok) VALUES (?, ?, ?, ?, 0)').bind(pid, s.sid, ua, now()).run();
+      // Al móvil le llega al momento si está conectado directamente; si no, en su próxima consulta.
+      const n = await doJson(env, s.sid, '/notify', { method: 'POST', body: JSON.stringify({ path: '/zp/pair', body: { pid, ua } }) });
+      if (!n || n.status !== 200) await db.prepare('INSERT INTO reqs (id, sid, path, body, t) VALUES (?, ?, ?, ?, ?)').bind(hex(8), s.sid, '/zp/pair', JSON.stringify({ pid, ua }), now()).run();
       return json({ pending: pid, device: s.name || 'ZeroPlayer', wait: PAIR_WAIT });
     }
     // Versiones antiguas de la app (no saben preguntar): como antes.
@@ -388,34 +411,59 @@ const actions = {
     return json({ ok: true });
   },
 
-  async call(db, req) {
+  async call(db, req, url, env) {
     const b = await readBody(req);
     const s = await viewer(db, req, b.t);
     const path = String(b.path || '');
     if (!path.startsWith('/api/') || path.length > 2000) throw new Fail(400, 'path');
-    if (path === '/api/check') return json({ ok: true, online: online(s), seen: s.seen, device: s.name || 'ZeroPlayer', token: isHex(b.t, 32) ? undefined : cookieToken(req), waking: now() - (s.wake || 0) < 30 * 60 });
+    // Móvil conectado directamente: el estado (si es reciente) sale del objeto, y lo demás se le pregunta por ahí.
+    const d = env.SESSION && (path === '/api/check' || path === '/api/state') ? await doState(env, s.sid) : null;
+    if (d?.phone && path === '/api/state' && d.state && d.state.ageMs < 5000) return json(d.state);
+    if (path === '/api/check') return json({ ok: true, online: onlineD(s, d), ws: !!env.SESSION, seen: s.seen, device: s.name || 'ZeroPlayer', token: isHex(b.t, 32) ? undefined : cookieToken(req), waking: now() - (s.wake || 0) < 30 * 60 });
     // El estado sale de aquí (el móvil lo manda cada segundo mientras alguien mira).
-    if (path === '/api/state') {
-      if (!online(s)) return json({ error: 'offline', seen: s.seen, device: s.name || 'ZeroPlayer', waking: now() - (s.wake || 0) < 30 * 60 }, 503);
+    if (path === '/api/state' && !d?.phone) {
+      if (!onlineD(s, d)) return json({ error: 'offline', seen: s.seen, device: s.name || 'ZeroPlayer', waking: now() - (s.wake || 0) < 30 * 60 }, 503);
       // Mientras el móvil se entera de que hay alguien mirando (hasta 3 s), vale el último estado.
       if (s.state && now() - s.state_at < 30) { const x = JSON.parse(s.state); x.age = now() - s.state_at; if (x.srv) x.ageMs = Date.now() - x.srv; return json(x); }
     }
-    const r = await tunnel(db, s, path, b.body ?? null);
+    const r = await relayCall(db, env, s, path, b.body ?? null);
     // Una orden devuelve el estado ya cambiado: se guarda para que la siguiente consulta no enseñe el de antes.
     if (path === '/api/cmd' && r.status === 200 && r.body) { try { const st = JSON.parse(r.body); if (st && st.has !== undefined) await db.prepare('UPDATE sessions SET state = ?, state_at = ? WHERE sid = ?').bind(r.body, now(), s.sid).run(); } catch (e) {} }
     const headers = { 'Content-Type': safeType(r.type), 'Cache-Control': 'no-store', ...SAFE };
     return new Response(r.b64 != null ? b64ToBytes(r.b64) : (r.body ?? ''), { status: r.status || 200, headers });
   },
 
+  /** Conexión directa (WebSocket) del móvil o de un navegador ya emparejado. */
+  async ws(db, req, url, env) {
+    if (!env.SESSION) throw new Fail(404, 'nows');
+    if ((req.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') throw new Fail(426, 'websocket');
+    await limit(db, req, 'ws', 120, 600);
+    const isPhone = url.searchParams.get('role') === 'phone';
+    let sid, vid = '';
+    if (isPhone) {
+      ({ sid } = await phone(db, { secret: req.headers.get('X-ZP-Secret') || '' }));
+      await db.prepare('UPDATE sessions SET seen = ?, appr = 1 WHERE sid = ?').bind(now(), sid).run();
+    } else {
+      sameOrigin(req, url);
+      sid = (await viewer(db, req, url.searchParams.get('t') || '')).sid;
+      vid = hex(8);
+    }
+    const h = new Headers();
+    h.set('Upgrade', 'websocket');
+    h.set('X-Role', isPhone ? 'phone' : 'viewer');
+    h.set('X-Vid', vid);
+    return stub(env, sid).fetch('https://do/ws', { headers: h });
+  },
+
   /** Carátulas de las canciones del móvil (se guardan un día). */
-  async art(db, req, url) {
+  async art(db, req, url, env) {
     const s = await viewer(db, req, url.searchParams.get('t') || '');
     const p = url.searchParams.get('p') || '';
     if (!p.startsWith('/api/art') || p.length > 300) throw new Fail(400, 'path');
     const k = s.sid + ':' + (await sha256(p)).slice(0, 24);
     let row = await db.prepare('SELECT b64 FROM art WHERE k = ? AND t > ?').bind(k, now() - 86400).first();
     if (!row) {
-      const r = await tunnel(db, s, p, null);
+      const r = await relayCall(db, env, s, p, null);
       if (r.status !== 200 || !r.b64) return new Response(null, { status: 404 });
       if (r.b64.length < 1500000) await db.prepare('INSERT OR REPLACE INTO art (k, b64, t) VALUES (?, ?, ?)').bind(k, r.b64, now()).run();
       row = { b64: r.b64 };
@@ -430,10 +478,11 @@ export async function onRequest({ request, env }) {
   const fn = Object.prototype.hasOwnProperty.call(actions, a) ? actions[a] : null;
   if (!fn) return json({ error: 'unknown' }, 404);
   if (!env.DB) return json({ error: 'no_db' }, 500);
-  if (a !== 'art' && request.method !== 'POST') return json({ error: 'method' }, 405);
+  if (a !== 'art' && a !== 'ws' && request.method !== 'POST') return json({ error: 'method' }, 405);
   try {
     if (['pair', 'pairstatus', 'forget', 'wake', 'call', 'art', 'captcha'].includes(a)) sameOrigin(request, url);
     const res = await fn(env.DB, request, url, env);
+    if (res.status === 101) return res;
     try { await cleanup(env.DB); } catch {}
     return res;
   } catch (e) {

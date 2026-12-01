@@ -1,5 +1,31 @@
 [
  {
+  "version": "2.21.0",
+  "date": "2026-12-01",
+  "title": {
+   "es": "Mando por internet con conexión directa: al instante",
+   "en": "Remote over the internet with a direct connection: instant"
+  },
+  "items": [
+   {
+    "es": "El móvil y el navegador se quedan conectados directamente: las órdenes llegan al momento y la pantalla se actualiza sola, sin ir preguntando cada pocos segundos.",
+    "en": "The phone and the browser stay directly connected: commands arrive instantly and the screen updates by itself, without asking every few seconds."
+   },
+   {
+    "es": "Gasta mucho menos batería y datos mientras nadie usa el mando.",
+    "en": "Uses much less battery and data while nobody is using the remote."
+   },
+   {
+    "es": "Si tu red no deja pasar la conexión directa, todo sigue funcionando como antes, sin hacer nada.",
+    "en": "If your network blocks the direct connection, everything keeps working as before, with nothing to do."
+   },
+   {
+    "es": "El aviso de «móvil desconectado» sale en cuanto cierras ZeroPlayer en el móvil.",
+    "en": "The “phone offline” notice appears as soon as you close ZeroPlayer on the phone."
+   }
+  ]
+ },
+ {
   "version": "2.20.0",
   "date": "2026-12-01",
   "title": {

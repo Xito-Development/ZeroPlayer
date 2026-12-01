@@ -461,6 +461,19 @@ function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on
 // ================================================================ Conexión con el móvil
 let offline = false;
 async function api(path, body) {
+  // 2.21 · Con la conexión directa abierta, la petición va por ella (al momento y sin gastar consultas).
+  if (RELAY && wsOk && wsPhone && path !== '/api/check') {
+    let m = null;
+    try { m = await wsCall(path, body); }
+    catch (e) { if (body) throw new Error('http0'); } // una orden no se repite por si ya llegó
+    if (m) {
+      if (m.status === 503) { setOffline(true); throw new Error('offline'); }
+      if (m.status === 401) { showLogin(T('Vuelve a escribir el código', 'Enter the code again')); throw new Error('pin'); }
+      if (m.status < 200 || m.status >= 300) throw new Error('http' + m.status);
+      setOffline(false);
+      return JSON.parse(m.body || 'null');
+    }
+  }
   const r = RELAY
     ? await fetch(RELAY + '?a=call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: PIN, path, body: body || null }) })
     : await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Pin': PIN, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
@@ -474,6 +487,53 @@ async function relay(a, body) {
   const r = await fetch(RELAY + '?a=' + a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ t: PIN }, body || {})) });
   return r.json().catch(() => ({}));
 }
+// ---------------------------------------------------------------- Conexión directa (2.21)
+// El navegador se queda conectado y el móvil le manda el estado solo cuando cambia. Si el servidor no la tiene o la
+// red no la deja pasar, todo sigue funcionando como antes (preguntando cada 2 s).
+let WS = null, wsOk = false, wsPhone = false, wsTry = 0, wsTimer = 0, wsSeq = 0, wsAvail = null, wsPaused = false, wsHideT = 0;
+const wsWait = new Map();
+function wsOpen() {
+  if (!RELAY || !PIN || WS || wsPaused || wsAvail === false || !window.WebSocket) return;
+  if (wsAvail === null) { api('/api/check').then(j => { wsAvail = !!j.ws; wsOpen(); }).catch(() => {}); return; }
+  let ws;
+  try { ws = new WebSocket(new URL(RELAY + '?a=ws&role=viewer&t=' + encodeURIComponent(PIN), location.href).href.replace(/^http/, 'ws')); } catch (e) { return; }
+  WS = ws;
+  ws.onopen = () => { wsOk = true; wsTry = 0; };
+  ws.onmessage = ev => {
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    // Si el móvil no está en la conexión directa (versión antigua, o su red no la deja), se le sigue preguntando como antes.
+    if (m.type === 'state') { wsPhone = true; setOffline(false); if (takeState(m.state) && MODE === 'phone') render(); }
+    else if (m.type === 'hello') { wsPhone = !!m.phone; if (m.phone) { setOffline(false); if (m.state && takeState(m.state) && MODE === 'phone') render(); } }
+    else if (m.type === 'phone') { wsPhone = !!m.online; if (m.online) setOffline(false); else poll1(); }
+    else if (m.type === 'res') { const w = wsWait.get(m.id); if (w) { wsWait.delete(m.id); clearTimeout(w.t); w.ok(m); } }
+  };
+  ws.onclose = () => {
+    const was = wsOk;
+    WS = null; wsOk = false; wsPhone = false;
+    for (const w of wsWait.values()) { clearTimeout(w.t); w.no(new Error('ws')); }
+    wsWait.clear();
+    if (wsPaused) return;
+    clearTimeout(wsTimer);
+    // Tres intentos seguidos sin conseguirlo: se deja de intentar un rato (se sigue preguntando como siempre).
+    if (!was && ++wsTry >= 3) { wsTry = 0; wsAvail = false; wsTimer = setTimeout(() => { wsAvail = null; wsOpen(); }, 5 * 60000); return; }
+    wsTimer = setTimeout(wsOpen, Math.min(30000, 1000 * 2 ** wsTry));
+  };
+}
+function wsCall(path, body) {
+  return new Promise((ok, no) => {
+    const id = 'c' + (++wsSeq);
+    const t = setTimeout(() => { wsWait.delete(id); no(new Error('timeout')); }, 20000);
+    wsWait.set(id, { ok, no, t });
+    try { WS.send(JSON.stringify({ type: 'req', id, path, body: body || null })); } catch (e) { clearTimeout(t); wsWait.delete(id); no(e); }
+  });
+}
+function wsClose() { clearTimeout(wsTimer); if (WS) try { WS.close(1000); } catch (e) {} }
+// Con la pestaña escondida mucho rato se suelta la conexión (así el móvil puede apagar el mando solo).
+document.addEventListener('visibilitychange', () => {
+  clearTimeout(wsHideT);
+  if (document.hidden) wsHideT = setTimeout(() => { wsPaused = true; wsClose(); }, 15 * 60000);
+  else if (wsPaused) { wsPaused = false; wsOpen(); }
+});
 const needPhone = e => { if (e && e.message === 'offline') toast(T('El móvil no está conectado', 'The phone is offline')); };
 
 // Aviso de móvil desconectado (solo estorba si la música sale del móvil).
@@ -568,7 +628,7 @@ $('capnew').onclick = () => loadCaptcha();
 $('capin').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
 $('pin').addEventListener('input', () => { if (RELAY && !TSKEY && $('pin').value.replace(/\D/g, '').length === 6) $('capin').focus(); });
 let pairing = false;
-function loggedIn(token) { PIN = token; ls.set(KEY, PIN); clearTimeout(capTimer); $('login').style.display = 'none'; $('capin').value = ''; started ? poll1() : start(); }
+function loggedIn(token) { PIN = token; ls.set(KEY, PIN); clearTimeout(capTimer); $('login').style.display = 'none'; $('capin').value = ''; wsClose(); started ? (poll1(), wsOpen()) : start(); }
 // 2.20 · El móvil tiene que aceptar este navegador (así no basta con acertar el código).
 let pairWait = null;
 function showWait(on, text) {
@@ -689,7 +749,8 @@ function takeState(n) {
 }
 async function poll() {
   // Mientras se empareja no se pregunta al móvil (cada fallo volvía a abrir la pantalla de emparejar).
-  if (!loginOpen()) try { if (takeState(await api('/api/state')) && MODE === 'phone') render(); }
+  // Con la conexión directa el estado llega solo: no hace falta preguntar.
+  if (!loginOpen() && !(wsOk && wsPhone) && !wsPaused) try { if (takeState(await api('/api/state')) && MODE === 'phone') render(); }
   catch (e) { if (e.message !== 'pin' && e.message !== 'offline') $('dot').className = 'dot off'; }
   // Por internet cada 2 s (la posición se calcula sola entre medias); en la wifi de casa, cada segundo.
   setTimeout(poll, document.hidden ? 5000 : MODE === 'web' ? 5000 : RELAY ? 2000 : 1000);
@@ -1275,7 +1336,7 @@ if (RELAY) {
   $('out').style.display = 'inline';
   $('offwake').onclick = async () => { await relay('wake'); offInfo.waking = true; drawOffline(); };
   $('offweb').onclick = () => setMode('web', false);
-  const forget = async () => { await relay('forget'); ls.del(KEY); PIN = ''; $('off').style.display = 'none'; showLogin(); };
+  const forget = async () => { wsPaused = true; wsClose(); await relay('forget'); wsPaused = false; ls.del(KEY); PIN = ''; $('off').style.display = 'none'; showLogin(); };
   $('offforget').onclick = forget;
   $('out').onclick = forget;
 } else $('offweb').style.display = 'none';
@@ -1660,13 +1721,14 @@ function start() {
   if (started) return; started = true;
   drawModes(); drawTabs();
   if (MODE === 'web') setMode('web', false); else showTab();
-  poll(); requestAnimationFrame(tick); mediaSession();
+  poll(); requestAnimationFrame(tick); mediaSession(); wsOpen();
 }
 if (QCODE) { $('pin').value = QCODE; showLogin(); }
 else if (RELAY) {
   // Sin token guardado se prueba con la cookie (si el navegador la conserva, sigue emparejado).
   api('/api/check').then(j => {
     if (j.token) { PIN = j.token; ls.set(KEY, PIN); }
+    wsAvail = !!j.ws;
     start();
     if (!j.online) setOffline(true, j);
   }).catch(e => { if (e.message === 'offline') start(); });
