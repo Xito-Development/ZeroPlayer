@@ -3,6 +3,7 @@
 package dev.xito.player.desktop
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -44,6 +45,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.Tray
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.PlayCircle
@@ -103,14 +105,31 @@ fun main(args: Array<String>) {
                 }
             }
         }
-        var section by remember { mutableStateOf(System.getProperty("zp.section")?.let { s -> Section.entries.firstOrNull { it.name == s } } ?: Section.VIDEOS) }
+        // 2.23 · La sección al abrir: la elegida en Ajustes o donde lo dejaste.
+        var section by remember {
+            val start = Settings.values.value.startSection
+            mutableStateOf(System.getProperty("zp.section")?.let { s -> Section.entries.firstOrNull { it.name == s } }
+                ?: if (start < 0) Settings.lastSection()?.let { n -> Section.entries.firstOrNull { it.name == n && it != Section.SETTINGS } } ?: Section.VIDEOS
+                else Section.entries.getOrElse(start) { Section.VIDEOS })
+        }
+        LaunchedEffect(section) { if (section != Section.SETTINGS) Settings.saveLastSection(section.name) }
+        // Bandeja del sistema (junto al reloj): si se cierra con algo sonando y está activado, la ventana se esconde.
+        var windowVisible by remember { mutableStateOf(true) }
+        val tray = androidx.compose.ui.window.rememberTrayState()
         var view by remember { mutableStateOf<String?>(null) } // "video" | "music"
         var onboarding by remember { mutableStateOf(!Settings.values.value.onboarded && System.getProperty("zp.nosplash") == null) }
         var splash by remember { mutableStateOf(!onboarding && System.getProperty("zp.nosplash") == null) }
         val scope = rememberCoroutineScope()
         val engine by Engine.state.collectAsState()
         val fullscreen = state.placement == WindowPlacement.Fullscreen
-        fun close() { Engine.release(); exitApplication() }
+        fun quit() { Engine.release(); exitApplication() }
+        fun close() {
+            val st = Engine.state.value
+            if (Settings.values.value.closeToTray && st.current != null && st.playing && !st.isVideo) {
+                windowVisible = false
+                tray.sendNotification(androidx.compose.ui.window.Notification("ZeroPlayer", t("Sigue sonando aquí. Haz clic en el icono para volver.", "Still playing here. Click the icon to come back.")))
+            } else quit()
+        }
         fun toggleFullscreen() { state.placement = if (fullscreen) WindowPlacement.Floating else WindowPlacement.Fullscreen }
         fun play(items: List<Item>, i: Int) { Engine.playQueue(items, i); view = if (items[i].video) "video" else view }
         fun playUrl(url: String) { if (url.isBlank() || !Resolver.isSafeWebUrl(url)) return; Engine.playQueue(listOf(Item(url, url, null, video = true, remote = true)), 0); view = "video" }
@@ -143,8 +162,43 @@ fun main(args: Array<String>) {
             else Engine.notices.tryEmit(t("No hay ningún enlace copiado", "There's no link on the clipboard"))
         }
 
+        val cfg by Settings.values.collectAsState()
+        val es by Engine.state.collectAsState()
+        if (cfg.closeToTray || cfg.trackToasts || !windowVisible) {
+            Tray(
+                icon = logoBitmap?.let { BitmapPainter(it) } ?: androidx.compose.ui.graphics.painter.ColorPainter(Color(0xFF19C37D)),
+                state = tray,
+                tooltip = es.current?.let { "${es.title}${es.artist?.let { a -> " · $a" } ?: ""}" } ?: "ZeroPlayer",
+                onAction = { windowVisible = true; state.isMinimized = false },
+                menu = {
+                    if (es.current != null) {
+                        Item(if (es.playing) t("Pausar", "Pause") else t("Reproducir", "Play"), onClick = { Engine.toggle() })
+                        Item(t("Siguiente", "Next"), onClick = { Engine.next() })
+                        Item(t("Anterior", "Previous"), onClick = { Engine.previous() })
+                        Separator()
+                    }
+                    Item(t("Abrir ZeroPlayer", "Open ZeroPlayer"), onClick = { windowVisible = true; state.isMinimized = false })
+                    Item(t("Salir", "Quit"), onClick = { quit() })
+                },
+            )
+        }
+        // Aviso de Windows al empezar cada canción (solo si la ventana no está delante).
+        LaunchedEffect(Unit) {
+            var lastKey: String? = null
+            Engine.state.collectLatest { st ->
+                val k = st.current?.key
+                if (k != null && k != lastKey && !st.resolving && st.title.isNotBlank()) {
+                    val first = lastKey == null
+                    lastKey = k
+                    val focused = windowVisible && !state.isMinimized && java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow != null
+                    if (!first && Settings.values.value.trackToasts && !st.isVideo && !focused)
+                        tray.sendNotification(androidx.compose.ui.window.Notification(st.title, st.artist ?: "ZeroPlayer"))
+                }
+            }
+        }
+
         Window(
-            onCloseRequest = ::close, state = state, title = "ZeroPlayer", undecorated = true, resizable = true,
+            onCloseRequest = ::close, state = state, title = "ZeroPlayer", undecorated = true, resizable = true, visible = windowVisible,
             icon = logoBitmap?.let { BitmapPainter(it) },
             onKeyEvent = { e ->
                 if (e.type != KeyEventType.KeyDown) return@Window false
@@ -225,6 +279,13 @@ fun main(args: Array<String>) {
                 }
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).border(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     .dragAndDropTarget(shouldStartDragAndDrop = { true }, target = dropTarget)) {
+                    // 2.23 · Luz ambiente: un resplandor suave del color de la app (o de la carátula) arriba a la derecha.
+                    val glow = MaterialTheme.colorScheme.primary
+                    val glowA by androidx.compose.animation.core.animateFloatAsState(if (engine.playing) 0.16f else 0.09f, androidx.compose.animation.core.tween(1200))
+                    Box(Modifier.fillMaxSize().drawBehind {
+                        drawRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(glow.copy(alpha = glowA), Color.Transparent), center = androidx.compose.ui.geometry.Offset(size.width * 0.88f, -size.height * 0.05f), radius = size.width * 0.65f))
+                        drawRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(glow.copy(alpha = glowA * 0.45f), Color.Transparent), center = androidx.compose.ui.geometry.Offset(size.width * 0.1f, size.height * 1.05f), radius = size.width * 0.5f))
+                    })
                     Row(Modifier.fillMaxSize()) {
                         WindowDraggableArea(Modifier.fillMaxHeight()) { Sidebar(section, { section = it; view = if (view == "music") null else view }, lights) { openPicked() } }
                         Box(Modifier.weight(1f).fillMaxHeight()) {

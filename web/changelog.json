@@ -1,5 +1,35 @@
 [
  {
+  "version": "2.23.0",
+  "date": "2026-12-01",
+  "title": {
+   "es": "El ritmo sale de la propia canción, tema OLED y Windows mejorado",
+   "en": "The beat comes from the song itself, OLED theme and a better Windows app"
+  },
+  "items": [
+   {
+    "es": "Latido, Barras y Osciloscopio siguen el ritmo sacándolo de la propia canción: ya no hace falta el permiso del micrófono (las canciones de internet se analizan si no tienes el ahorro de datos).",
+    "en": "Pulse, Bars and Oscilloscope follow the beat taken from the song itself: the microphone permission is no longer needed (online songs are analyzed unless data saver is on)."
+   },
+   {
+    "es": "Windows: tema OLED (negro puro), la app toma el color de la carátula y una luz ambiente suave.",
+    "en": "Windows: OLED theme (pure black), the app takes the color of the album art, and a soft ambient light."
+   },
+   {
+    "es": "Windows: temporizador para dormir (luna en el reproductor): 15 a 90 minutos o al acabar la canción, bajando el volumen poco a poco.",
+    "en": "Windows: sleep timer (moon in the player): 15 to 90 minutes or at the end of the song, fading the volume out."
+   },
+   {
+    "es": "Windows: sigue sonando al cerrar la ventana, desde la bandeja junto al reloj (reproducir, siguiente, anterior), y aviso opcional al cambiar de canción.",
+    "en": "Windows: keeps playing when you close the window, from the tray next to the clock (play, next, previous), and an optional notification on song change."
+   },
+   {
+    "es": "Windows: elige la sección al abrir (o donde lo dejaste) y la barra con los estilos Mar, Latido y Barras siguiendo la canción.",
+    "en": "Windows: choose the section it opens on (or where you left off), and the progress bar with Sea, Pulse and Bars styles following the song."
+   }
+  ]
+ },
+ {
   "version": "2.22.0",
   "date": "2026-12-01",
   "title": {

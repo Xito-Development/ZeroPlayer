@@ -82,6 +82,8 @@ object Engine {
     fun initAsync() { scope.launch(Dispatchers.IO) { init() } }
     suspend fun awaitReady(): Boolean = ready.await()
     val factoryOrNull: MediaPlayerFactory? get() = factory
+    /** Lo que suena ahora (clave, dirección, opciones), para sacar el ritmo de la canción. */
+    @Volatile var analysisSource: Triple<String, String, List<String>>? = null
 
     @Synchronized
     fun init() {
@@ -401,6 +403,8 @@ object Engine {
                         s.audio?.let { add(":input-slave=$it") }
                     }
                     p.submit { p.media().play(s.video, *opts.toTypedArray()); p.controls().setRate(state.value.rate) }
+                    // Ritmo de la canción para la barra (solo música; el audio se vuelve a pedir aparte).
+                    if (!item.live && !item.video) analysisSource = Triple(item.key, s.audio ?: s.video, opts.filter { it.startsWith(":http-") })
                 }.onFailure { e ->
                     if (state.value.current != item) return@onFailure
                     if (item.live) { p.submit { if (!tryNextSignal()) state.value = state.value.copy(resolving = false, error = (e.message ?: "").take(200).ifBlank { t("Este canal no emite ahora mismo", "This channel isn't broadcasting right now") }) }; return@onFailure }
@@ -420,6 +424,7 @@ object Engine {
             if (item.remote) saverMaxHeight()?.let { h -> add(":adaptive-maxheight=$h"); add(":adaptive-maxwidth=${h * 16 / 9}") }
         }
         p.submit { p.media().play(item.location, *opts.toTypedArray()); p.controls().setRate(state.value.rate) }
+        if (!item.live && !item.video) analysisSource = Triple(item.key, item.location, emptyList())
         if (resume > 0) notices.tryEmit(t("Continuando donde lo dejaste", "Resuming where you left off"))
     }
 

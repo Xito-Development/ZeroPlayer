@@ -598,7 +598,8 @@ fun SettingsScreen() {
         item { Text(t("Ajustes", "Settings"), Modifier.padding(top = 22.dp, bottom = 14.dp), style = MaterialTheme.typography.displaySmall) }
         item {
             SettingsGroup(t("Apariencia", "Appearance"), Icons.Rounded.Palette) {
-                SettingRow(t("Tema", "Theme")) { Segmented(listOf(t("Sistema", "System"), t("Claro", "Light"), t("Oscuro", "Dark")), s.theme) { v -> Settings.update { it.copy(theme = v) } } }
+                SettingRow(t("Tema", "Theme")) { Segmented(listOf(t("Sistema", "System"), t("Claro", "Light"), t("Oscuro", "Dark"), "OLED"), s.theme) { v -> Settings.update { it.copy(theme = v) } } }
+                SwitchRow(t("Colores de la carátula", "Album art colors"), t("El color de la app cambia con la carátula de lo que suena", "The app color changes with the cover of what's playing"), s.artColors) { v -> Settings.update { it.copy(artColors = v) } }
                 SettingRow(t("Color de acento", "Accent color")) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Accents.forEachIndexed { i, c ->
@@ -623,6 +624,17 @@ fun SettingsScreen() {
                         }
                     }
                 }
+                SettingRow(t("Al abrir la app", "When the app opens")) {
+                    val opts = listOf(-1 to t("Donde lo dejaste", "Where you left off")) + Section.entries.filter { it != Section.SETTINGS }.map { it.ordinal to t(it.es, it.en) }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        opts.forEach { (v, n) ->
+                            val sel = s.startSection == v
+                            Text(n, Modifier.clip(RoundedCornerShape(50)).background(if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
+                                .pointerHoverIcon(Hand).clickable { Settings.update { it.copy(startSection = v) } }.padding(horizontal = 12.dp, vertical = 7.dp),
+                                color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                }
                 SwitchRow("Liquid Glass", t("La barra de música y los avisos flotantes son de cristal: dejan ver, desenfocado, lo que hay detrás", "The music bar and floating cards are glass: they show what's behind, blurred"), s.liquidGlass) { v -> Settings.update { it.copy(liquidGlass = v) } }
                 SwitchRow(t("Mini ventana al minimizar", "Mini window when minimising"), t("Si minimizas con algo sonando, sigue en una ventanita siempre encima", "If you minimise while something plays, it continues in a small always-on-top window"), s.autoPip) { v -> Settings.update { it.copy(autoPip = v) } }
                 SettingRow(t("Botones de la ventana", "Window buttons")) { Segmented(listOf("Windows", "macOS"), if (s.macButtons) 1 else 0) { v -> Settings.update { it.copy(macButtons = v == 1) } } }
@@ -631,6 +643,8 @@ fun SettingsScreen() {
         item {
             SettingsGroup(t("Reproducción", "Playback"), Icons.Rounded.PlayCircle) {
                 SwitchRow(t("Decodificación por hardware", "Hardware decoding"), t("Usa la tarjeta gráfica. Se aplica al reiniciar la app", "Uses the graphics card. Applies after restarting"), s.hwDecoding) { v -> Settings.update { it.copy(hwDecoding = v) } }
+                SwitchRow(t("Seguir sonando al cerrar", "Keep playing when closed"), t("Si cierras la ventana con algo sonando, ZeroPlayer se queda en la bandeja (junto al reloj) con sus controles", "If you close the window while something plays, ZeroPlayer stays in the tray (next to the clock) with its controls"), s.closeToTray) { v -> Settings.update { it.copy(closeToTray = v) } }
+                SwitchRow(t("Avisar al cambiar de canción", "Notify on song change"), t("Un aviso de Windows con la canción nueva cuando la ventana está en segundo plano", "A Windows notification with the new song when the window is in the background"), s.trackToasts) { v -> Settings.update { it.copy(trackToasts = v) } }
                 SwitchRow(t("Reanudar vídeos", "Resume videos"), t("Continúa cada vídeo donde lo dejaste", "Continue each video where you left off"), s.resume) { v -> Settings.update { it.copy(resume = v) } }
                 SwitchRow(t("SponsorBlock en YouTube", "SponsorBlock on YouTube"), t("Salta solos los tramos que marca la comunidad", "Skips the parts the community marks, automatically"), s.sponsorBlock) { v -> Settings.update { it.copy(sponsorBlock = v) } }
                 if (s.sponsorBlock) {

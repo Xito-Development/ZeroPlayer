@@ -97,6 +97,8 @@ private class AudioPulse {
     var beat by mutableFloatStateOf(-1f)
     var frame by androidx.compose.runtime.mutableLongStateOf(0L)
     val kicks = LongArray(3)
+    val mapBands = FloatArray(dev.xito.player.features.BeatMap.BANDS)
+    val mapWave = FloatArray(128)
     /** Segundos desde el golpe [i] (0 = el último), o −1 si no hay. */
     fun kickAge(i: Int): Float = if (kicks[i] == 0L) -1f else (frame - kicks[i]) / 1e9f
 }
@@ -108,10 +110,15 @@ private class AudioPulse {
 @Composable
 private fun rememberAudioPulse(on: Boolean): Triple<AudioPulse, () -> FloatArray, () -> FloatArray> {
     val context = androidx.compose.ui.platform.LocalContext.current
+    // 2.23 · Primero, el ritmo sacado de la propia canción (sin micrófono). Mientras se analiza (o si no se puede),
+    // se escucha lo que suena con el permiso del micrófono; si tampoco hay, golpes simulados.
+    val cur = dev.xito.player.playback.Player.state.collectAsState().value.current
+    LaunchedEffect(on, cur?.key) { if (on && cur != null) dev.xito.player.features.BeatMap.request(context, cur) }
+    val map = dev.xito.player.features.BeatMap.current.collectAsState().value?.takeIf { on && it.key == cur?.key }
     val allowed = remember(on) {
         androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
     }
-    val live = on && allowed
+    val live = on && allowed && map == null
     androidx.compose.runtime.DisposableEffect(live) {
         if (live) dev.xito.player.features.AudioViz.acquire()
         onDispose { if (live) dev.xito.player.features.AudioViz.release() }
@@ -119,8 +126,33 @@ private fun rememberAudioPulse(on: Boolean): Triple<AudioPulse, () -> FloatArray
     val bands by dev.xito.player.features.AudioViz.bands.collectAsState()
     val wave by dev.xito.player.features.AudioViz.wave.collectAsState()
     val pulse = remember { AudioPulse() }
+    // Con el mapa de la canción: todo sale de la posición (interpolada entre los avisos del reproductor).
+    LaunchedEffect(map) {
+        val m = map ?: return@LaunchedEffect
+        val ks = LongArray(3)
+        var basePos = dev.xito.player.playback.Player.position.value
+        var baseT = withFrameNanos { it }
+        while (true) {
+            val now = withFrameNanos { it }
+            val p = dev.xito.player.playback.Player.position.value
+            if (p != basePos) { basePos = p; baseT = now }
+            val playing = dev.xito.player.playback.Player.state.value.playing
+            val pos = basePos + if (playing) ((now - baseT) / 1_000_000L).coerceAtMost(1500) else 0L
+            val f = (pos / dev.xito.player.features.BeatMap.HOP_MS).toInt()
+            val n = m.kicksBefore(pos, ks)
+            for (i in 0 until 3) pulse.kicks[i] = if (i < n) now - (pos - ks[i]) * 1_000_000L else 0L
+            val env = if (n > 0) kotlin.math.exp(-(pos - ks[0]) / 1000f * 6.5f) else 0f
+            pulse.beat = kotlin.math.max(env, m.bass.getOrElse(f.coerceAtLeast(0)) { 0f } * 0.35f)
+            val bb = pulse.mapBands
+            for (b in 0 until dev.xito.player.features.BeatMap.BANDS) bb[b] = m.band(f, b)
+            val ww = pulse.mapWave
+            val start = (pos * 2 - 64).toInt() // 2 kHz → 2 muestras por ms
+            for (i in ww.indices) ww[i] = m.wave.getOrElse(start + i) { 0 } / m.peak.toFloat()
+            pulse.frame = now
+        }
+    }
     LaunchedEffect(live) {
-        if (!live) { pulse.beat = -1f; pulse.kicks.fill(0L); return@LaunchedEffect }
+        if (!live) { if (map == null) { pulse.beat = -1f; pulse.kicks.fill(0L) }; return@LaunchedEffect }
         var last = withFrameNanos { it }
         var avg = 0.3f; var prev = 0f; var env = 0f
         while (true) {
@@ -143,7 +175,7 @@ private fun rememberAudioPulse(on: Boolean): Triple<AudioPulse, () -> FloatArray
             pulse.frame = now
         }
     }
-    return Triple(pulse, { bands }, { wave })
+    return Triple(pulse, { if (map != null) pulse.mapBands else bands }, { if (map != null) pulse.mapWave else wave })
 }
 
 /** Sin escuchar el audio: golpes simulados (dos por vuelta de la fase, unos 96 por minuto), con subida seca y caída. */

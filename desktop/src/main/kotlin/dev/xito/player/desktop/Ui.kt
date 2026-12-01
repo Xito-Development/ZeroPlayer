@@ -65,6 +65,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
@@ -97,12 +98,52 @@ val Inter: androidx.compose.ui.text.font.FontFamily by lazy {
 val Accents = listOf(0xFF19C37D, 0xFF7C5CFF, 0xFF3D6BFF, 0xFF00A3C4, 0xFFFF7A1A, 0xFFE5484D, 0xFFE0409A)
 val Hand = PointerIcon(java.awt.Cursor(java.awt.Cursor.HAND_CURSOR))
 
+/** Color vivo de una carátula (el más saturado y luminoso), ajustado para que se lea bien sobre fondo oscuro. */
+fun vividColor(img: ImageBitmap): Color? = runCatching {
+    val pm = img.toPixelMap()
+    val stepX = (img.width / 24).coerceAtLeast(1); val stepY = (img.height / 24).coerceAtLeast(1)
+    var best: FloatArray? = null; var bs = -1f
+    val hsv = FloatArray(3)
+    var y = 0
+    while (y < img.height) {
+        var x = 0
+        while (x < img.width) {
+            val c = pm[x, y]
+            java.awt.Color.RGBtoHSB((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt(), hsv)
+            val sc = hsv[1] * (0.4f + hsv[2])
+            if (hsv[2] > 0.3f && sc > bs) { bs = sc; best = hsv.copyOf() }
+            x += stepX
+        }
+        y += stepY
+    }
+    val b = best ?: return@runCatching null
+    if (b[1] < 0.18f) return@runCatching null // casi gris: mejor el color elegido
+    Color(java.awt.Color.HSBtoRGB(b[0], b[1].coerceIn(0.45f, 0.85f), b[2].coerceIn(0.78f, 1f)) or (0xFF shl 24))
+}.getOrNull()
+
+/** Color de la carátula de lo que suena (para teñir la app), o null. */
+@Composable
+fun rememberArtAccent(enabled: Boolean): Color? {
+    val es by Engine.state.collectAsState()
+    val img = rememberArt(if (enabled) es.art else null)
+    return remember(img) { img?.let(::vividColor) }
+}
+
 @Composable
 fun ZeroTheme(content: @Composable () -> Unit) {
     val s by Settings.values.collectAsState()
-    val dark = when (s.theme) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
-    val a = Color(Accents.getOrElse(s.accent) { Accents[0] })
-    val scheme = if (dark) darkColorScheme(
+    val oled = s.theme == 3
+    val dark = when (s.theme) { 1 -> false; 2, 3 -> true; else -> isSystemInDarkTheme() }
+    val artAccent = rememberArtAccent(s.artColors)
+    val a by androidx.compose.animation.animateColorAsState(artAccent ?: Color(Accents.getOrElse(s.accent) { Accents[0] }), tween(900))
+    val scheme = if (oled) darkColorScheme(
+        // OLED: negro puro (los píxeles apagados no gastan batería en pantallas OLED) y superficies casi negras.
+        primary = a, onPrimary = Color(0xFF04140D), primaryContainer = a.copy(alpha = 0.18f), onPrimaryContainer = a,
+        secondary = a, background = Color.Black, onBackground = Color(0xFFF2F2F5),
+        surface = Color(0xFF050506), onSurface = Color(0xFFF2F2F5), surfaceVariant = Color(0xFF141416), onSurfaceVariant = Color(0xFF9A9AA2),
+        surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF09090A), surfaceContainer = Color(0xFF0E0E10),
+        surfaceContainerHigh = Color(0xFF151517), surfaceContainerHighest = Color(0xFF1C1C1F), outlineVariant = Color(0x1AFFFFFF), outline = Color(0x2EFFFFFF),
+    ) else if (dark) darkColorScheme(
         primary = a, onPrimary = Color(0xFF04140D), primaryContainer = a.copy(alpha = 0.2f), onPrimaryContainer = a,
         secondary = a, background = Color(0xFF161618), onBackground = Color(0xFFF2F2F5),
         surface = Color(0xFF1C1C1F), onSurface = Color(0xFFF2F2F5), surfaceVariant = Color(0xFF2A2A2F), onSurfaceVariant = Color(0xFFA0A0A8),
@@ -234,7 +275,7 @@ private fun barProfile(seed: Int, n: Int): FloatArray {
 }
 
 /** Dibuja la pista en el estilo elegido: reproducido de 0 a [ax] con [color]; lo que falta desde [bx] con [track]. */
-fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSeekTrack(style: Int, ax: Float, bx: Float, mid: Float, color: Color, track: Color, sw: Float, amp: Float, ampMax: Float, wl: Float, phase: Float, seed: Int) {
+fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSeekTrack(style: Int, ax: Float, bx: Float, mid: Float, color: Color, track: Color, sw: Float, amp: Float, ampMax: Float, wl: Float, phase: Float, seed: Int, beat: Float = -1f, ages: List<Float> = emptyList(), bands: FloatArray? = null) {
     val w = size.width
     fun rest() { if (bx < w) drawLine(track, Offset(bx, mid), Offset(w, mid), sw, StrokeCap.Round) }
     fun wave(a: Float, l: Float, ph: Float, stroke: Float, c: Color = color) {
@@ -247,12 +288,13 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSeekTrack(style: Int, a
         0 -> { if (ax > 0f) drawLine(color, Offset(0f, mid), Offset(ax, mid), sw, StrokeCap.Round); rest() }
         2 -> {
             // Latido: golpes a ritmo; con cada uno la onda salta, engorda y brilla, y del mango sale un aro.
-            val (k, since) = simKick(phase)
+            // Con el ritmo de la canción, golpes de verdad; si no, a ritmo fijo.
+            val (k, since) = if (beat >= 0f) beat to (ages.firstOrNull() ?: 9f) else simKick(phase)
             val ka = k * amp
             val a = ampMax * amp * (0.25f + 1.35f * k); val l = wl * (1f - 0.3f * k); val s2 = sw * (1f + 0.45f * ka)
             if (ka > 0.05f) wave(a, l, phase * 1.6f, s2 * 2.4f, color.copy(alpha = 0.14f * ka))
             wave(a, l, phase * 1.6f, s2); rest()
-            if (amp > 0.05f) for (age in listOf(since, since + 0.533f)) {
+            if (amp > 0.05f) for (age in (if (beat >= 0f) ages else listOf(since, since + 0.533f))) {
                 if (age > 0.7f) continue
                 val t = age / 0.7f
                 drawCircle(color.copy(alpha = 0.55f * (1f - t) * (1f - t)), sw * 0.9f + sw * 4.6f * (1f - (1f - t) * (1f - t)), Offset(ax, mid), style = Stroke(2.dp.toPx() * (1f - t * 0.6f)))
@@ -266,7 +308,8 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSeekTrack(style: Int, a
                 val x = i * step + bw / 2
                 if (x > ax && x < bx) continue
                 val wob = if (x <= ax) 0.85f + 0.15f * amp * sin(i * 0.7f - phase * 2f) else 1f
-                val h = sw * 0.8f + maxH * prof[i] * wob
+                val live = if (bands != null && x <= ax) bands[(i * bands.size / n).coerceIn(0, bands.size - 1)] * amp else 0f
+                val h = (sw * 0.8f + maxH * (prof[i] * wob * (if (bands != null) 0.55f else 1f) + live * 0.8f)).coerceAtMost(maxH * 1.2f)
                 drawLine(if (x <= ax) color else track, Offset(x, mid - h / 2), Offset(x, mid + h / 2), bw, StrokeCap.Round)
             }
         }
@@ -288,7 +331,18 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSeekTrack(style: Int, a
 fun WavyBar(progress: () -> Float, playing: Boolean, onSeek: (Float) -> Unit, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, track: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f), styleOverride: Int = -1) {
     val set by Settings.values.collectAsState()
     val style = if (styleOverride >= 0) styleOverride else set.seekStyle
-    val seed = Engine.state.collectAsState().value.title.hashCode()
+    val es = Engine.state.collectAsState().value
+    val seed = es.title.hashCode()
+    // Ritmo de la propia canción para Latido y Barras (se analiza en segundo plano).
+    val curKey = es.current?.key
+    val needsBeat = style == 2 || style == 3
+    LaunchedEffect(needsBeat, curKey, es.resolving) {
+        if (!needsBeat || curKey == null) return@LaunchedEffect
+        Engine.analysisSource?.takeIf { it.first == curKey }?.let { (k, m, o) -> BeatMap.request(k, m, o, es.current?.remote == true) }
+    }
+    val beatMap = BeatMap.current.collectAsState().value?.takeIf { needsBeat && it.key == curKey }
+    val kickBuf = remember { LongArray(3) }
+    val bandBuf = remember { FloatArray(BeatMap.BANDS) }
     var drag by remember { mutableStateOf<Float?>(null) }
     val amp by animateFloatAsState(if (playing && drag == null && style != 0) 1f else 0f, tween(500))
     // Reloj por fotograma: la barra avanza suave aunque VLC solo avise del tiempo unas pocas veces por segundo.
@@ -316,8 +370,18 @@ fun WavyBar(progress: () -> Float, playing: Boolean, onSeek: (Float) -> Unit, mo
             drawCircle(Color.Black.copy(alpha = 0.2f), r + 1.5.dp.toPx(), Offset(x, mid + 1.dp.toPx()))
             drawCircle(Color.White, r, Offset(x, mid)); drawCircle(color, r - 2.5.dp.toPx(), Offset(x, mid))
         } else {
-            drawSeekTrack(style, x - 6.dp.toPx(), x + 8.dp.toPx(), mid, color, track, sw, amp, 3.dp.toPx(), 26.dp.toPx(), phase, seed)
-            val k = if (style == 2) 1f + 0.35f * simKick(phase).first * amp else 1f
+            var beat = -1f; var ages = emptyList<Float>(); var bands: FloatArray? = null
+            beatMap?.let { m ->
+                val pos = (Engine.smoothProgress() * es.length).toLong()
+                val nk = m.kicksBefore(pos, kickBuf)
+                ages = (0 until nk).map { (pos - kickBuf[it]) / 1000f }
+                val fr = (pos / BeatMap.HOP_MS).toInt()
+                beat = maxOf(if (nk > 0) kotlin.math.exp(-ages[0] * 6.5f) else 0f, m.bass[fr.coerceIn(0, m.frames - 1)] * 0.35f)
+                for (b in 0 until BeatMap.BANDS) bandBuf[b] = m.band(fr, b)
+                bands = bandBuf
+            }
+            drawSeekTrack(style, x - 6.dp.toPx(), x + 8.dp.toPx(), mid, color, track, sw, amp, 3.dp.toPx(), 26.dp.toPx(), phase, seed, beat, ages, bands)
+            val k = if (style == 2) 1f + 0.35f * (if (beat >= 0f) beat else simKick(phase).first) * amp else 1f
             val th = thumbH.toPx() * k
             drawLine(color, Offset(x, mid - th / 2), Offset(x, mid + th / 2), 5.dp.toPx() * (1f + (k - 1f) * 0.6f), StrokeCap.Round)
         }

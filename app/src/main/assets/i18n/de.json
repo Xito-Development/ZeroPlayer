@@ -319,6 +319,7 @@
  "Código QR": "QR-Code",
  "Código abierto (GPL-3.0)": "Open Source (GPL-3.0)",
  "Cómo se mueve la barra de progreso mientras suena. Latido, Barras y Osciloscopio siguen el ritmo de la música (usan el permiso del micrófono solo para escuchar lo que suena; no se graba nada)": "Wie sich die Fortschrittsleiste beim Abspielen bewegt. Puls, Balken und Oszilloskop folgen dem Takt der Musik (sie nutzen die Mikrofonberechtigung nur, um zu hören, was läuft; es wird nichts aufgenommen)",
+ "Cómo se mueve la barra de progreso mientras suena. Latido, Barras y Osciloscopio siguen el ritmo de la música, sacado de la propia canción (las de internet, solo sin el ahorro de datos). Si no se puede, escuchan lo que suena con el permiso del micrófono (no se graba nada)": "Wie sich die Fortschrittsleiste beim Abspielen bewegt. Puls, Balken und Oszilloskop folgen dem Takt der Musik, direkt aus dem Lied (Online-Lieder nur ohne Datensparmodus). Wenn das nicht geht, hören sie mit der Mikrofonberechtigung mit, was läuft (es wird nichts aufgenommen)",
  "Cómo se sigue la canción en las letras sincronizadas": "Wie synchronisierte Songtexte dem Song folgen",
  "DIRECTO": "LIVE",
  "Dar permiso": "Erlauben",

@@ -916,7 +916,7 @@ private fun SeekStylePicker(selected: Int) {
     val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ -> if (pending >= 0) Prefs.update { it.copy(seekStyle = pending, wavy = pending != 0) }; pending = -1 }
     GroupItem(modifier = Modifier.settingFocus("Estilo de la barra")) {
         Text(I18n.L("Estilo de la barra"), style = MaterialTheme.typography.titleSmall)
-        Text(I18n.L("Cómo se mueve la barra de progreso mientras suena. Latido, Barras y Osciloscopio siguen el ritmo de la música (usan el permiso del micrófono solo para escuchar lo que suena; no se graba nada)"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(I18n.L("Cómo se mueve la barra de progreso mientras suena. Latido, Barras y Osciloscopio siguen el ritmo de la música, sacado de la propia canción (las de internet, solo sin el ahorro de datos). Si no se puede, escuchan lo que suena con el permiso del micrófono (no se graba nada)"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Gap(12.dp)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             dev.xito.player.ui.components.SeekStyleNames.forEachIndexed { i, name ->

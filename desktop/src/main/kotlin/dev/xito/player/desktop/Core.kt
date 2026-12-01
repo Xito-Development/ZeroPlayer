@@ -27,7 +27,7 @@ object AppInfo {
 object Settings {
     private val p = Preferences.userRoot().node("dev/xito/zeroplayer")
     data class Values(
-        val theme: Int = 0,            // 0 sistema, 1 claro, 2 oscuro
+        val theme: Int = 0,            // 0 sistema, 1 claro, 2 oscuro, 3 OLED (negro puro)
         val accent: Int = 0,
         val hwDecoding: Boolean = true,
         val autoUpdate: Boolean = true,
@@ -54,7 +54,11 @@ object Settings {
         val rpcDetails: String = "{title}",
         val rpcState: String = "{artist}",
         val rpcButton: Boolean = false,  // botón "Escuchar en YouTube" si es de YouTube
-        val seekStyle: Int = 1,          // barra: 0 lisa · 1 ondas · 2 latido · 3 barras · 5 puntos
+        val seekStyle: Int = 1,          // barra: 0 lisa · 1 ondas · 2 latido · 3 barras · 5 puntos · 6 mar
+        val startSection: Int = 0,       // al abrir: índice de Section (0 vídeos…) o −1 = donde lo dejaste
+        val artColors: Boolean = true,   // el color de la app sigue a la carátula de lo que suena
+        val closeToTray: Boolean = false, // al cerrar con algo sonando, sigue en la bandeja (junto al reloj)
+        val trackToasts: Boolean = false, // aviso de Windows al empezar cada canción (con la ventana en segundo plano)
     )
     val values = MutableStateFlow(load())
     private fun load() = Values(
@@ -70,6 +74,8 @@ object Settings {
         hidden = p.getBoolean("hidden", false), rpc = p.getBoolean("rpc", false), rpcAppId = p.get("rpcAppId", ""),
         rpcDetails = p.get("rpcDetails", "{title}"), rpcState = p.get("rpcState", "{artist}"), rpcButton = p.getBoolean("rpcButton", false),
         seekStyle = p.getInt("seekStyle", if (p.getBoolean("wavy", true)) 1 else 0).coerceIn(0, 6),
+        startSection = p.getInt("startSection", 0).coerceIn(-1, 5), artColors = p.getBoolean("artColors", true),
+        closeToTray = p.getBoolean("closeToTray", false), trackToasts = p.getBoolean("trackToasts", false),
     )
     fun update(f: (Values) -> Values) {
         val v = f(values.value); values.value = v
@@ -83,7 +89,12 @@ object Settings {
         p.putBoolean("sponsorBlock", v.sponsorBlock); p.putInt("sbCategories", v.sbCategories)
         p.putBoolean("hidden", v.hidden); p.putBoolean("rpc", v.rpc); p.put("rpcAppId", v.rpcAppId.take(30))
         p.put("rpcDetails", v.rpcDetails.take(120)); p.put("rpcState", v.rpcState.take(120)); p.putBoolean("rpcButton", v.rpcButton)
+        p.putInt("startSection", v.startSection); p.putBoolean("artColors", v.artColors)
+        p.putBoolean("closeToTray", v.closeToTray); p.putBoolean("trackToasts", v.trackToasts)
     }
+    /** Última sección abierta (para «Donde lo dejaste»). */
+    fun lastSection(): String? = p.get("lastSection", null)
+    fun saveLastSection(name: String) = p.put("lastSection", name)
     fun position(key: String): Long = p.node("resume").getLong(key.hashCode().toString(), 0L)
     /** Parte vista (0 a 1) para la barrita de las tarjetas de vídeo. */
     fun watched(key: String): Float {

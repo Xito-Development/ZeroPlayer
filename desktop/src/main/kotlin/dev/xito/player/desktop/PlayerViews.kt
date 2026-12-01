@@ -158,7 +158,7 @@ fun NowPlaying(onClose: () -> Unit) {
                         RoundIcon(Icons.Rounded.SkipNext, null, Engine::next, size = 56.dp, tint = Color.White)
                         RoundIcon(if (s.repeat == 2) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, null, Engine::cycleRepeat, size = 44.dp, tint = Color.White, active = s.repeat > 0)
                     }
-                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { VolumeControl(s, Color.White); EqButton(Color.White) }
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { VolumeControl(s, Color.White); EqButton(Color.White); SleepButton(Color.White) }
                 }
             }
             Column(Modifier.weight(0.9f).fillMaxHeight().padding(start = 40.dp)) {
@@ -391,6 +391,28 @@ fun EqButton(tint: Color) {
             Engine.equalizerPresets().forEachIndexed { i, name ->
                 DropdownMenuItem({ Text(name) }, { Engine.setEqualizer(i); open = false }, trailingIcon = { if (eq == i) Icon(Icons.Rounded.Check, null) })
             }
+        }
+    }
+}
+
+/** Temporizador para dormir (luna): 15, 30, 45, 60 o 90 minutos, o al acabar la canción. */
+@Composable
+fun SleepButton(tint: Color) {
+    var open by remember { mutableStateOf(false) }
+    val until by SleepTimer.until.collectAsState()
+    val end by SleepTimer.endOfTrack.collectAsState()
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(until) { while (until > 0) { now = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
+    val left = if (until > 0) ((until - now) / 60_000 + 1).coerceAtLeast(1) else 0
+    Box {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RoundIcon(Icons.Rounded.Bedtime, t("Temporizador", "Sleep timer"), { open = true }, size = 40.dp, tint = tint, active = until > 0 || end)
+            if (until > 0) Text("$left min", color = tint.copy(alpha = 0.8f), style = MaterialTheme.typography.labelMedium)
+        }
+        DropdownMenu(open, { open = false }) {
+            if (until > 0 || end) { DropdownMenuItem({ Text(t("Quitar el temporizador", "Cancel the timer")) }, { SleepTimer.cancel(); open = false }); HorizontalDivider() }
+            listOf(15, 30, 45, 60, 90).forEach { m -> DropdownMenuItem({ Text("$m min") }, { SleepTimer.minutes(m); open = false }) }
+            DropdownMenuItem({ Text(t("Al acabar la canción", "At the end of the song")) }, { SleepTimer.atEndOfTrack(); open = false }, trailingIcon = { if (end) Icon(Icons.Rounded.Check, null) })
         }
     }
 }
