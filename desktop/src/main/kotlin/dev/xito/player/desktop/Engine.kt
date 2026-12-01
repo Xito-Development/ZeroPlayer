@@ -247,9 +247,51 @@ object Engine {
         }
     }
 
+    /**
+     * Cola de un artista: si pones algo desde la página de un artista, al acabarse sigue SOLO con canciones suyas
+     * (la radio mete a otros artistas).
+     */
+    @Volatile private var artistName: String? = null
+    @Volatile private var artistPool: List<YtMusic.Track> = emptyList()
+
+    fun playArtist(name: String, songs: List<YtMusic.Track>, start: Int) {
+        if (songs.isEmpty()) return
+        playQueue(songs.map { it.item() }, start)
+        artistName = name; artistPool = songs
+    }
+
+    /** Han llegado más canciones del artista (la lista completa tarda un poco más que su página). */
+    fun artistSongsLoaded(name: String, songs: List<YtMusic.Track>) {
+        if (artistName == name) artistPool = (artistPool + songs).distinctBy { it.id }
+    }
+
+    private suspend fun artistBatch(name: String, limit: Int): List<Item> {
+        val q = queue.value
+        val inQueue = q.mapNotNullTo(HashSet()) { YtMusic.idOf(it) }
+        var fresh = artistPool.filter { it.id !in inQueue }
+        if (fresh.size < limit) {
+            val more = runCatching { YtMusic.artistSearch(name) }.getOrDefault(emptyList())
+            if (artistName == name) artistPool = (artistPool + more).distinctBy { it.id }
+            fresh = artistPool.filter { it.id !in inQueue }
+        }
+        if (fresh.isEmpty()) {
+            val last = q.takeLast(minOf(20, artistPool.size / 2)).mapNotNullTo(HashSet()) { YtMusic.idOf(it) }
+            fresh = artistPool.filter { it.id !in last }
+        }
+        return fresh.shuffled().take(limit).map { it.item() }
+    }
+
     /** YouTube Music: al acabar la cola sigue con canciones parecidas (radio), como en la app. */
     private fun radioAfter(cur: Item) {
         val id = YtMusic.idOf(cur) ?: return
+        artistName?.let { name ->
+            scope.launch {
+                val more = artistBatch(name, 20)
+                if (more.isNotEmpty() && state.value.current == cur) { queue.value = queue.value + more; load(index + 1) }
+                else if (state.value.current == cur) state.value = state.value.copy(playing = false, time = 0)
+            }
+            return
+        }
         scope.launch {
             // Radio de esta y de otra reciente de la cola, sin repetidas ni otras versiones, repartiendo artistas.
             val q = queue.value
@@ -301,9 +343,10 @@ object Engine {
         load(p.index)
     }
 
-    fun playQueue(items: List<Item>, start: Int) {
+    fun playQueue(items: List<Item>, start: Int, keepArtist: Boolean = false) {
         if (items.isEmpty()) return
-        if (!ready.isCompleted) { state.value = state.value.copy(buffering = true, title = items[start].title, current = items[start]); scope.launch { awaitReady(); kotlinx.coroutines.withContext(Dispatchers.Main) { playQueue(items, start) } }; initAsync(); return }
+        if (!keepArtist) { artistName = null; artistPool = emptyList() }
+        if (!ready.isCompleted) { state.value = state.value.copy(buffering = true, title = items[start].title, current = items[start]); scope.launch { awaitReady(); kotlinx.coroutines.withContext(Dispatchers.Main) { playQueue(items, start, keepArtist = true) } }; initAsync(); return }
         // Música sonando y abres un vídeo (o al revés): lo de antes se guarda para volver luego.
         state.value.current?.let { cur -> if (cur.video != items[start.coerceIn(0, items.lastIndex)].video) parked.value = Parked(queue.value, index, state.value.time, cur.video) }
         val list = if (state.value.shuffle) items.toMutableList().also { val first = it.removeAt(start); it.shuffle(); it.add(0, first) } else items

@@ -206,6 +206,7 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".data.InstallReceiver" android:exported="false" />
+        <receiver android:name=".features.WebPairReceiver" android:exported="false" />
         <!-- Solo Android puede mandar MY_PACKAGE_REPLACED: avisa de que ya está la versión nueva -->
         <receiver android:name=".data.UpdatedReceiver" android:exported="true">
             <intent-filter>

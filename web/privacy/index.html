@@ -27,7 +27,8 @@ nav .wrap{display:flex;align-items:center;gap:18px;height:56px}
 nav .sp{flex:1}
 nav .lk{color:var(--muted);text-decoration:none;font-size:15px}
 nav .lk:hover{color:var(--fg)}
-.lang{background:none;border:1px solid var(--line);color:var(--fg);border-radius:20px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.lang{background:none;border:1px solid var(--line);color:var(--fg);border-radius:20px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.lang option{background:#111;color:#f5f5f7}
 header{position:relative;text-align:center;padding:72px 0 30px;overflow:hidden}
 .aura{position:absolute;left:50%;top:0;width:900px;height:500px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(25,195,125,.35),transparent);filter:blur(40px);pointer-events:none}
 h1{position:relative;font-family:var(--display);font-size:clamp(38px,7vw,72px);font-weight:800;letter-spacing:-1.5px;line-height:1.02}
@@ -86,13 +87,13 @@ td{color:#c7c7cc}
     <span class="sp"></span>
     <a class="lk" href="../download/" data-l="dl">Download</a>
     <a class="lk" href="../web-player/">Web Player</a>
-    <button class="lang" id="lang" aria-label="Language">ES</button>
+    <select class="lang" id="lang" aria-label="Language"></select>
   </div>
 </nav>
 <main class="wrap">
   <article class="doc" id="en" lang="en">
 <h1>Privacy policy</h1>
-<p class="sub">Last updated: 28 November 2026 · Applies to ZeroPlayer for Android, ZeroPlayer for Windows, the Web Player and this website.</p>
+<p class="sub">Last updated: 1 December 2026 · Applies to ZeroPlayer for Android, ZeroPlayer for Windows, the Web Player and this website.</p>
 
 <div class="tldr"><h2>In short</h2><ul>
 <li><b>No account with us, no ads, no analytics, no trackers.</b> We don't sell or share your data, and we don't build profiles.</li>
@@ -115,6 +116,7 @@ td{color:#c7c7cc}
 <li>If you sign in to YouTube Music: your session cookies, kept only on your phone and sent only to Google.</li>
 <li>If you add them: your ListenBrainz token, AudD key or Discord session, kept only on your device.</li>
 <li>Sessions, tokens and keys are <b>encrypted</b> with a key kept in Android's secure Keystore, and the app's data is excluded from cloud backups and device-to-device transfers.</li>
+<li>A <b>diagnostics log</b> with the app's latest errors (no searches, links or accounts). It only leaves the device if you send it yourself from Settings › About.</li>
 </ul>
 <p>Uninstalling the app, or clearing its data, deletes all of this.</p>
 
@@ -153,6 +155,8 @@ td{color:#c7c7cc}
 <li><b>Browser access</b>: a random token, a description of the browser (for example “Chrome on Windows”) so you can recognise it in the app, and when it was created and last used. Deleted after 90 days without use. You can revoke any browser from the app at any time.</li>
 <li><b>Relayed messages</b> (commands, the current song, the queue) are deleted after 2 minutes. The current playback state stays with the session, and artwork is cached for 24 hours.</li>
 <li><b>Anti-abuse counters</b> use a one-way hash of your IP address, never the address itself, and are deleted after 2 hours. Captchas are deleted after 10 minutes.</li>
+<li>To pair a browser you may be asked to confirm you're not a robot with <b>Cloudflare Turnstile</b>. Cloudflare checks signals from your browser to tell people from bots, without cookies for advertising, under <a href="https://www.cloudflare.com/turnstile-privacy-policy/">its privacy policy</a>. We only receive whether the check passed.</li>
+<li>A new browser only gets access once you <b>accept it on your phone</b>; while it waits, the relay keeps a random ID and the browser description for up to 10 minutes.</li>
 </ul>
 <p><b>In your browser</b>, the Web Player saves your settings, access token, favourites, search history and a local play log (for “Stats”) in the browser's storage, plus one essential cookie (<code>zp_t</code>) to keep you signed in. There are no advertising or analytics cookies. Clearing the site's data in your browser deletes all of it.</p>
 <p>In <b>“This browser”</b> mode, music plays through YouTube's embedded player, so YouTube's terms and cookies apply. Lyrics are requested from LRCLIB.</p>
@@ -178,7 +182,7 @@ td{color:#c7c7cc}
 </article>
   <article class="doc" id="es" lang="es" hidden>
 <h1>Política de privacidad</h1>
-<p class="sub">Última actualización: 28 de noviembre de 2026 · Se aplica a ZeroPlayer para Android, ZeroPlayer para Windows, el Web Player y esta web.</p>
+<p class="sub">Última actualización: 1 de diciembre de 2026 · Se aplica a ZeroPlayer para Android, ZeroPlayer para Windows, el Web Player y esta web.</p>
 
 <div class="tldr"><h2>En resumen</h2><ul>
 <li><b>Sin cuentas nuestras, sin anuncios, sin analíticas ni rastreadores.</b> No vendemos ni compartimos tus datos, ni creamos perfiles.</li>
@@ -201,6 +205,7 @@ td{color:#c7c7cc}
 <li>Si entras en YouTube Music: las cookies de tu sesión, solo en tu móvil y solo se envían a Google.</li>
 <li>Si los añades: tu token de ListenBrainz, tu clave de AudD o tu sesión de Discord, solo en tu dispositivo.</li>
 <li>Las sesiones, tokens y claves se guardan <b>cifrados</b> con una clave del almacén seguro de Android, y los datos de la app no se copian a la nube ni a otro móvil.</li>
+<li>Un <b>registro de diagnóstico</b> con los últimos fallos de la app (sin búsquedas, enlaces ni cuentas). Solo sale del dispositivo si tú lo envías desde Ajustes › Acerca de.</li>
 </ul>
 <p>Al desinstalar la app o borrar sus datos, todo esto se elimina.</p>
 
@@ -239,6 +244,8 @@ td{color:#c7c7cc}
 <li>El <b>acceso de cada navegador</b>: un token aleatorio, una descripción del navegador (por ejemplo «Chrome en Windows») para que lo reconozcas en la app, y cuándo se creó y se usó por última vez. Se borra a los 90 días sin uso. Puedes quitar cualquier navegador desde la app cuando quieras.</li>
 <li>Los <b>mensajes que pasan</b> (órdenes, la canción actual, la cola) se borran a los 2 minutos. El estado de reproducción actual se guarda con la sesión, y las carátulas se guardan 24 horas.</li>
 <li>Los <b>contadores contra abusos</b> usan un resumen cifrado e irreversible de tu IP, nunca la dirección en sí, y se borran a las 2 horas. Los captchas se borran a los 10 minutos.</li>
+<li>Para emparejar un navegador puede que se te pida confirmar que no eres un robot con <b>Cloudflare Turnstile</b>. Cloudflare revisa señales de tu navegador para distinguir personas de bots, sin cookies de publicidad, según <a href="https://www.cloudflare.com/turnstile-privacy-policy/">su política de privacidad</a>. A nosotros solo nos llega si la comprobación se ha superado.</li>
+<li>Un navegador nuevo solo entra cuando <b>lo aceptas en tu móvil</b>; mientras espera, el servidor guarda un identificador aleatorio y la descripción del navegador durante 10 minutos como mucho.</li>
 </ul>
 <p><b>En tu navegador</b>, el Web Player guarda tus ajustes, el token de acceso, favoritos, búsquedas recientes y un registro local de lo que suena (para «Resumen») en el almacenamiento del navegador, y una cookie imprescindible (<code>zp_t</code>) para mantener la sesión. No hay cookies de publicidad ni de analítica. Si borras los datos del sitio en tu navegador, se elimina todo.</p>
 <p>En el modo <b>«Este navegador»</b>, la música suena con el reproductor integrado de YouTube, así que se aplican sus condiciones y sus cookies. Las letras se piden a LRCLIB.</p>
@@ -262,20 +269,377 @@ td{color:#c7c7cc}
 <h2>9. Cambios</h2>
 <p>Si esta política cambia, la nueva versión se publicará en esta página con una fecha nueva.</p>
 </article>
+  <article class="doc" id="pt" lang="pt" hidden>
+<h1>Política de privacidade</h1>
+<p class="sub">Última atualização: 1 de dezembro de 2026 · Aplica-se ao ZeroPlayer para Android, ao ZeroPlayer para Windows, ao Web Player e a este site.</p>
+
+<div class="tldr"><h2>Em resumo</h2><ul>
+<li><b>Sem conta connosco, sem anúncios, sem estatísticas, sem rastreadores.</b> Não vendemos nem partilhamos os teus dados e não criamos perfis.</li>
+<li><b>Os teus dados ficam no teu dispositivo:</b> a tua biblioteca, histórico, resumo, listas e definições nunca saem dele, a não ser que uses uma função que precise de internet.</li>
+<li><b>Os comandos de voz, as legendas automáticas e as traduções são processados no teu telemóvel.</b></li>
+<li>As funções online falam diretamente com o serviço que usas (YouTube, letras, reconhecimento de músicas…). Cada uma está indicada abaixo.</li>
+<li>O único servidor que gerimos é o <b>relé do Web Player</b>, e guarda apenas o necessário para ligar o teu telemóvel e o teu navegador, durante um tempo limitado.</li>
+<li><b>Enviar para o ZeroPlayer TV</b> (Android TV, Google TV, Fire TV) acontece só dentro da tua Wi-Fi: o telemóvel diz à TV o que reproduzir e, para ficheiros do telemóvel, serve-os só a essa TV com um endereço secreto. Nada passa pelos nossos servidores. A TV pergunta antes de aceitar um telemóvel novo e só guarda o seu nome e um identificador aleatório.</li>
+<li>O ZeroPlayer é <b>código aberto</b> (GPL-3.0), por isso qualquer pessoa pode verificar tudo isto no <a href="https://github.com/Xito-Development/ZeroPlayer">código-fonte</a>.</li>
+</ul></div>
+
+<h2>1. Quem somos</h2>
+<p>O ZeroPlayer é feito pela Xito Development, um programador independente. Para qualquer dúvida sobre privacidade, abre um pedido em <a href="https://github.com/Xito-Development/ZeroPlayer/issues">github.com/Xito-Development/ZeroPlayer/issues</a>.</p>
+
+<h2>2. Dados guardados só no teu dispositivo</h2>
+<ul>
+<li>O índice dos teus vídeos e música, posições de reprodução, favoritos, listas e fila.</li>
+<li>O histórico de audição e «O teu resumo» (o que tocou e quando).</li>
+<li>Definições, descargas e modelos de voz e de tradução.</li>
+<li>Se entrares no YouTube Music: os cookies da tua sessão, guardados só no teu telemóvel e enviados só à Google.</li>
+<li>Se os adicionares: o teu token do ListenBrainz, a chave da AudD ou a sessão do Discord, guardados só no teu dispositivo.</li>
+<li>Sessões, tokens e chaves são <b>cifrados</b> com uma chave guardada no Keystore seguro do Android, e os dados da app ficam fora das cópias na nuvem e das transferências entre dispositivos.</li>
+<li>Um <b>registo de diagnóstico</b> com as últimas falhas da app (sem pesquisas, links nem contas). Só sai do dispositivo se tu o enviares a partir de Definições › Acerca de.</li>
+</ul>
+<p>Desinstalar a app, ou apagar os seus dados, elimina tudo isto.</p>
+
+<h2>3. Processado no teu dispositivo</h2>
+<ul>
+<li>O <b>assistente de voz e as legendas automáticas</b> usam um modelo de voz offline (Vosk). A tua voz e o som do vídeo não são enviados para lado nenhum.</li>
+<li>As <b>traduções</b> de letras e legendas usam o Google ML Kit no dispositivo.</li>
+<li>O <b>reconhecimento de músicas</b> cria uma impressão digital do áudio no telemóvel (vê abaixo o que se envia).</li>
+</ul>
+
+<h2>4. Serviços online que a app usa</h2>
+<p>Só são contactados quando usas a função correspondente. Como qualquer site, cada serviço pode ver o teu endereço IP e aplica a sua própria política de privacidade.</p>
+<table>
+<tr><th>Serviço</th><th>Quando</th><th>O que se envia</th></tr>
+<tr><td>YouTube e YouTube Music (Google)</td><td>Navegar, pesquisar e reproduzir música e vídeos online</td><td>As tuas pesquisas e os identificadores do que reproduzes. Se entraste na conta, a tua sessão, para veres a tua biblioteca.</td></tr>
+<tr><td>Sites que abres (através do yt-dlp)</td><td>Reproduzir ou descarregar um link</td><td>O link que abriste.</td></tr>
+<tr><td>Letras: LRCLIB e outros fornecedores</td><td>Mostrar letras</td><td>Título, artista, álbum e duração da música.</td></tr>
+<tr><td>Shazam</td><td>«Que música é?»</td><td>Uma impressão digital do áudio (não a gravação).</td></tr>
+<tr><td>AudD</td><td>Só se adicionares a tua própria chave</td><td>Uns segundos de áudio.</td></tr>
+<tr><td>SponsorBlock</td><td>Saltar patrocínios em vídeos do YouTube (API oficial, <a href="https://sponsor.ajay.app/">sponsor.ajay.app</a>)</td><td>Só os 4 primeiros caracteres de um código calculado a partir do identificador do vídeo (SHA-256), não o identificador. O servidor responde por todos os vídeos que começam igual e a app escolhe o teu.</td></tr>
+<tr><td>ListenBrainz</td><td>Só se ativares o scrobbling</td><td>O que ouves, com o teu token.</td></tr>
+<tr><td>Discord</td><td>Só se ativares o estado no Discord</td><td>A música ou vídeo que estás a reproduzir, mostrado no teu estado.</td></tr>
+<tr><td>Spotify</td><td>Só quando clonas uma lista do Spotify</td><td>O link da lista.</td></tr>
+<tr><td>song.link</td><td>Só quando partilhas uma música</td><td>O link da música.</td></tr>
+<tr><td>Listas de TV e rádio (iptv-org, TDTChannels)</td><td>TV e rádio em direto</td><td>Nada pessoal: descarregam-se as listas de canais.</td></tr>
+<tr><td>Descarga de modelos (alphacephei.com, Google ML Kit)</td><td>A primeira vez que usas voz, legendas automáticas ou tradução</td><td>Nada pessoal: descarregam-se os modelos.</td></tr>
+<tr><td>GitHub</td><td>Procurar e descarregar atualizações</td><td>Nada pessoal: pede-se a última versão.</td></tr>
+<tr><td>Dispositivos Chromecast e DLNA</td><td>Transmitir</td><td>Fica na tua rede local.</td></tr>
+</table>
+
+<h2>5. Web Player</h2>
+<p><b>Mesma Wi-Fi:</b> o teu navegador fala diretamente com o teu telemóvel, protegido por um PIN. Nada passa pelos nossos servidores.</p>
+<p><b>Acesso remoto</b> (zeroplayer.pages.dev, alojado na Cloudflare) retransmite mensagens entre o teu telemóvel e o teu navegador. Para isso guarda:</p>
+<ul>
+<li>Uma <b>sessão do dispositivo</b>: um identificador aleatório, o nome do telemóvel que escolhes, um código de emparelhamento cifrado e quando foi visto pela última vez. Apagada após 60 dias sem uso.</li>
+<li><b>Acesso do navegador</b>: um token aleatório, uma descrição do navegador (por exemplo «Chrome no Windows») para o reconheceres na app, e quando foi criado e usado pela última vez. Apagado após 90 dias sem uso. Podes retirar o acesso a qualquer navegador a partir da app quando quiseres.</li>
+<li>As <b>mensagens retransmitidas</b> (ordens, a música atual, a fila) são apagadas após 2 minutos. O estado atual da reprodução fica com a sessão e as capas ficam em cache durante 24 horas.</li>
+<li>Os <b>contadores contra abusos</b> usam um resumo cifrado e irreversível do teu IP, nunca o endereço em si, e são apagados após 2 horas. Os captchas são apagados após 10 minutos.</li>
+<li>Para emparelhar um navegador pode ser-te pedido que confirmes que não és um robô com o <b>Cloudflare Turnstile</b>. A Cloudflare verifica sinais do teu navegador para distinguir pessoas de bots, sem cookies de publicidade, segundo <a href="https://www.cloudflare.com/turnstile-privacy-policy/">a sua política de privacidade</a>. A nós só nos chega se a verificação foi superada.</li>
+<li>Um navegador novo só entra quando <b>o aceitas no teu telemóvel</b>; enquanto espera, o servidor guarda um identificador aleatório e a descrição do navegador durante 10 minutos no máximo.</li>
+</ul>
+<p><b>No teu navegador</b>, o Web Player guarda as tuas definições, o token de acesso, favoritos, histórico de pesquisa e um registo local do que tocou (para o «Resumo») no armazenamento do navegador, além de um cookie essencial (<code>zp_t</code>) para manter a sessão. Não há cookies de publicidade nem de estatísticas. Apagar os dados do site no navegador elimina tudo.</p>
+<p>No modo <b>«Este navegador»</b>, a música toca através do leitor incorporado do YouTube, por isso aplicam-se os termos e cookies do YouTube. As letras são pedidas ao LRCLIB.</p>
+
+<h2>6. Este site</h2>
+<p>Este site está alojado no Cloudflare Pages, que pode tratar dados técnicos como o teu endereço IP para servir o site e protegê-lo. As fontes carregam-se do Google Fonts e a página de descargas pede ao GitHub o tamanho dos ficheiros. Não há estatísticas nem cookies de rastreio.</p>
+
+<h2>7. Permissões do Android</h2>
+<ul>
+<li><b>Multimédia e armazenamento:</b> para encontrar e reproduzir os teus vídeos e música.</li>
+<li><b>Microfone</b> (opcional): só para o assistente de voz e o reconhecimento de músicas.</li>
+<li><b>Notificações:</b> controlos de reprodução e progresso das descargas.</li>
+<li><b>Instalar apps:</b> só para instalar atualizações, e confirmas cada uma.</li>
+<li><b>Bluetooth, dispositivos próximos e rede:</b> transmitir, reconhecer o Bluetooth do teu carro, o Web Player e pastas partilhadas na rede local.</li>
+<li><b>Definir toque</b> (opcional): só quando defines uma música como toque.</li>
+</ul>
+
+<h2>8. Menores</h2>
+<p>O ZeroPlayer não se destina a menores de 13 anos e não recolhemos dados de ninguém de forma consciente.</p>
+
+<h2>9. Alterações</h2>
+<p>Se esta política mudar, a nova versão será publicada nesta página com uma data nova.</p>
+</article>
+  <article class="doc" id="fr" lang="fr" hidden>
+<h1>Politique de confidentialité</h1>
+<p class="sub">Dernière mise à jour : 1er décembre 2026 · S’applique à ZeroPlayer pour Android, ZeroPlayer pour Windows, au Web Player et à ce site.</p>
+
+<div class="tldr"><h2>En bref</h2><ul>
+<li><b>Pas de compte chez nous, pas de pub, pas de statistiques, pas de traceurs.</b> Nous ne vendons ni ne partageons tes données, et nous ne créons pas de profils.</li>
+<li><b>Tes données restent sur ton appareil :</b> ta bibliothèque, ton historique, ton bilan, tes playlists et tes réglages ne le quittent jamais, sauf si tu utilises une fonction qui a besoin d’internet.</li>
+<li><b>Les commandes vocales, les sous-titres automatiques et les traductions sont traités sur ton téléphone.</b></li>
+<li>Les fonctions en ligne parlent directement au service que tu utilises (YouTube, paroles, reconnaissance de titres…). Chacune est détaillée ci-dessous.</li>
+<li>Le seul serveur que nous gérons est le <b>relais du Web Player</b>, et il ne garde que le nécessaire pour relier ton téléphone et ton navigateur, pendant une durée limitée.</li>
+<li><b>L’envoi vers ZeroPlayer TV</b> (Android TV, Google TV, Fire TV) se fait uniquement dans ton Wi-Fi : le téléphone dit à la télé quoi lire et, pour les fichiers du téléphone, ne les sert qu’à cette télé via une adresse secrète. Rien ne passe par nos serveurs. La télé demande avant d’accepter un nouveau téléphone et ne retient que son nom et un identifiant aléatoire.</li>
+<li>ZeroPlayer est <b>open source</b> (GPL-3.0) : tout le monde peut vérifier tout cela dans le <a href="https://github.com/Xito-Development/ZeroPlayer">code source</a>.</li>
+</ul></div>
+
+<h2>1. Qui sommes-nous</h2>
+<p>ZeroPlayer est développé par Xito Development, un développeur indépendant. Pour toute question de confidentialité, ouvre un ticket sur <a href="https://github.com/Xito-Development/ZeroPlayer/issues">github.com/Xito-Development/ZeroPlayer/issues</a>.</p>
+
+<h2>2. Données stockées uniquement sur ton appareil</h2>
+<ul>
+<li>L’index de tes vidéos et de ta musique, les positions de lecture, les favoris, les playlists et la file d’attente.</li>
+<li>L’historique d’écoute et « Ton bilan » (ce qui a été lu et quand).</li>
+<li>Les réglages, les téléchargements et les modèles de voix et de traduction.</li>
+<li>Si tu te connectes à YouTube Music : les cookies de ta session, conservés uniquement sur ton téléphone et envoyés uniquement à Google.</li>
+<li>Si tu les ajoutes : ton jeton ListenBrainz, ta clé AudD ou ta session Discord, conservés uniquement sur ton appareil.</li>
+<li>Les sessions, jetons et clés sont <b>chiffrés</b> avec une clé conservée dans le Keystore sécurisé d’Android, et les données de l’app sont exclues des sauvegardes dans le cloud et des transferts entre appareils.</li>
+<li>Un <b>journal de diagnostic</b> avec les dernières erreurs de l’app (sans recherches, liens ni comptes). Il ne quitte l’appareil que si tu l’envoies toi-même depuis Réglages › À propos.</li>
+</ul>
+<p>Désinstaller l’app, ou effacer ses données, supprime tout cela.</p>
+
+<h2>3. Traité sur ton appareil</h2>
+<ul>
+<li>L’<b>assistant vocal et les sous-titres automatiques</b> utilisent un modèle vocal hors ligne (Vosk). Ta voix et le son de la vidéo ne sont envoyés nulle part.</li>
+<li>Les <b>traductions</b> des paroles et des sous-titres utilisent Google ML Kit sur l’appareil.</li>
+<li>La <b>reconnaissance de titres</b> crée une empreinte audio sur le téléphone (voir ci-dessous ce qui est envoyé).</li>
+</ul>
+
+<h2>4. Services en ligne utilisés par l’app</h2>
+<p>Ils ne sont contactés que lorsque tu utilises la fonction correspondante. Comme n’importe quel site, chaque service peut voir ton adresse IP et applique sa propre politique de confidentialité.</p>
+<table>
+<tr><th>Service</th><th>Quand</th><th>Ce qui est envoyé</th></tr>
+<tr><td>YouTube et YouTube Music (Google)</td><td>Parcourir, chercher et lire de la musique et des vidéos en ligne</td><td>Tes recherches et les identifiants de ce que tu lis. Si tu t’es connecté, ta session, pour voir ta propre bibliothèque.</td></tr>
+<tr><td>Sites que tu ouvres (via yt-dlp)</td><td>Lire ou télécharger un lien</td><td>Le lien que tu as ouvert.</td></tr>
+<tr><td>Paroles : LRCLIB et d’autres fournisseurs</td><td>Afficher les paroles</td><td>Titre, artiste, album et durée du morceau.</td></tr>
+<tr><td>Shazam</td><td>« Quel est ce titre ? »</td><td>Une empreinte audio (pas l’enregistrement).</td></tr>
+<tr><td>AudD</td><td>Seulement si tu ajoutes ta propre clé</td><td>Quelques secondes d’audio.</td></tr>
+<tr><td>SponsorBlock</td><td>Sauter les sponsors dans les vidéos YouTube (API officielle, <a href="https://sponsor.ajay.app/">sponsor.ajay.app</a>)</td><td>Seulement les 4 premiers caractères d’un code calculé à partir de l’identifiant de la vidéo (SHA-256), pas l’identifiant lui-même. Le serveur répond pour toutes les vidéos qui commencent pareil et l’app choisit la tienne.</td></tr>
+<tr><td>ListenBrainz</td><td>Seulement si tu actives le scrobbling</td><td>Ce que tu écoutes, avec ton jeton.</td></tr>
+<tr><td>Discord</td><td>Seulement si tu actives le statut Discord</td><td>Le titre ou la vidéo en cours, affiché dans ton statut.</td></tr>
+<tr><td>Spotify</td><td>Seulement quand tu clones une playlist Spotify</td><td>Le lien de la playlist.</td></tr>
+<tr><td>song.link</td><td>Seulement quand tu partages un titre</td><td>Le lien du titre.</td></tr>
+<tr><td>Listes TV et radio (iptv-org, TDTChannels)</td><td>TV et radio en direct</td><td>Rien de personnel : les listes de chaînes sont téléchargées.</td></tr>
+<tr><td>Téléchargement de modèles (alphacephei.com, Google ML Kit)</td><td>La première fois que tu utilises la voix, les sous-titres automatiques ou la traduction</td><td>Rien de personnel : les modèles sont téléchargés.</td></tr>
+<tr><td>GitHub</td><td>Rechercher et télécharger les mises à jour</td><td>Rien de personnel : la dernière version est demandée.</td></tr>
+<tr><td>Appareils Chromecast et DLNA</td><td>Diffusion</td><td>Reste sur ton réseau local.</td></tr>
+</table>
+
+<h2>5. Web Player</h2>
+<p><b>Même Wi-Fi :</b> ton navigateur parle directement à ton téléphone, protégé par un PIN. Rien ne passe par nos serveurs.</p>
+<p><b>L’accès à distance</b> (zeroplayer.pages.dev, hébergé chez Cloudflare) relaie les messages entre ton téléphone et ton navigateur. Pour cela, il conserve :</p>
+<ul>
+<li>Une <b>session d’appareil</b> : un identifiant aléatoire, le nom de téléphone que tu choisis, un code d’association chiffré et la date de dernière connexion. Supprimée après 60 jours sans utilisation.</li>
+<li>L’<b>accès du navigateur</b> : un jeton aléatoire, une description du navigateur (par exemple « Chrome sur Windows ») pour que tu le reconnaisses dans l’app, et ses dates de création et de dernière utilisation. Supprimé après 90 jours sans utilisation. Tu peux révoquer n’importe quel navigateur depuis l’app à tout moment.</li>
+<li>Les <b>messages relayés</b> (commandes, titre en cours, file d’attente) sont supprimés après 2 minutes. L’état de lecture actuel reste avec la session, et les pochettes sont gardées en cache 24 heures.</li>
+<li>Les <b>compteurs anti-abus</b> utilisent une empreinte irréversible de ton adresse IP, jamais l’adresse elle-même, et sont supprimés après 2 heures. Les captchas sont supprimés après 10 minutes.</li>
+<li>Pour associer un navigateur, on peut te demander de confirmer que tu n’es pas un robot avec <b>Cloudflare Turnstile</b>. Cloudflare analyse des signaux de ton navigateur pour distinguer les personnes des robots, sans cookies publicitaires, selon <a href="https://www.cloudflare.com/turnstile-privacy-policy/">sa politique de confidentialité</a>. Nous recevons seulement le résultat de la vérification.</li>
+<li>Un nouveau navigateur n’obtient l’accès qu’une fois que <b>tu l’acceptes sur ton téléphone</b> ; pendant l’attente, le relais garde un identifiant aléatoire et la description du navigateur 10 minutes au plus.</li>
+</ul>
+<p><b>Dans ton navigateur</b>, le Web Player enregistre tes réglages, ton jeton d’accès, tes favoris, ton historique de recherche et un journal local d’écoute (pour le « Bilan ») dans le stockage du navigateur, ainsi qu’un cookie essentiel (<code>zp_t</code>) pour rester connecté. Il n’y a aucun cookie publicitaire ni de statistiques. Effacer les données du site dans ton navigateur supprime tout.</p>
+<p>En mode <b>« Ce navigateur »</b>, la musique est lue via le lecteur intégré de YouTube : les conditions et cookies de YouTube s’appliquent. Les paroles sont demandées à LRCLIB.</p>
+
+<h2>6. Ce site</h2>
+<p>Ce site est hébergé sur Cloudflare Pages, qui peut traiter des données techniques comme ton adresse IP pour diffuser et protéger le site. Les polices sont chargées depuis Google Fonts et la page de téléchargement demande à GitHub la taille des fichiers. Il n’y a ni statistiques ni cookies de suivi.</p>
+
+<h2>7. Autorisations Android</h2>
+<ul>
+<li><b>Médias et stockage :</b> pour trouver et lire tes vidéos et ta musique.</li>
+<li><b>Micro</b> (facultatif) : uniquement pour l’assistant vocal et la reconnaissance de titres.</li>
+<li><b>Notifications :</b> commandes de lecture et progression des téléchargements.</li>
+<li><b>Installer des apps :</b> uniquement pour installer les mises à jour, que tu confirmes une par une.</li>
+<li><b>Bluetooth, appareils à proximité et réseau :</b> diffusion, reconnaissance du Bluetooth de ta voiture, Web Player et partages sur le réseau local.</li>
+<li><b>Réglage de la sonnerie</b> (facultatif) : uniquement quand tu définis un titre comme sonnerie.</li>
+</ul>
+
+<h2>8. Enfants</h2>
+<p>ZeroPlayer ne s’adresse pas aux enfants de moins de 13 ans et nous ne collectons sciemment de données sur personne.</p>
+
+<h2>9. Modifications</h2>
+<p>Si cette politique change, la nouvelle version sera publiée sur cette page avec une nouvelle date.</p>
+</article>
+  <article class="doc" id="de" lang="de" hidden>
+<h1>Datenschutzerklärung</h1>
+<p class="sub">Zuletzt aktualisiert: 1. Dezember 2026 · Gilt für ZeroPlayer für Android, ZeroPlayer für Windows, den Web Player und diese Website.</p>
+
+<div class="tldr"><h2>Kurz gesagt</h2><ul>
+<li><b>Kein Konto bei uns, keine Werbung, keine Analyse, keine Tracker.</b> Wir verkaufen oder teilen deine Daten nicht und erstellen keine Profile.</li>
+<li><b>Deine Daten bleiben auf deinem Gerät:</b> Mediathek, Verlauf, Statistik, Playlists und Einstellungen verlassen es nie, außer du nutzt eine Funktion, die Internet braucht.</li>
+<li><b>Sprachbefehle, automatische Untertitel und Übersetzungen werden auf deinem Handy verarbeitet.</b></li>
+<li>Online-Funktionen sprechen direkt mit dem Dienst, den du nutzt (YouTube, Songtexte, Songerkennung …). Jede ist unten aufgeführt.</li>
+<li>Der einzige Server, den wir betreiben, ist das <b>Web-Player-Relay</b>, und es speichert nur, was nötig ist, um dein Handy und deinen Browser zu verbinden – für begrenzte Zeit.</li>
+<li><b>Das Senden an ZeroPlayer TV</b> (Android TV, Google TV, Fire TV) geschieht nur in deinem WLAN: Das Handy sagt dem Fernseher, was er abspielen soll, und stellt Dateien vom Handy nur diesem Fernseher über eine geheime Adresse bereit. Nichts läuft über unsere Server. Der Fernseher fragt, bevor er ein neues Handy annimmt, und merkt sich nur dessen Namen und eine zufällige ID.</li>
+<li>ZeroPlayer ist <b>Open Source</b> (GPL-3.0), daher kann jeder all das im <a href="https://github.com/Xito-Development/ZeroPlayer">Quellcode</a> überprüfen.</li>
+</ul></div>
+
+<h2>1. Wer wir sind</h2>
+<p>ZeroPlayer wird von Xito Development entwickelt, einem unabhängigen Entwickler. Bei Fragen zum Datenschutz eröffne ein Issue unter <a href="https://github.com/Xito-Development/ZeroPlayer/issues">github.com/Xito-Development/ZeroPlayer/issues</a>.</p>
+
+<h2>2. Nur auf deinem Gerät gespeicherte Daten</h2>
+<ul>
+<li>Der Index deiner Videos und Musik, Wiedergabepositionen, Favoriten, Playlists und Warteschlange.</li>
+<li>Hörverlauf und „Deine Statistik“ (was wann lief).</li>
+<li>Einstellungen, Downloads sowie Sprach- und Übersetzungsmodelle.</li>
+<li>Wenn du dich bei YouTube Music anmeldest: deine Sitzungs-Cookies, nur auf deinem Handy gespeichert und nur an Google gesendet.</li>
+<li>Wenn du sie hinzufügst: dein ListenBrainz-Token, dein AudD-Schlüssel oder deine Discord-Sitzung, nur auf deinem Gerät gespeichert.</li>
+<li>Sitzungen, Tokens und Schlüssel werden mit einem Schlüssel aus dem sicheren Android-Keystore <b>verschlüsselt</b>, und die App-Daten sind von Cloud-Backups und Geräteübertragungen ausgeschlossen.</li>
+<li>Ein <b>Diagnoseprotokoll</b> mit den letzten Fehlern der App (ohne Suchen, Links oder Konten). Es verlässt das Gerät nur, wenn du es selbst unter Einstellungen › Info sendest.</li>
+</ul>
+<p>Wenn du die App deinstallierst oder ihre Daten löschst, wird all das gelöscht.</p>
+
+<h2>3. Auf deinem Gerät verarbeitet</h2>
+<ul>
+<li><b>Sprachassistent und automatische Untertitel</b> nutzen ein Offline-Sprachmodell (Vosk). Deine Stimme und der Ton des Videos werden nirgendwohin gesendet.</li>
+<li><b>Übersetzungen</b> von Songtexten und Untertiteln nutzen Google ML Kit auf dem Gerät.</li>
+<li>Die <b>Songerkennung</b> erstellt einen Audio-Fingerabdruck auf dem Handy (was gesendet wird, siehe unten).</li>
+</ul>
+
+<h2>4. Online-Dienste, die die App nutzt</h2>
+<p>Sie werden nur kontaktiert, wenn du die jeweilige Funktion nutzt. Wie jede Website kann jeder Dienst deine IP-Adresse sehen und wendet seine eigene Datenschutzerklärung an.</p>
+<table>
+<tr><th>Dienst</th><th>Wann</th><th>Was gesendet wird</th></tr>
+<tr><td>YouTube und YouTube Music (Google)</td><td>Online-Musik und -Videos durchsuchen und abspielen</td><td>Deine Suchanfragen und die IDs dessen, was du abspielst. Wenn du angemeldet bist, deine Sitzung, damit du deine eigene Mediathek siehst.</td></tr>
+<tr><td>Websites, die du öffnest (über yt-dlp)</td><td>Einen Link abspielen oder herunterladen</td><td>Der Link, den du geöffnet hast.</td></tr>
+<tr><td>Songtexte: LRCLIB und andere Anbieter</td><td>Songtexte anzeigen</td><td>Titel, Künstler, Album und Dauer des Songs.</td></tr>
+<tr><td>Shazam</td><td>„Welcher Song ist das?“</td><td>Ein Audio-Fingerabdruck (nicht die Aufnahme).</td></tr>
+<tr><td>AudD</td><td>Nur wenn du einen eigenen Schlüssel hinzufügst</td><td>Ein paar Sekunden Audio.</td></tr>
+<tr><td>SponsorBlock</td><td>Sponsoren in YouTube-Videos überspringen (offizielle API, <a href="https://sponsor.ajay.app/">sponsor.ajay.app</a>)</td><td>Nur die ersten 4 Zeichen eines aus der Video-ID berechneten Codes (SHA-256), nicht die ID selbst. Der Server antwortet für alle Videos, die gleich beginnen, und die App wählt deins aus.</td></tr>
+<tr><td>ListenBrainz</td><td>Nur wenn du Scrobbling einschaltest</td><td>Was du hörst, mit deinem Token.</td></tr>
+<tr><td>Discord</td><td>Nur wenn du den Discord-Status einschaltest</td><td>Der Song oder das Video, das gerade läuft, in deinem Status.</td></tr>
+<tr><td>Spotify</td><td>Nur wenn du eine Spotify-Playlist klonst</td><td>Der Link zur Playlist.</td></tr>
+<tr><td>song.link</td><td>Nur wenn du einen Song teilst</td><td>Der Link zum Song.</td></tr>
+<tr><td>TV- und Radiolisten (iptv-org, TDTChannels)</td><td>Live-TV und Radio</td><td>Nichts Persönliches: Die Senderlisten werden heruntergeladen.</td></tr>
+<tr><td>Modell-Downloads (alphacephei.com, Google ML Kit)</td><td>Beim ersten Nutzen von Sprache, automatischen Untertiteln oder Übersetzung</td><td>Nichts Persönliches: Die Modelle werden heruntergeladen.</td></tr>
+<tr><td>GitHub</td><td>Nach Updates suchen und sie herunterladen</td><td>Nichts Persönliches: Die neueste Version wird abgefragt.</td></tr>
+<tr><td>Chromecast- und DLNA-Geräte</td><td>Streamen</td><td>Bleibt in deinem lokalen Netzwerk.</td></tr>
+</table>
+
+<h2>5. Web Player</h2>
+<p><b>Gleiches WLAN:</b> Dein Browser spricht direkt mit deinem Handy, geschützt durch eine PIN. Nichts läuft über unsere Server.</p>
+<p><b>Fernzugriff</b> (zeroplayer.pages.dev, gehostet bei Cloudflare) leitet Nachrichten zwischen deinem Handy und deinem Browser weiter. Dafür speichert er:</p>
+<ul>
+<li>Eine <b>Gerätesitzung</b>: eine zufällige ID, den von dir gewählten Handynamen, einen verschlüsselten Kopplungscode und wann es zuletzt online war. Wird nach 60 Tagen ohne Nutzung gelöscht.</li>
+<li><b>Browserzugriff</b>: ein zufälliges Token, eine Beschreibung des Browsers (zum Beispiel „Chrome unter Windows“), damit du ihn in der App erkennst, sowie wann er erstellt und zuletzt genutzt wurde. Wird nach 90 Tagen ohne Nutzung gelöscht. Du kannst jedem Browser jederzeit in der App den Zugriff entziehen.</li>
+<li><b>Weitergeleitete Nachrichten</b> (Befehle, der aktuelle Song, die Warteschlange) werden nach 2 Minuten gelöscht. Der aktuelle Wiedergabestatus bleibt bei der Sitzung, und Cover werden 24 Stunden zwischengespeichert.</li>
+<li><b>Zähler gegen Missbrauch</b> nutzen einen nicht umkehrbaren Hash deiner IP-Adresse, nie die Adresse selbst, und werden nach 2 Stunden gelöscht. Captchas werden nach 10 Minuten gelöscht.</li>
+<li>Zum Koppeln eines Browsers wirst du eventuell gebeten, mit <b>Cloudflare Turnstile</b> zu bestätigen, dass du kein Roboter bist. Cloudflare prüft Signale deines Browsers, um Menschen von Bots zu unterscheiden, ohne Werbe-Cookies, gemäß <a href="https://www.cloudflare.com/turnstile-privacy-policy/">seiner Datenschutzerklärung</a>. Wir erhalten nur, ob die Prüfung bestanden wurde.</li>
+<li>Ein neuer Browser erhält erst Zugriff, wenn <b>du ihn auf deinem Handy akzeptierst</b>; während er wartet, speichert das Relay höchstens 10 Minuten lang eine zufällige ID und die Beschreibung des Browsers.</li>
+</ul>
+<p><b>In deinem Browser</b> speichert der Web Player deine Einstellungen, dein Zugriffstoken, Favoriten, Suchverlauf und ein lokales Wiedergabeprotokoll (für die „Statistik“) im Browserspeicher, dazu ein notwendiges Cookie (<code>zp_t</code>), damit du angemeldet bleibst. Es gibt keine Werbe- oder Analyse-Cookies. Wenn du die Websitedaten im Browser löschst, ist alles weg.</p>
+<p>Im Modus <b>„Dieser Browser“</b> läuft die Musik über den eingebetteten Player von YouTube, daher gelten die Bedingungen und Cookies von YouTube. Songtexte werden bei LRCLIB abgefragt.</p>
+
+<h2>6. Diese Website</h2>
+<p>Diese Website wird bei Cloudflare Pages gehostet, das technische Daten wie deine IP-Adresse verarbeiten kann, um die Website auszuliefern und zu schützen. Schriften werden von Google Fonts geladen, und die Download-Seite fragt GitHub nach den Dateigrößen. Es gibt keine Analyse und keine Tracking-Cookies.</p>
+
+<h2>7. Android-Berechtigungen</h2>
+<ul>
+<li><b>Medien und Speicher:</b> um deine Videos und Musik zu finden und abzuspielen.</li>
+<li><b>Mikrofon</b> (optional): nur für den Sprachassistenten und die Songerkennung.</li>
+<li><b>Benachrichtigungen:</b> Wiedergabesteuerung und Download-Fortschritt.</li>
+<li><b>Apps installieren:</b> nur um Updates zu installieren, und du bestätigst jedes einzeln.</li>
+<li><b>Bluetooth, Geräte in der Nähe und Netzwerk:</b> Streamen, Erkennen des Bluetooth im Auto, der Web Player und Freigaben im lokalen Netzwerk.</li>
+<li><b>Klingelton festlegen</b> (optional): nur wenn du einen Song als Klingelton einstellst.</li>
+</ul>
+
+<h2>8. Kinder</h2>
+<p>ZeroPlayer richtet sich nicht an Kinder unter 13 Jahren, und wir erheben wissentlich von niemandem Daten.</p>
+
+<h2>9. Änderungen</h2>
+<p>Ändert sich diese Erklärung, wird die neue Version mit neuem Datum auf dieser Seite veröffentlicht.</p>
+</article>
+  <article class="doc" id="it" lang="it" hidden>
+<h1>Informativa sulla privacy</h1>
+<p class="sub">Ultimo aggiornamento: 1 dicembre 2026 · Si applica a ZeroPlayer per Android, ZeroPlayer per Windows, al Web Player e a questo sito.</p>
+
+<div class="tldr"><h2>In breve</h2><ul>
+<li><b>Nessun account da noi, nessuna pubblicità, nessuna analisi, nessun tracker.</b> Non vendiamo né condividiamo i tuoi dati e non creiamo profili.</li>
+<li><b>I tuoi dati restano sul tuo dispositivo:</b> libreria, cronologia, riepilogo, playlist e impostazioni non lo lasciano mai, a meno che tu non usi una funzione che richiede internet.</li>
+<li><b>Comandi vocali, sottotitoli automatici e traduzioni vengono elaborati sul tuo telefono.</b></li>
+<li>Le funzioni online parlano direttamente con il servizio che usi (YouTube, testi, riconoscimento brani…). Ognuna è elencata qui sotto.</li>
+<li>L’unico server che gestiamo è il <b>relay del Web Player</b>, che conserva solo ciò che serve per collegare il tuo telefono e il tuo browser, per un tempo limitato.</li>
+<li><b>L’invio a ZeroPlayer TV</b> (Android TV, Google TV, Fire TV) avviene solo nella tua Wi-Fi: il telefono dice alla TV cosa riprodurre e, per i file del telefono, li fornisce solo a quella TV tramite un indirizzo segreto. Niente passa dai nostri server. La TV chiede prima di accettare un nuovo telefono e ricorda solo il suo nome e un ID casuale.</li>
+<li>ZeroPlayer è <b>open source</b> (GPL-3.0), quindi chiunque può verificare tutto questo nel <a href="https://github.com/Xito-Development/ZeroPlayer">codice sorgente</a>.</li>
+</ul></div>
+
+<h2>1. Chi siamo</h2>
+<p>ZeroPlayer è sviluppato da Xito Development, uno sviluppatore indipendente. Per qualsiasi domanda sulla privacy, apri una segnalazione su <a href="https://github.com/Xito-Development/ZeroPlayer/issues">github.com/Xito-Development/ZeroPlayer/issues</a>.</p>
+
+<h2>2. Dati salvati solo sul tuo dispositivo</h2>
+<ul>
+<li>L’indice dei tuoi video e della tua musica, le posizioni di riproduzione, i preferiti, le playlist e la coda.</li>
+<li>La cronologia d’ascolto e «Il tuo riepilogo» (cosa è stato riprodotto e quando).</li>
+<li>Impostazioni, download e modelli vocali e di traduzione.</li>
+<li>Se accedi a YouTube Music: i cookie della tua sessione, conservati solo sul telefono e inviati solo a Google.</li>
+<li>Se li aggiungi: il tuo token ListenBrainz, la chiave AudD o la sessione Discord, conservati solo sul tuo dispositivo.</li>
+<li>Sessioni, token e chiavi sono <b>cifrati</b> con una chiave conservata nel Keystore sicuro di Android, e i dati dell’app sono esclusi dai backup nel cloud e dai trasferimenti tra dispositivi.</li>
+<li>Un <b>registro di diagnostica</b> con gli ultimi errori dell’app (senza ricerche, link né account). Esce dal dispositivo solo se lo invii tu da Impostazioni › Informazioni.</li>
+</ul>
+<p>Disinstallare l’app, o cancellarne i dati, elimina tutto questo.</p>
+
+<h2>3. Elaborato sul tuo dispositivo</h2>
+<ul>
+<li>L’<b>assistente vocale e i sottotitoli automatici</b> usano un modello vocale offline (Vosk). La tua voce e l’audio del video non vengono inviati da nessuna parte.</li>
+<li>Le <b>traduzioni</b> di testi e sottotitoli usano Google ML Kit sul dispositivo.</li>
+<li>Il <b>riconoscimento dei brani</b> crea un’impronta audio sul telefono (vedi sotto cosa viene inviato).</li>
+</ul>
+
+<h2>4. Servizi online usati dall’app</h2>
+<p>Vengono contattati solo quando usi la funzione relativa. Come qualsiasi sito, ogni servizio può vedere il tuo indirizzo IP e applica la propria informativa sulla privacy.</p>
+<table>
+<tr><th>Servizio</th><th>Quando</th><th>Cosa viene inviato</th></tr>
+<tr><td>YouTube e YouTube Music (Google)</td><td>Sfogliare, cercare e riprodurre musica e video online</td><td>Le tue ricerche e gli ID di ciò che riproduci. Se hai effettuato l’accesso, la tua sessione, per vedere la tua libreria.</td></tr>
+<tr><td>Siti che apri (tramite yt-dlp)</td><td>Riprodurre o scaricare un link</td><td>Il link che hai aperto.</td></tr>
+<tr><td>Testi: LRCLIB e altri fornitori</td><td>Mostrare i testi</td><td>Titolo, artista, album e durata del brano.</td></tr>
+<tr><td>Shazam</td><td>«Che brano è?»</td><td>Un’impronta audio (non la registrazione).</td></tr>
+<tr><td>AudD</td><td>Solo se aggiungi una tua chiave</td><td>Qualche secondo di audio.</td></tr>
+<tr><td>SponsorBlock</td><td>Saltare gli sponsor nei video di YouTube (API ufficiale, <a href="https://sponsor.ajay.app/">sponsor.ajay.app</a>)</td><td>Solo i primi 4 caratteri di un codice calcolato dall’ID del video (SHA-256), non l’ID stesso. Il server risponde per tutti i video che iniziano allo stesso modo e l’app sceglie il tuo.</td></tr>
+<tr><td>ListenBrainz</td><td>Solo se attivi lo scrobbling</td><td>Ciò che ascolti, con il tuo token.</td></tr>
+<tr><td>Discord</td><td>Solo se attivi lo stato di Discord</td><td>Il brano o video in riproduzione, mostrato nel tuo stato.</td></tr>
+<tr><td>Spotify</td><td>Solo quando cloni una playlist di Spotify</td><td>Il link della playlist.</td></tr>
+<tr><td>song.link</td><td>Solo quando condividi un brano</td><td>Il link del brano.</td></tr>
+<tr><td>Liste TV e radio (iptv-org, TDTChannels)</td><td>TV e radio in diretta</td><td>Niente di personale: vengono scaricate le liste dei canali.</td></tr>
+<tr><td>Download dei modelli (alphacephei.com, Google ML Kit)</td><td>La prima volta che usi voce, sottotitoli automatici o traduzione</td><td>Niente di personale: vengono scaricati i modelli.</td></tr>
+<tr><td>GitHub</td><td>Cercare e scaricare aggiornamenti</td><td>Niente di personale: viene chiesta l’ultima versione.</td></tr>
+<tr><td>Dispositivi Chromecast e DLNA</td><td>Trasmissione</td><td>Resta nella tua rete locale.</td></tr>
+</table>
+
+<h2>5. Web Player</h2>
+<p><b>Stessa Wi-Fi:</b> il tuo browser parla direttamente con il tuo telefono, protetto da un PIN. Niente passa dai nostri server.</p>
+<p><b>L’accesso remoto</b> (zeroplayer.pages.dev, ospitato su Cloudflare) inoltra i messaggi tra il tuo telefono e il tuo browser. Per farlo conserva:</p>
+<ul>
+<li>Una <b>sessione del dispositivo</b>: un ID casuale, il nome del telefono che scegli, un codice di abbinamento cifrato e quando è stato visto l’ultima volta. Eliminata dopo 60 giorni di inutilizzo.</li>
+<li>L’<b>accesso del browser</b>: un token casuale, una descrizione del browser (per esempio «Chrome su Windows») per riconoscerlo nell’app, e quando è stato creato e usato l’ultima volta. Eliminato dopo 90 giorni di inutilizzo. Puoi revocare qualsiasi browser dall’app in qualsiasi momento.</li>
+<li>I <b>messaggi inoltrati</b> (comandi, il brano attuale, la coda) vengono eliminati dopo 2 minuti. Lo stato di riproduzione attuale resta con la sessione e le copertine restano in cache per 24 ore.</li>
+<li>I <b>contatori anti-abuso</b> usano un’impronta irreversibile del tuo indirizzo IP, mai l’indirizzo stesso, e vengono eliminati dopo 2 ore. I captcha vengono eliminati dopo 10 minuti.</li>
+<li>Per abbinare un browser potrebbe esserti chiesto di confermare di non essere un robot con <b>Cloudflare Turnstile</b>. Cloudflare controlla segnali del tuo browser per distinguere persone e bot, senza cookie pubblicitari, secondo <a href="https://www.cloudflare.com/turnstile-privacy-policy/">la sua informativa sulla privacy</a>. A noi arriva solo se la verifica è stata superata.</li>
+<li>Un nuovo browser entra solo quando <b>lo accetti sul tuo telefono</b>; mentre aspetta, il relay conserva un ID casuale e la descrizione del browser per al massimo 10 minuti.</li>
+</ul>
+<p><b>Nel tuo browser</b>, il Web Player salva le tue impostazioni, il token di accesso, i preferiti, la cronologia delle ricerche e un registro locale di ciò che è stato riprodotto (per il «Riepilogo») nello spazio di archiviazione del browser, più un cookie essenziale (<code>zp_t</code>) per mantenere l’accesso. Non ci sono cookie pubblicitari né di analisi. Cancellare i dati del sito nel browser elimina tutto.</p>
+<p>In modalità <b>«Questo browser»</b>, la musica suona tramite il lettore incorporato di YouTube, quindi si applicano i termini e i cookie di YouTube. I testi vengono richiesti a LRCLIB.</p>
+
+<h2>6. Questo sito</h2>
+<p>Questo sito è ospitato su Cloudflare Pages, che può trattare dati tecnici come il tuo indirizzo IP per fornire e proteggere il sito. I caratteri vengono caricati da Google Fonts e la pagina di download chiede a GitHub la dimensione dei file. Non ci sono analisi né cookie di tracciamento.</p>
+
+<h2>7. Permessi di Android</h2>
+<ul>
+<li><b>Contenuti multimediali e archiviazione:</b> per trovare e riprodurre i tuoi video e la tua musica.</li>
+<li><b>Microfono</b> (facoltativo): solo per l’assistente vocale e il riconoscimento dei brani.</li>
+<li><b>Notifiche:</b> controlli di riproduzione e avanzamento dei download.</li>
+<li><b>Installare app:</b> solo per installare gli aggiornamenti, e confermi ciascuno.</li>
+<li><b>Bluetooth, dispositivi nelle vicinanze e rete:</b> trasmissione, riconoscimento del Bluetooth dell’auto, il Web Player e le condivisioni nella rete locale.</li>
+<li><b>Impostare la suoneria</b> (facoltativo): solo quando imposti un brano come suoneria.</li>
+</ul>
+
+<h2>8. Minori</h2>
+<p>ZeroPlayer non è rivolto ai minori di 13 anni e non raccogliamo consapevolmente dati di nessuno.</p>
+
+<h2>9. Modifiche</h2>
+<p>Se questa informativa cambia, la nuova versione sarà pubblicata su questa pagina con una nuova data.</p>
+</article>
 </main>
 <footer>© Xito Development · <a href="../">ZeroPlayer</a> · <a href="../download/" data-l="dl">Download</a></footer>
+<script src="../assets/site/lang.js"></script>
 <script>
-let lang = (() => { try { return localStorage.getItem("zp-lang"); } catch (e) { return null; } })() || ((navigator.language || "en").toLowerCase().startsWith("es") ? "es" : "en");
-function apply() {
-  document.getElementById("en").hidden = lang === "es";
-  document.getElementById("es").hidden = lang !== "es";
+// La política está entera en cada idioma (un bloque por idioma); se enseña el elegido.
+const DL = { es: "Descargar", en: "Download", pt: "Descarregar", fr: "Télécharger", de: "Herunterladen", it: "Scarica" };
+const TITLE = { es: "Política de privacidad — ZeroPlayer", en: "Privacy policy — ZeroPlayer", pt: "Política de privacidade — ZeroPlayer", fr: "Politique de confidentialité — ZeroPlayer", de: "Datenschutzerklärung — ZeroPlayer", it: "Informativa sulla privacy — ZeroPlayer" };
+function apply(lang) {
+  ZPLang.LANGS.forEach(l => { const a = document.getElementById(l); if (a) a.hidden = l !== lang; });
   document.documentElement.lang = lang;
-  document.getElementById("lang").textContent = lang === "es" ? "EN" : "ES";
-  document.querySelectorAll("[data-l=dl]").forEach(a => a.textContent = lang === "es" ? "Descargar" : "Download");
-  document.title = lang === "es" ? "Política de privacidad — ZeroPlayer" : "Privacy policy — ZeroPlayer";
+  document.querySelectorAll("[data-l=dl]").forEach(a => a.textContent = DL[lang]);
+  document.title = TITLE[lang];
 }
-document.getElementById("lang").onclick = () => { lang = lang === "es" ? "en" : "es"; try { localStorage.setItem("zp-lang", lang); } catch (e) {} apply(); };
-apply();
+ZPLang.setup(document.getElementById("lang"), apply);
+apply(ZPLang.lang);
 </script>
 </body>
 </html>

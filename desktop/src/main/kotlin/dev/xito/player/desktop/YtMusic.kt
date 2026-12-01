@@ -380,7 +380,41 @@ object YtMusic {
         val header = find(o, "musicImmersiveHeaderRenderer").firstOrNull() ?: find(o, "musicVisualHeaderRenderer").firstOrNull()
         val title = text(header?.optJSONObject("title"))
         val thumb = bestThumb(header?.optJSONObject("thumbnail"))
+        // La lista «Canciones» completa del artista (el «Ver todo» de sus canciones más escuchadas).
+        find(o, "musicShelfRenderer").firstNotNullOfOrNull { sh ->
+            val fromTitle = sh.optJSONObject("title")?.optJSONArray("runs")?.optJSONObject(0)?.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")?.optString("browseId")
+            val fromBottom = sh.optJSONObject("bottomEndpoint")?.optJSONObject("browseEndpoint")?.optString("browseId")
+            listOf(fromTitle, fromBottom).firstOrNull { it != null && it.startsWith("VL") }
+        }?.let { songsListOf[browseId] = it }
         val all = items(o)
         Page(title, "", thumb, all.filterIsInstance<Track>().distinctBy { it.id }) to all.filterIsInstance<Collection>().distinctBy { it.browseId }
+    }
+
+    private val songsListOf = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** Todas las canciones de un artista: su lista «Canciones» completa y, si es corta, las que salen al buscarlas. */
+    suspend fun artistSongs(browseId: String, name: String, top: List<Track>): List<Track> = withContext(Dispatchers.IO) {
+        if (songsListOf[browseId] == null) runCatching { artist(browseId) }
+        val all = ArrayList(top)
+        songsListOf[browseId]?.let { id -> runCatching { page(id, 400).tracks }.getOrNull()?.let { all += it } }
+        if (all.size < 40) all += runCatching { artistSearch(name) }.getOrDefault(emptyList())
+        all.filter(::visible).distinctBy { it.id }.distinctBy { QueueBrain.songKey(it.title, it.artists) }
+    }
+
+    /** Canciones de [name] buscándolas (filtro «Canciones»), quitando las que son de otros artistas. */
+    suspend fun artistSearch(name: String, pages: Int = 3): List<Track> = withContext(Dispatchers.IO) {
+        if (name.isBlank()) return@withContext emptyList()
+        val out = ArrayList<Track>()
+        var o = post("search", JSONObject().put("query", name).put("params", "EgWKAQIIAWoMEA4QChADEAQQCRAF"))
+        out += items(o).filterIsInstance<Track>()
+        var token = nextToken(o)
+        var n = 1
+        while (token != null && n < pages) {
+            o = runCatching { post("search", JSONObject().put("continuation", token)) }.getOrNull() ?: break
+            val more = items(o).filterIsInstance<Track>()
+            if (more.isEmpty()) break
+            out += more; token = nextToken(o); n++
+        }
+        out.filter { !it.video && QueueBrain.byArtist(it.artists, name) }.distinctBy { it.id }
     }
 }

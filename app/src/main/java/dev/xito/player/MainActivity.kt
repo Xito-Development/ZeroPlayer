@@ -122,7 +122,7 @@ class MainActivity : ComponentActivity() {
         Player.init(this)
         useHighRefreshRate()
         // «Te piden el mando desde la web»: al tocar la notificación se enciende.
-        if (intent?.getBooleanExtra("startWebRemote", false) == true) dev.xito.player.features.WebRemote.startCloud(this)
+        if (webStartAllowed(intent)) dev.xito.player.features.WebRemote.startCloud(this)
 
         val actions = AppActions(
             playVideo = { list, index -> VideoPlayerActivity.start(this, list, index) },
@@ -218,6 +218,12 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
+                if (settings.onboarded) {
+                    // Un navegador pide entrar en el mando por internet: se acepta o se rechaza aquí.
+                    dev.xito.player.ui.components.WebPairDialog()
+                    // El control remoto web se apagó solo: ofrecer encenderlo otra vez.
+                    if (savedInstanceState == null) dev.xito.player.ui.components.RemoteRestartPopup()
+                }
                 // Al abrir: píldora "Buscando actualizaciones…" → "Tienes la última versión".
                 if (settings.onboarded && settings.autoUpdate && savedInstanceState == null) {
                     androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().statusBarsPadding().padding(top = 8.dp), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
@@ -250,8 +256,17 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra("startWebRemote", false)) { dev.xito.player.features.WebRemote.startCloud(this); return }
+        if (webStartAllowed(intent)) { dev.xito.player.features.WebRemote.startCloud(this); return }
         handleIntent(intent)
+    }
+
+    /** Solo la notificación propia puede encender el mando (lleva una clave de un solo uso). */
+    private fun webStartAllowed(i: Intent?): Boolean {
+        val got = runCatching { i?.getStringExtra("startWebRemote") }.getOrNull() ?: return false
+        val want = Prefs.getString("webStartNonce").orEmpty()
+        if (want.length != 32 || !java.security.MessageDigest.isEqual(got.toByteArray(), want.toByteArray())) return false
+        Prefs.putString("webStartNonce", "")
+        return true
     }
 
     /** Deja lista, en pausa, la última cola de música si no hay nada sonando. */
@@ -320,6 +335,8 @@ class MainActivity : ComponentActivity() {
      * con «Abrir con» o «Compartir» para que lo enviemos a otro dispositivo; esos se ignoran.
      */
     private fun isPrivateFile(uri: Uri): Boolean {
+        // Las direcciones content:// de la propia app (sus archivos internos y carátulas) tampoco valen desde fuera.
+        if (uri.scheme?.lowercase() == "content") return uri.authority?.let { it == packageName || it.startsWith("$packageName.") || it.startsWith("dev.xito.player.") } == true
         if (uri.scheme?.lowercase() != "file") return false
         val path = uri.path ?: return true
         return runCatching {

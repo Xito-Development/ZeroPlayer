@@ -33,7 +33,7 @@
       "description": "Free video and music player for Android and Windows powered by the VLC engine. Plays any format, YouTube, YouTube Music, live TV and radio, with synced lyrics, Chromecast, song recognition and Material You design.",
       "applicationCategory": "MultimediaApplication",
       "operatingSystem": "Android 8.0+, Windows 10, Windows 11",
-      "softwareVersion": "2.18.2",
+      "softwareVersion": "2.20.0",
       "url": "https://zeroplayer.pages.dev/",
       "image": "https://zeroplayer.pages.dev/assets/logo.png",
       "screenshot": "https://zeroplayer.pages.dev/assets/screenshots.png",
@@ -91,7 +91,8 @@ nav .wrap{display:flex;align-items:center;gap:28px;width:100%}
 .brand img{width:26px;height:26px;border-radius:7px}
 nav .links{display:flex;gap:26px;margin-left:auto;font-size:13px;color:#d2d2d7}
 nav .links a:hover{color:#fff}
-.lang{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:#d2d2d7;cursor:pointer;background:none;font-family:inherit}
+.lang{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:#d2d2d7;cursor:pointer;background:none;font-family:inherit;-webkit-appearance:none;appearance:none}
+.lang option{background:#111;color:#f5f5f7}
 .pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-weight:600;font-size:15px;padding:12px 22px;min-height:44px;transition:scale .35s var(--ease),background .25s,box-shadow .35s;cursor:pointer;border:0;font-family:inherit}
 .pill:hover{scale:1.04}.pill:active{scale:.97}
 .pill.primary{background:var(--g1);color:#03140c;box-shadow:0 10px 40px -10px rgba(25,195,125,.6)}
@@ -335,7 +336,7 @@ kbd{font-family:var(--text);font-size:13px;font-weight:600;min-width:30px;height
       <a href="#changelog" data-i18n="nav4">What's new</a>
       <a href="#faq" data-i18n="nav3">Questions</a>
     </div>
-    <button class="lang" id="lang" aria-label="Language">ES</button>
+    <select class="lang" id="lang" aria-label="Language"></select>
     <a class="pill primary small" href="download/" data-i18n="get">Download</a>
     <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false"><span></span></button>
   </div>
@@ -356,7 +357,7 @@ kbd{font-family:var(--text);font-size:13px;font-weight:600;min-width:30px;height
 <header class="hero">
   <div class="aura"></div>
   <div class="wrap" style="position:relative">
-    <span class="eyebrow fade-in" style="animation-delay:.1s"><i></i><span><span data-i18n="new">New</span> · v<span class="ver">2.18.2</span></span></span>
+    <span class="eyebrow fade-in" style="animation-delay:.1s"><i></i><span><span data-i18n="new">New</span> · v<span class="ver">2.20.0</span></span></span>
     <h1><span class="line"><span data-i18n="h1a">Watch. Listen.</span></span><span class="line"><span class="grad" data-i18n="h1b">No limits.</span></span></h1>
     <p class="lead fade-in" data-i18n="lead">A video and music player with the power of VLC and the soul of Material You. Every format, YouTube and a thousand more sites, on Android and Windows.</p>
     <div class="cta fade-in" style="animation-delay:.6s">
@@ -581,7 +582,7 @@ kbd{font-family:var(--text);font-size:13px;font-weight:600;min-width:30px;height
   <div class="aura" style="top:60%;opacity:.6"></div>
   <div class="wrap" style="position:relative">
     <h2 class="reveal" data-i18n="d1">Get ZeroPlayer.</h2>
-    <p class="sub reveal d1" data-i18n="d1s">Free, no ads, no accounts. Version <span class="ver">2.18.2</span>.</p>
+    <p class="sub reveal d1" data-i18n="d1s">Free, no ads, no accounts. Version <span class="ver">2.20.0</span>.</p>
     <div class="dl">
       <div class="dlc reveal" id="dlAndroid">
         <span class="badge" data-i18n="rec">For your device</span>
@@ -664,13 +665,19 @@ kbd{font-family:var(--text);font-size:13px;font-weight:600;min-width:30px;height
   </div>
 </footer>
 
+<script src="assets/site/lang.js"></script>
 <script>
-const ES={priv:"Privacidad",srcc:"Código fuente (GPL-3.0)",vk:"Míralo en acción",vh:"48 segundos de ZeroPlayer.",vs:"Android, Windows y el Web Player: carátula viva, letra palabra a palabra, tu resumen y mucho más.",vplay:"Reproducir con sonido",wk:"Nuevo · Web Player",wh:"Tu música, en la pantalla del coche.",ws:"Abre el Web Player en el navegador del coche (también en un Tesla), una tablet o el ordenador, escribe el código de tu móvil y listo.",wa:"En el navegador",was:"YouTube Music suena en el propio navegador del coche, con cola, radio y letras sincronizadas. El móvil solo busca.",wb:"Desde el móvil, por Bluetooth",wbs:"El móvil reproduce tu biblioteca o YouTube Music por el Bluetooth del coche y la pantalla grande se convierte en un mando precioso.",wc:"Y más",wcs:"Buscador, tu mix, álbumes y artistas del móvil, temporizador y la batería, la red y el Bluetooth del móvil de un vistazo.",wopen:"Abrir el Web Player",nav4:"Novedades",nav5:"Por qué ZeroPlayer",d_int:"Intros y créditos",d_intz:"Los detecta solo en tus propias series",d_into:"Solo en plataformas de streaming",d_sb:"Patrocinios",d_sbz:"Los salta en YouTube y en archivos descargados",d_sbo:"Solo con extensiones del navegador",d_voice:"Voz",d_voicez:"Asistente sin internet que entiende números",d_voiceo:"Sin control por voz",d_song:"¿Qué canción es?",d_songz:"Reconoce la música dentro de tus vídeos",d_songo:"Hace falta otra app",d_web:"Internet",d_webz:"Reproduce y descarga de más de mil webs",d_webo:"Solo archivos del dispositivo",d_smart:"Biblioteca",d_smartz:"Carpetas inteligentes que se llenan solas",d_smarto:"Listas hechas a mano",d_upd:"Actualizaciones",d_updz:"Se instalan solas, sin tienda",d_updo:"Hay que buscarlas a mano",d_design:"Diseño",d_designz:"Material 3 Expressive, con los colores de tu fondo",d_designo:"Interfaces de hace años",dk:"Por qué ZeroPlayer",dh:"Lo que lo hace distinto.",ds:"Cosas que no encontrarás juntas en un reproductor normal.",dt:"Lo habitual",ck:"Novedades",ch:"Lo nuevo.",cfall:"Todas las versiones en GitHub →",c11:"Carpetas inteligentes",c11s:"Por carpeta, artista, álbum, palabra o fecha. Se llenan solas con la música nueva.",c12:"Móvil, tablet y PC",c12s:"Barra lateral y más columnas en pantallas grandes, tamaño de letra a tu gusto y app para Windows estilo Mac.",c13:"Formas expresivas",c13s:"Cargas, deslizar para actualizar y botones con las formas de Material 3 Expressive que se transforman.",q7:"¿Funciona en tablets?",q7a:"Sí. En tablets y pantallas grandes la app pone una barra lateral, más columnas y los ajustes a dos paneles. También puedes forzar el diseño en Ajustes → Apariencia.",kb1:"Reproducir / pausa",kb2:"10 segundos",kb3:"Volumen",kb4:"Pantalla completa",kb5:"Silencio",nav3:"Preguntas",insp:"Estética inspirada en",insp2:"Diseño Material 3 expresivo, inspirado en",rec:"Para tu dispositivo",rel:"Versiones",q0:"Preguntas.",q1:"¿Qué APK descargo?",q1a:"La de 64 bits (arm64‑v8a) sirve para prácticamente todos los móviles desde 2017. Solo los muy antiguos necesitan la de 32 bits. Si te equivocas, Android simplemente no la instalará.",q2:"Android dice que es de origen desconocido",q2a:"Es normal en las apps que no vienen de Google Play. Pulsa «Ajustes», permite instalar desde esa fuente y vuelve. Solo se hace una vez: después las actualizaciones se instalan desde la propia app.",q3:"Windows muestra «Windows protegió tu PC»",q3a:"El instalador no está firmado con un certificado de pago. Pulsa «Más información» y luego «Ejecutar de todas formas». Se instala solo para tu usuario, sin permisos de administrador.",q4:"¿Es gratis? ¿Tiene anuncios?",q4a:"Gratis, sin anuncios, sin cuentas y sin rastreo. Tu biblioteca se queda en tu dispositivo.",q5:"¿Cómo se actualiza?",q5a:"Las dos apps miran las versiones de esta web. Cuando hay una nueva te enseñan una tarjeta animada, la descargan y la instalan en un par de toques.",q6:"¿Por qué a veces YouTube deja de ir?",q6a:"YouTube cambia a menudo. ZeroPlayer pone al día su motor de enlaces (yt‑dlp) solo cada día, así que normalmente se arregla en unas horas. También puedes forzarlo en Ajustes → Internet y YouTube.",nav1:"Formatos",nav2:"Funciones",get:"Descargar",new:"Nuevo",h1a:"Mira. Escucha.",h1b:"Sin límites.",lead:"Un reproductor de vídeo y música con la potencia de VLC y el alma de Material You. Todos los formatos, YouTube y mil webs más, en Android y Windows.",free:"Descargar gratis",more:"Ver qué hace",k1:"Con el motor de VLC dentro",f1:"Si existe,<br>se reproduce.",f1s:"libVLC decodifica prácticamente todo: 4K HDR, subtítulos de cualquier tipo, varias pistas de audio, emisiones por internet y discos de tu NAS.",k2:"Tu biblioteca",s1:"Todo, en su sitio.",s1s:"Vídeos que se reanudan, carpetas, música por álbumes y artistas. Fluido, con rebote y siempre rápido.",k3:"Música",s2:"Música estilo Pixel.",s2s:"Barra de progreso ondulada, botones que cambian de forma, fundido entre canciones y letras sincronizadas que puedes traducir.",k4:"Reproduciendo",s3:"Colores que siguen a la música.",s3s:"El reproductor toma los colores de la carátula, y también la notificación y la pantalla de bloqueo.",k5:"Internet",s4:"Comparte un enlace. Listo.",s4s:"Comparte desde YouTube o el navegador para verlo al momento, o descarga el vídeo o el MP3.",w1:"Detalles que se mueven.",w1s:"Animaciones expresivas en todas partes: la barra ondula mientras suena y el botón de reproducir cambia de forma.",k6:"Y mucho más",b1:"Hecho para usarse.",c1:"YouTube y mil webs más",c1s:"Gracias a yt-dlp, que se actualiza solo cada día. Hasta 4K, con el audio aparte, y descargas al móvil o al PC.",c2s:"Salta solo los patrocinios, intros y recordatorios en YouTube.",c3:"¿Qué canción es?",c3s:"Reconoce la música que suena en tus vídeos y la guarda para luego.",c4:"Manos libres",c4s:"“Cero, ve al minuto diez”. Un asistente de voz sin internet que entiende números y seis idiomas.",c5:"También en tu tele",c5s:"ZeroPlayer TV para Android TV, Google TV y Fire TV: envía desde el móvil en calidad original. También funciona con Chromecast.",c6:"Intros que se saltan solas",c6s:"Encuentra la intro y los créditos comparando los episodios de tu serie, y pone el siguiente con cuenta atrás.",c7:"El sonido a tu gusto",c7s:"Ecualizador con ajustes, sincronización de audio, analizador de espectro y decodificación de máxima calidad.",c8:"Gestos y zoom",c8s:"Brillo, volumen, avanzar, pellizcar para hacer zoom y ventana flotante.",c9s:"Toma los colores de tu fondo de pantalla. Claro, oscuro y negro puro para AMOLED.",c10:"Siempre al día",c10s:"Las versiones nuevas se descargan e instalan desde la propia app, sin tienda.",k7:"Ahora en Windows",x1:"Tu PC, estilo Mac.",x1s:"El mismo motor y la misma alma, en una ventana limpia con semáforos. Instalador propio, arrastrar y soltar, atajos de teclado y actualizaciones automáticas.",tv:"Vídeos",tm:"Música",ts:"Ajustes",d1:"Consigue ZeroPlayer.",d1s:"Gratis, sin anuncios y sin cuentas. Versión <span class=\"ver\">2.18.2</span>.",a1:"Para casi todos los móviles desde 2017 (64 bits). Android 8 o superior.",dlapk:"Descargar APK",a2:"Windows 10 y 11 (64 bits). Se instala sin permisos de administrador y se actualiza solo.",dlexe:"Descargar para Windows",old:"Móviles antiguos",a3:"Versión de 32 bits para móviles de antes de 2017. Si no sabes cuál, elige la primera.",dlapk2:"Descargar APK (32 bits)",i1:"Descarga la APK",i2:"Ábrela y permite instalar",i3:"Disfruta. Las actualizaciones llegan solas",all:"Todas las versiones y novedades →",legal:"Motor de reproducción: libVLC de VideoLAN (LGPL 2.1). ZeroPlayer es un proyecto independiente, sin relación con VideoLAN, Google ni YouTube. yt-dlp, FFmpeg, Vosk y SponsorBlock pertenecen a sus autores."};
+const ES={priv:"Privacidad",srcc:"Código fuente (GPL-3.0)",vk:"Míralo en acción",vh:"48 segundos de ZeroPlayer.",vs:"Android, Windows y el Web Player: carátula viva, letra palabra a palabra, tu resumen y mucho más.",vplay:"Reproducir con sonido",wk:"Nuevo · Web Player",wh:"Tu música, en la pantalla del coche.",ws:"Abre el Web Player en el navegador del coche (también en un Tesla), una tablet o el ordenador, escribe el código de tu móvil y listo.",wa:"En el navegador",was:"YouTube Music suena en el propio navegador del coche, con cola, radio y letras sincronizadas. El móvil solo busca.",wb:"Desde el móvil, por Bluetooth",wbs:"El móvil reproduce tu biblioteca o YouTube Music por el Bluetooth del coche y la pantalla grande se convierte en un mando precioso.",wc:"Y más",wcs:"Buscador, tu mix, álbumes y artistas del móvil, temporizador y la batería, la red y el Bluetooth del móvil de un vistazo.",wopen:"Abrir el Web Player",nav4:"Novedades",nav5:"Por qué ZeroPlayer",d_int:"Intros y créditos",d_intz:"Los detecta solo en tus propias series",d_into:"Solo en plataformas de streaming",d_sb:"Patrocinios",d_sbz:"Los salta en YouTube y en archivos descargados",d_sbo:"Solo con extensiones del navegador",d_voice:"Voz",d_voicez:"Asistente sin internet que entiende números",d_voiceo:"Sin control por voz",d_song:"¿Qué canción es?",d_songz:"Reconoce la música dentro de tus vídeos",d_songo:"Hace falta otra app",d_web:"Internet",d_webz:"Reproduce y descarga de más de mil webs",d_webo:"Solo archivos del dispositivo",d_smart:"Biblioteca",d_smartz:"Carpetas inteligentes que se llenan solas",d_smarto:"Listas hechas a mano",d_upd:"Actualizaciones",d_updz:"Se instalan solas, sin tienda",d_updo:"Hay que buscarlas a mano",d_design:"Diseño",d_designz:"Material 3 Expressive, con los colores de tu fondo",d_designo:"Interfaces de hace años",dk:"Por qué ZeroPlayer",dh:"Lo que lo hace distinto.",ds:"Cosas que no encontrarás juntas en un reproductor normal.",dt:"Lo habitual",ck:"Novedades",ch:"Lo nuevo.",cfall:"Todas las versiones en GitHub →",c11:"Carpetas inteligentes",c11s:"Por carpeta, artista, álbum, palabra o fecha. Se llenan solas con la música nueva.",c12:"Móvil, tablet y PC",c12s:"Barra lateral y más columnas en pantallas grandes, tamaño de letra a tu gusto y app para Windows estilo Mac.",c13:"Formas expresivas",c13s:"Cargas, deslizar para actualizar y botones con las formas de Material 3 Expressive que se transforman.",q7:"¿Funciona en tablets?",q7a:"Sí. En tablets y pantallas grandes la app pone una barra lateral, más columnas y los ajustes a dos paneles. También puedes forzar el diseño en Ajustes → Apariencia.",kb1:"Reproducir / pausa",kb2:"10 segundos",kb3:"Volumen",kb4:"Pantalla completa",kb5:"Silencio",nav3:"Preguntas",insp:"Estética inspirada en",insp2:"Diseño Material 3 expresivo, inspirado en",rec:"Para tu dispositivo",rel:"Versiones",q0:"Preguntas.",q1:"¿Qué APK descargo?",q1a:"La de 64 bits (arm64‑v8a) sirve para prácticamente todos los móviles desde 2017. Solo los muy antiguos necesitan la de 32 bits. Si te equivocas, Android simplemente no la instalará.",q2:"Android dice que es de origen desconocido",q2a:"Es normal en las apps que no vienen de Google Play. Pulsa «Ajustes», permite instalar desde esa fuente y vuelve. Solo se hace una vez: después las actualizaciones se instalan desde la propia app.",q3:"Windows muestra «Windows protegió tu PC»",q3a:"El instalador no está firmado con un certificado de pago. Pulsa «Más información» y luego «Ejecutar de todas formas». Se instala solo para tu usuario, sin permisos de administrador.",q4:"¿Es gratis? ¿Tiene anuncios?",q4a:"Gratis, sin anuncios, sin cuentas y sin rastreo. Tu biblioteca se queda en tu dispositivo.",q5:"¿Cómo se actualiza?",q5a:"Las dos apps miran las versiones de esta web. Cuando hay una nueva te enseñan una tarjeta animada, la descargan y la instalan en un par de toques.",q6:"¿Por qué a veces YouTube deja de ir?",q6a:"YouTube cambia a menudo. ZeroPlayer pone al día su motor de enlaces (yt‑dlp) solo cada día, así que normalmente se arregla en unas horas. También puedes forzarlo en Ajustes → Internet y YouTube.",nav1:"Formatos",nav2:"Funciones",get:"Descargar",new:"Nuevo",h1a:"Mira. Escucha.",h1b:"Sin límites.",lead:"Un reproductor de vídeo y música con la potencia de VLC y el alma de Material You. Todos los formatos, YouTube y mil webs más, en Android y Windows.",free:"Descargar gratis",more:"Ver qué hace",k1:"Con el motor de VLC dentro",f1:"Si existe,<br>se reproduce.",f1s:"libVLC decodifica prácticamente todo: 4K HDR, subtítulos de cualquier tipo, varias pistas de audio, emisiones por internet y discos de tu NAS.",k2:"Tu biblioteca",s1:"Todo, en su sitio.",s1s:"Vídeos que se reanudan, carpetas, música por álbumes y artistas. Fluido, con rebote y siempre rápido.",k3:"Música",s2:"Música estilo Pixel.",s2s:"Barra de progreso ondulada, botones que cambian de forma, fundido entre canciones y letras sincronizadas que puedes traducir.",k4:"Reproduciendo",s3:"Colores que siguen a la música.",s3s:"El reproductor toma los colores de la carátula, y también la notificación y la pantalla de bloqueo.",k5:"Internet",s4:"Comparte un enlace. Listo.",s4s:"Comparte desde YouTube o el navegador para verlo al momento, o descarga el vídeo o el MP3.",w1:"Detalles que se mueven.",w1s:"Animaciones expresivas en todas partes: la barra ondula mientras suena y el botón de reproducir cambia de forma.",k6:"Y mucho más",b1:"Hecho para usarse.",c1:"YouTube y mil webs más",c1s:"Gracias a yt-dlp, que se actualiza solo cada día. Hasta 4K, con el audio aparte, y descargas al móvil o al PC.",c2s:"Salta solo los patrocinios, intros y recordatorios en YouTube.",c3:"¿Qué canción es?",c3s:"Reconoce la música que suena en tus vídeos y la guarda para luego.",c4:"Manos libres",c4s:"“Cero, ve al minuto diez”. Un asistente de voz sin internet que entiende números y seis idiomas.",c5:"También en tu tele",c5s:"ZeroPlayer TV para Android TV, Google TV y Fire TV: envía desde el móvil en calidad original. También funciona con Chromecast.",c6:"Intros que se saltan solas",c6s:"Encuentra la intro y los créditos comparando los episodios de tu serie, y pone el siguiente con cuenta atrás.",c7:"El sonido a tu gusto",c7s:"Ecualizador con ajustes, sincronización de audio, analizador de espectro y decodificación de máxima calidad.",c8:"Gestos y zoom",c8s:"Brillo, volumen, avanzar, pellizcar para hacer zoom y ventana flotante.",c9s:"Toma los colores de tu fondo de pantalla. Claro, oscuro y negro puro para AMOLED.",c10:"Siempre al día",c10s:"Las versiones nuevas se descargan e instalan desde la propia app, sin tienda.",k7:"Ahora en Windows",x1:"Tu PC, estilo Mac.",x1s:"El mismo motor y la misma alma, en una ventana limpia con semáforos. Instalador propio, arrastrar y soltar, atajos de teclado y actualizaciones automáticas.",tv:"Vídeos",tm:"Música",ts:"Ajustes",d1:"Consigue ZeroPlayer.",d1s:"Gratis, sin anuncios y sin cuentas. Versión <span class=\"ver\">2.20.0</span>.",a1:"Para casi todos los móviles desde 2017 (64 bits). Android 8 o superior.",dlapk:"Descargar APK",a2:"Windows 10 y 11 (64 bits). Se instala sin permisos de administrador y se actualiza solo.",dlexe:"Descargar para Windows",old:"Móviles antiguos",a3:"Versión de 32 bits para móviles de antes de 2017. Si no sabes cuál, elige la primera.",dlapk2:"Descargar APK (32 bits)",i1:"Descarga la APK",i2:"Ábrela y permite instalar",i3:"Disfruta. Las actualizaciones llegan solas",all:"Todas las versiones y novedades →",legal:"Motor de reproducción: libVLC de VideoLAN (LGPL 2.1). ZeroPlayer es un proyecto independiente, sin relación con VideoLAN, Google ni YouTube. yt-dlp, FFmpeg, Vosk y SponsorBlock pertenecen a sus autores."};
 const EN={};
 document.querySelectorAll("[data-i18n]").forEach(e=>EN[e.dataset.i18n]=e.innerHTML);
-let lang=(localStorage.getItem("zp-lang")||(navigator.language||"en")).startsWith("es")?"es":"en";
-function applyLang(){const d=lang==="es"?ES:EN;document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(e=>{const v=d[e.dataset.i18n];if(v)e.innerHTML=v});document.getElementById("lang").textContent=lang==="es"?"EN":"ES"}
-document.getElementById("lang").onclick=()=>{lang=lang==="es"?"en":"es";try{localStorage.setItem("zp-lang",lang)}catch(e){}applyLang()};
+let lang=ZPLang.lang,XD=null;
+// Textos sueltos del código: español, inglés o el del archivo del idioma.
+const U=(k,es,en)=>lang==="es"?es:lang==="en"?en:(XD&&XD.ui&&XD.ui[k])||en;
+function applyLang(){const d=lang==="es"?ES:lang==="en"?EN:Object.assign({},EN,XD&&XD.home||{});document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(e=>{const v=d[e.dataset.i18n];if(v)e.innerHTML=v});if(XD&&XD.ui)document.title=XD.ui.titleHome}
+const DOC_TITLE=document.title;
+async function changeLang(l){lang=l;XD=await ZPLang.load(l);if(!XD)document.title=DOC_TITLE;applyLang();document.dispatchEvent(new Event("zplang"))}
+ZPLang.setup(document.getElementById("lang"),changeLang);
+if(lang!=="es"&&lang!=="en")changeLang(lang);
 applyLang();
 
 // Forma que cambia (como el indicador de carga de Material 3 Expressive): estallido → galleta → pentágono → píldora → sol → círculo.
@@ -690,19 +697,20 @@ setTimeout(hidePre,2500);
 let LOG=null;
 function renderLog(showAll){
   const box=document.getElementById("log"); if(!LOG||!box)return;
-  const es=lang==="es";
-  const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString(es?"es-ES":"en-GB",{day:"numeric",month:"long",year:"numeric"});
+  // Las notas de cada versión están en español e inglés: en los demás idiomas salen en inglés.
+  const pick=o=>o?(lang==="es"?o.es:o[lang]||o.en):"";
+  const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString(U("locale","es-ES","en-GB"),{day:"numeric",month:"long",year:"numeric"});
   // Seguridad: el texto se escapa siempre antes de meterlo en la página.
   const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  box.innerHTML=LOG.map((e,i)=>`<div class="rel${i===0?" first":""}${i>2&&!showAll?" hidden":""}"><time>${e.version?`v${esc(e.version)} · `:""}${esc(fmt(e.date))}</time><h3>${esc(es?e.title.es:e.title.en)}${i===0?`<span class="tag">${es?"Última":"Latest"}</span>`:""}</h3><ul>${e.items.map(x=>`<li>${esc(es?x.es:x.en)}</li>`).join("")}</ul></div>`).join("")
-    +(LOG.length>3?`<button class="pill ghost more" id="logMore">${showAll?(es?"Ver menos":"Show less"):(es?"Ver versiones anteriores":"Show older versions")}</button>`:"");
+  box.innerHTML=LOG.map((e,i)=>`<div class="rel${i===0?" first":""}${i>2&&!showAll?" hidden":""}"><time>${e.version?`v${esc(e.version)} · `:""}${esc(fmt(e.date))}</time><h3>${esc(pick(e.title))}${i===0?`<span class="tag">${U("latest","Última","Latest")}</span>`:""}</h3><ul>${e.items.map(x=>`<li>${esc(pick(x))}</li>`).join("")}</ul></div>`).join("")
+    +(LOG.length>3?`<button class="pill ghost more" id="logMore">${showAll?U("less","Ver menos","Show less"):U("older","Ver versiones anteriores","Show older versions")}</button>`:"");
   const b=document.getElementById("logMore"); if(b)b.onclick=()=>renderLog(!showAll);
 }
 fetch("changelog.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.length){LOG=j;renderLog(false)}}).catch(()=>{});
-document.getElementById("lang").addEventListener("click",()=>renderLog(false));
+document.addEventListener("zplang",()=>renderLog(false));
 // En móvil, la columna «Lo habitual» lleva su título delante
-function usualLabels(){document.querySelectorAll(".cmp-o").forEach(e=>e.dataset.usual=lang==="es"?"Lo habitual:":"The usual:")}
-usualLabels();document.getElementById("lang").addEventListener("click",usualLabels);
+function usualLabels(){document.querySelectorAll(".cmp-o").forEach(e=>e.dataset.usual=U("usual","Lo habitual:","The usual:"))}
+usualLabels();document.addEventListener("zplang",usualLabels);
 
 // Menú en móviles
 const menuBtn=document.getElementById("menuBtn");
@@ -715,18 +723,18 @@ addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false)});
 const ua=navigator.userAgent||"",isAndroid=/Android/i.test(ua),isWin=/Windows/i.test(ua),isApple=/iPhone|iPad|Macintosh/i.test(ua);
 const REL="https://github.com/Xito-Development/ZeroPlayer/releases/latest/download/";
 function smart(){
-  const t=document.getElementById("smartTxt"),a=document.getElementById("smartDl"),es=lang==="es";
-  if(isAndroid){a.href=REL+"ZeroPlayer-arm64-v8a.apk";t.textContent=es?"Descargar para Android":"Download for Android";document.getElementById("dlAndroid").classList.add("rec")}
-  else if(isWin){a.href=REL+"ZeroPlayer-Setup.exe";t.textContent=es?"Descargar para Windows":"Download for Windows";document.getElementById("dlWindows").classList.add("rec")}
-  else if(isApple){a.href="#download";t.textContent=es?"Disponible para Android y Windows":"Available for Android and Windows"}
+  const t=document.getElementById("smartTxt"),a=document.getElementById("smartDl");
+  if(isAndroid){a.href=REL+"ZeroPlayer-arm64-v8a.apk";t.textContent=U("dlAndroid","Descargar para Android","Download for Android");document.getElementById("dlAndroid").classList.add("rec")}
+  else if(isWin){a.href=REL+"ZeroPlayer-Setup.exe";t.textContent=U("dlWindows","Descargar para Windows","Download for Windows");document.getElementById("dlWindows").classList.add("rec")}
+  else if(isApple){a.href="#download";t.textContent=U("avail","Disponible para Android y Windows","Available for Android and Windows")}
 }
-smart();document.getElementById("lang").addEventListener("click",smart);
+smart();document.addEventListener("zplang",smart);
 
 // Versión y tamaños reales de la última publicación
 fetch("https://api.github.com/repos/Xito-Development/ZeroPlayer/releases/latest").then(r=>r.ok?r.json():null).then(j=>{
   if(!j)return;const v=(j.tag_name||"").replace(/^v/,"");if(v)document.querySelectorAll(".ver").forEach(e=>e.textContent=v);
   const d=j.published_at?new Date(j.published_at):null;
-  (j.assets||[]).forEach(a=>document.querySelectorAll(`[data-size="${a.name}"]`).forEach(e=>{e.textContent=Math.round(a.size/1048576)+" MB"+(d?" · "+d.toLocaleDateString(lang==="es"?"es-ES":"en-GB",{day:"numeric",month:"short",year:"numeric"}):"")}));
+  (j.assets||[]).forEach(a=>document.querySelectorAll(`[data-size="${a.name}"]`).forEach(e=>{e.textContent=Math.round(a.size/1048576)+" MB"+(d?" · "+d.toLocaleDateString(U("locale","es-ES","en-GB"),{day:"numeric",month:"short",year:"numeric"}):"")}));
 }).catch(()=>{});
 
 // Cinta de formatos
@@ -789,6 +797,13 @@ if(matchMedia("(prefers-reduced-motion: reduce)").matches){waveOn=true;frame(t0+
   v.addEventListener("play", () => box.classList.add("playing"));
   v.addEventListener("ended", () => { box.classList.remove("playing"); v.controls = false; v.load(); });
 })();
+// Al descargar: pantalla de «Gracias» con la descarga en segundo plano (Ctrl/clic central siguen bajando el archivo tal cual).
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href*="/releases/latest/download/"]');
+  if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  location.href = "download/thanks/?f=" + encodeURIComponent(a.getAttribute("href").split("/").pop());
+});
 </script>
 </body>
 </html>

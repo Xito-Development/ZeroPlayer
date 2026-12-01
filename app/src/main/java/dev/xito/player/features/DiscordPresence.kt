@@ -1,5 +1,7 @@
 package dev.xito.player.features
 
+import dev.xito.player.data.writeTextAtomic
+
 import android.content.Context
 import dev.xito.player.BuildConfig
 import dev.xito.player.data.I18n
@@ -85,7 +87,7 @@ object DiscordPresence {
     val token: String? get() = tokenCache ?: runCatching {
         val raw = tokenFile.readText().trim()
         val t = dev.xito.player.data.SecureStore.dec(raw)?.trim()
-        if (t != null && !raw.startsWith(dev.xito.player.data.SecureStore.PREFIX)) tokenFile.writeText(dev.xito.player.data.SecureStore.enc(t))
+        if (t != null && !raw.startsWith(dev.xito.player.data.SecureStore.PREFIX)) tokenFile.writeTextAtomic(dev.xito.player.data.SecureStore.enc(t))
         t
     }.getOrNull()?.takeIf { it.length > 20 }?.also { tokenCache = it }
 
@@ -148,7 +150,7 @@ object DiscordPresence {
     }
 
     fun signIn(tok: String) {
-        runCatching { tokenCache = null; tokenFile.writeText(dev.xito.player.data.SecureStore.enc(tok.trim().removeSurrounding("\""))) }
+        runCatching { tokenCache = null; tokenFile.writeTextAtomic(dev.xito.player.data.SecureStore.enc(tok.trim().removeSurrounding("\""))) }
         retry = 0
         close(); kick()
         scope.launch { loadProfile() }

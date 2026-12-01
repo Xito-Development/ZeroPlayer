@@ -414,10 +414,19 @@ private fun ArtistPage(c: YtMusic.Collection, a: TrackActions) {
     val (r, err, retry) = rememberLoad("artist:${c.browseId}") { YtMusic.artist(c.browseId) }
     if (r == null) { Loading(err, retry); return }
     val (p, cols) = r
+    val name = p.title.ifBlank { c.title }
+    // Todas sus canciones (no solo las más escuchadas) y, al reproducir, la cola sigue solo con canciones suyas.
+    var all by remember(c.browseId) { mutableStateOf<List<YtMusic.Track>?>(null) }
+    LaunchedEffect(c.browseId) {
+        val l = runCatching { YtMusic.artistSongs(c.browseId, name, p.tracks) }.getOrDefault(p.tracks)
+        all = l; Engine.artistSongsLoaded(name, l)
+    }
+    val songs = all ?: p.tracks
+    val mine = remember(a, name) { TrackActions({ l, i -> Engine.playArtist(name, l, i) }, a.radio, a.open) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
-        item { PageHeader(p.thumb ?: c.thumb, p.title.ifBlank { c.title }, t("Artista", "Artist"), true, p.tracks, a) }
-        if (p.tracks.isNotEmpty()) item { Text(t("Más escuchadas", "Top songs"), Modifier.padding(start = 32.dp, top = 6.dp, bottom = 6.dp), style = MaterialTheme.typography.titleLarge) }
-        itemsIndexed(p.tracks.take(10)) { i, _ -> TrackRow(p.tracks, i, a) }
+        item { PageHeader(p.thumb ?: c.thumb, name, if (all == null) t("Artista · buscando todas sus canciones…", "Artist · finding all their songs…") else t("Artista · la cola sigue solo con canciones suyas", "Artist · the queue keeps to their songs only"), true, songs, mine) }
+        if (songs.isNotEmpty()) item { Text(t("Canciones", "Songs"), Modifier.padding(start = 32.dp, top = 6.dp, bottom = 6.dp), style = MaterialTheme.typography.titleLarge) }
+        itemsIndexed(songs.take(30)) { i, _ -> TrackRow(songs, i, mine) }
         val groups = cols.groupBy { it.kind }
         listOf(YtMusic.Kind.ALBUM to t("Álbumes y sencillos", "Albums & singles"), YtMusic.Kind.PLAYLIST to t("Listas", "Playlists"), YtMusic.Kind.ARTIST to t("A los fans también les gusta", "Fans also like")).forEach { (k, title) ->
             val l = groups[k].orEmpty()

@@ -7,7 +7,9 @@
  */
 
 const PHONE_WAIT_IDLE = 25;   // s que el móvil espera órdenes si nadie mira
-const PHONE_WAIT_VIEWER = 1;  // … si hay alguien mirando (el estado se refresca cada segundo)
+const PHONE_WAIT_VIEWER = 3;  // … si hay alguien mirando. Las órdenes llegan al momento igual (se mira cada 150 ms);
+                              // esperar más es para gastar menos peticiones del plan de Cloudflare (2.20).
+const PAIR_WAIT = 150;        // s que tiene el móvil para aceptar un navegador nuevo
 const CALL_TIMEOUT = 15;      // s que el navegador espera la respuesta del móvil
 const ONLINE = 35;            // s sin noticias del móvil para darlo por desconectado (espera como mucho 25 s)
 const MAX_BODY = 262144;
@@ -62,6 +64,7 @@ async function cleanup(db) {
     db.prepare('DELETE FROM art WHERE t < ?').bind(t - 86400),
     db.prepare('DELETE FROM rate WHERE t < ?').bind(t - 7200),
     db.prepare('DELETE FROM captcha WHERE t < ?').bind(t - 600),
+    db.prepare('DELETE FROM pending WHERE t < ?').bind(t - 600),
     db.prepare('DELETE FROM tokens WHERE COALESCE(NULLIF(used, 0), created) < ?').bind(t - 90 * 86400),
     db.prepare('DELETE FROM tokens WHERE sid IN (SELECT sid FROM sessions WHERE seen < ?)').bind(t - 60 * 86400),
     db.prepare('DELETE FROM sessions WHERE seen < ?').bind(t - 60 * 86400),
@@ -114,7 +117,7 @@ async function tunnel(db, s, path, body) {
   let wait = 25;
   while (Date.now() < end) {
     await sleep(wait); wait = Math.min(150, wait + 15);
-    const r = await db.prepare('SELECT * FROM res WHERE id = ?').bind(id).first();
+    const r = await db.prepare('SELECT * FROM res WHERE id = ? AND (sid = ? OR sid IS NULL)').bind(id, s.sid).first();
     if (r) { await db.prepare('DELETE FROM res WHERE id = ?').bind(id).run(); return r; }
   }
   await db.prepare('DELETE FROM reqs WHERE id = ?').bind(id).run();
@@ -140,16 +143,17 @@ function captchaSvg(text) {
   const rnd = (a, b) => a + Math.random() * (b - a);
   const W = 220, H = 80;
   let g = '';
-  for (let i = 0; i < 7; i++) g += `<path d="M${rnd(0, W)} ${rnd(0, H)} Q ${rnd(0, W)} ${rnd(0, H)} ${rnd(0, W)} ${rnd(0, H)}" stroke="hsl(${rnd(0, 360) | 0},70%,65%)" stroke-width="${rnd(1, 2.5).toFixed(1)}" fill="none" opacity=".7"/>`;
+  for (let i = 0; i < 5; i++) g += `<path d="M${rnd(0, W)} ${rnd(0, H)} Q ${rnd(0, W)} ${rnd(0, H)} ${rnd(0, W)} ${rnd(0, H)}" stroke="hsl(${rnd(0, 360) | 0},55%,60%)" stroke-width="${rnd(1, 1.8).toFixed(1)}" fill="none" opacity=".45"/>`;
   for (let i = 0; i < 40; i++) g += `<circle cx="${rnd(0, W).toFixed(0)}" cy="${rnd(0, H).toFixed(0)}" r="${rnd(.5, 2).toFixed(1)}" fill="#fff" opacity="${rnd(.2, .6).toFixed(2)}"/>`;
   // Cifras dibujadas a trazos (no como texto, para que un programa no las lea directamente del SVG).
   [...text].forEach((ch, i) => {
-    const w = rnd(22, 30), h = rnd(36, 44), x0 = 24 + i * 46 + rnd(-5, 5), y0 = 20 + rnd(-6, 6);
-    const cx = x0 + w / 2, cy = y0 + h / 2, r = rnd(-22, 22);
-    const d = GLYPHS[ch].map(st => 'M' + st.map(([u, v]) => `${(x0 + u * w + rnd(-2, 2)).toFixed(1)} ${(y0 + v * h + rnd(-2, 2)).toFixed(1)}`).join(' L')).join(' ');
-    g += `<path d="${d}" transform="rotate(${r.toFixed(0)} ${cx.toFixed(0)} ${cy.toFixed(0)})" stroke="hsl(${rnd(120, 200) | 0},80%,${rnd(65, 85) | 0}%)" stroke-width="${rnd(3.5, 5).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+    // 2.19: menos giro y menos temblor, y cada cifra en su sitio: se leían mal cuando dos se montaban.
+    const w = rnd(24, 29), h = rnd(38, 44), x0 = 26 + i * 46 + rnd(-3, 3), y0 = 19 + rnd(-4, 4);
+    const cx = x0 + w / 2, cy = y0 + h / 2, r = rnd(-12, 12);
+    const d = GLYPHS[ch].map(st => 'M' + st.map(([u, v]) => `${(x0 + u * w + rnd(-1.2, 1.2)).toFixed(1)} ${(y0 + v * h + rnd(-1.2, 1.2)).toFixed(1)}`).join(' L')).join(' ');
+    g += `<path d="${d}" transform="rotate(${r.toFixed(0)} ${cx.toFixed(0)} ${cy.toFixed(0)})" stroke="hsl(${rnd(150, 200) | 0},85%,${rnd(72, 86) | 0}%)" stroke-width="${rnd(4, 5).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
   });
-  for (let i = 0; i < 3; i++) g += `<line x1="0" y1="${rnd(10, H - 10)}" x2="${W}" y2="${rnd(10, H - 10)}" stroke="#fff" stroke-width="1.5" opacity=".45"/>`;
+  for (let i = 0; i < 3; i++) g += `<line x1="0" y1="${rnd(10, H - 10)}" x2="${W}" y2="${rnd(10, H - 10)}" stroke="#fff" stroke-width="1.2" opacity=".3"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="100%" height="100%" rx="14" fill="#16161a"/>${g}</svg>`;
 }
 async function checkCaptcha(db, id, answer) {
@@ -159,10 +163,40 @@ async function checkCaptcha(db, id, answer) {
   return r.h === await sha256((await salt(db)) + ':cap:' + String(answer || '').replace(/\D/g, ''));
 }
 
+// ------------------------------------------------------------ Cloudflare Turnstile («No soy un robot»)
+// Se activa poniendo en Cloudflare Pages (Ajustes › Variables y secretos) TURNSTILE_SITEKEY y el secreto TURNSTILE_SECRET.
+// TURNSTILE_HOSTNAMES (opcional): direcciones de la web separadas por comas; si no, la misma desde la que se llama.
+function turnstile(env) {
+  const sitekey = String(env.TURNSTILE_SITEKEY || '').trim(), secret = String(env.TURNSTILE_SECRET || '').trim();
+  return sitekey && secret ? { sitekey, secret, hosts: String(env.TURNSTILE_HOSTNAMES || '').split(',').map(h => h.trim()).filter(Boolean) } : null;
+}
+async function checkTurnstile(ts, token, req, url) {
+  if (typeof token !== 'string' || !token || token.length > 2048) return false;
+  const hosts = new Set(ts.hosts.length ? ts.hosts : [url.hostname]);
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      signal: AbortSignal.timeout(10000),
+      body: new URLSearchParams({ secret: ts.secret, response: token, remoteip: req.headers.get('CF-Connecting-IP') || '' }),
+    });
+    if (!r.ok) return false;
+    const j = await r.json();
+    return j.success === true && j.action === 'pair' && hosts.has(j.hostname);
+  } catch { return false; } // sin respuesta de Cloudflare: no se deja pasar
+}
+
 /** Solo desde nuestra propia página (o la app): otra web no puede usar la cookie para dar órdenes. */
 function sameOrigin(req, url) {
   const o = req.headers.get('Origin');
   if (o && o !== url.origin) throw new Fail(403, 'origin');
+}
+
+/** Acceso para un navegador (un año, como cookie). */
+async function newToken(db, s, ua) {
+  const token = hex(16);
+  await db.prepare('INSERT INTO tokens (token, sid, created, used, ua) VALUES (?, ?, ?, ?, ?)').bind(token, s.sid, now(), now(), ua).run();
+  return json({ token, device: s.name || 'ZeroPlayer' }, 200, { 'Set-Cookie': `${COOKIE}=${token}; Path=/web-player; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax` });
 }
 
 const actions = {
@@ -174,7 +208,7 @@ const actions = {
     const name = String(b.name || '').slice(0, 60);
     let s = await db.prepare('SELECT sid FROM sessions WHERE sid = ?').bind(sid).first();
     if (s) {
-      await db.prepare('UPDATE sessions SET seen = ?, name = ? WHERE sid = ?').bind(now(), name, sid).run();
+      await db.prepare('UPDATE sessions SET seen = ?, name = ?, appr = ? WHERE sid = ?').bind(now(), name, b.approve === 1 ? 1 : 0, sid).run();
       // El código no se guarda tal cual: si el móvil no lo recuerda, se le da uno nuevo.
       if (/^\d{6}$/.test(String(b.code || '')) && (await db.prepare('SELECT 1 FROM sessions WHERE sid = ? AND code_h = ?').bind(sid, await codeHash(db, b.code)).first())) return json({ code: b.code });
     } else {
@@ -185,7 +219,7 @@ const actions = {
       const h = await codeHash(db, code);
       if (await db.prepare('SELECT 1 FROM sessions WHERE code_h = ?').bind(h).first()) continue;
       if (s) await db.prepare('UPDATE sessions SET code_h = ? WHERE sid = ?').bind(h, sid).run();
-      else await db.prepare('INSERT INTO sessions (sid, code_h, name, created, seen) VALUES (?, ?, ?, ?, ?)').bind(sid, h, name, now(), now()).run();
+      else await db.prepare('INSERT INTO sessions (sid, code_h, name, created, seen, appr) VALUES (?, ?, ?, ?, ?, ?)').bind(sid, h, name, now(), now(), b.approve === 1 ? 1 : 0).run();
       return json({ code });
     }
     throw new Fail(503, 'busy');
@@ -201,9 +235,17 @@ const actions = {
   async pull(db, req) {
     const b = await readBody(req);
     const { sid, s } = await phone(db, b);
-    const state = b.state && typeof b.state === 'object' ? JSON.stringify(b.state) : null;
-    await db.prepare('UPDATE sessions SET seen = ?, wake = 0' + (state ? ', state = ?, state_at = ?' : '') + ' WHERE sid = ?')
-      .bind(...(state ? [now(), state, now(), sid] : [now(), sid])).run();
+    // 2.20 · Menos escrituras (el plan gratis de Cloudflare tiene 100 000 al día para todos): el estado solo se guarda
+    // si ha cambiado algo más que la posición (la web la calcula sola) o cada 15 s, y «visto» cada 10 s.
+    let state = b.state && typeof b.state === 'object' ? b.state : null;
+    const same = (a, c) => { try { const x = JSON.parse(a || 'null'); if (!x || !c) return false; const k = o => JSON.stringify({ ...o, pos: 0, t: 0, srv: 0 }); return k(x) === k(c); } catch { return false; } };
+    if (state && same(s.state, state) && now() - (s.state_at || 0) < 15) state = null;
+    const appr = b.approve === 1 ? 1 : 0;
+    if (state || now() - (s.seen || 0) >= 10 || s.wake || (s.appr || 0) !== appr) {
+      const st = state ? JSON.stringify({ ...state, srv: Date.now() }) : null;
+      await db.prepare('UPDATE sessions SET seen = ?, wake = 0, appr = ?' + (st ? ', state = ?, state_at = ?' : '') + ' WHERE sid = ?')
+        .bind(...(st ? [now(), appr, st, now(), sid] : [now(), appr, sid])).run();
+    }
     const watching = now() - (s.viewer || 0) < 20;
     const end = Date.now() + (watching ? PHONE_WAIT_VIEWER : PHONE_WAIT_IDLE) * 1000;
     let reqs = [];
@@ -215,7 +257,7 @@ const actions = {
         if (reqs.length) break;
       }
       if (Date.now() >= end) break;
-      await sleep(watching ? 70 : 400);
+      await sleep(watching ? 150 : 400);
       // Si aparece alguien mirando mientras se espera, se contesta antes para refrescar el estado.
       if (!watching) { const v = await db.prepare('SELECT viewer FROM sessions WHERE sid = ?').bind(sid).first(); if (v && now() - v.viewer < 3) break; }
     }
@@ -226,10 +268,11 @@ const actions = {
   /** Respuestas del móvil a las peticiones del navegador. */
   async push(db, req) {
     const b = await readBody(req, MAX_RESPONSE);
-    await phone(db, b);
+    const { sid } = await phone(db, b);
     const rs = Array.isArray(b.responses) ? b.responses : [];
-    const st = rs.filter(r => isHex(r.id, 16)).map(r => db.prepare('INSERT OR REPLACE INTO res (id, status, type, body, b64, t) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(r.id, Number(r.status) || 200, String(r.type || ''), r.body == null ? null : String(r.body), r.b64 == null ? null : String(r.b64), now()));
+    // Cada respuesta queda ligada al móvil que la manda: otro móvil no puede contestar por él.
+    const st = rs.filter(r => isHex(r.id, 16)).map(r => db.prepare('INSERT OR REPLACE INTO res (id, sid, status, type, body, b64, t) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(r.id, sid, Number(r.status) || 200, String(r.type || ''), r.body == null ? null : String(r.body), r.b64 == null ? null : String(r.b64), now()));
     if (st.length) await db.batch(st);
     return json({ ok: true });
   },
@@ -258,32 +301,76 @@ const actions = {
 
   // ------------------------------------------------------------ Navegador
   /** Captcha nuevo para la pantalla de emparejar. */
-  async captcha(db, req) {
-    await limit(db, req, 'captcha', 40, 600);
+  async captcha(db, req, url, env) {
+    await limit(db, req, 'captcha', 60, 600);
+    // Con Turnstile configurado (Cloudflare «No soy un robot») se usa ese; si no, el captcha propio de cifras.
+    const ts = turnstile(env);
+    if (ts) return json({ turnstile: ts.sitekey });
     const text = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0');
     const id = hex(8);
     await db.prepare('INSERT INTO captcha (id, h, t) VALUES (?, ?, ?)').bind(id, await sha256((await salt(db)) + ':cap:' + text), now()).run();
     return json({ id, svg: captchaSvg(text) });
   },
 
-  async pair(db, req) {
+  async pair(db, req, url, env) {
     await limit(db, req, 'pair', 12, 600);
-    // Freno general: si alguien prueba códigos a lo loco desde muchas direcciones, se cierra un rato para todos.
-    const g = await db.prepare("INSERT INTO rate (k, n, t) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind('pairall:' + Math.floor(now() / 3600), now()).first();
-    if (g && g.n > 60) throw new Fail(429, 'slow_down');
     const b = await readBody(req);
-    if (!(await checkCaptcha(db, b.cid, b.cans))) throw new Fail(403, 'captcha');
+    // 2.20 · Primero el captcha / «No soy un robot»: antes el freno general se sumaba sin resolverlo y cualquiera
+    // podía cerrar el emparejamiento a todo el mundo con 61 peticiones vacías.
+    const ts = turnstile(env);
+    if (ts ? !(await checkTurnstile(ts, b.ts, req, url)) : !(await checkCaptcha(db, b.cid, b.cans))) throw new Fail(403, 'captcha');
     const code = String(b.code || '').replace(/\D/g, '');
     if (code.length !== 6) throw new Fail(400, 'code');
-    const s = await db.prepare('SELECT sid, name, seen FROM sessions WHERE code_h = ?').bind(await codeHash(db, code)).first();
+    const hour = 'pairall:' + Math.floor(now() / 3600);
+    const g = await db.prepare('SELECT n FROM rate WHERE k = ?').bind(hour).first();
+    if (g && g.n > 60) throw new Fail(429, 'slow_down');
+    const s = await db.prepare('SELECT sid, name, seen, appr FROM sessions WHERE code_h = ?').bind(await codeHash(db, code)).first();
     // Solo se puede emparejar con un móvil que tiene el mando por internet encendido AHORA (si no, el código de un móvil
     // apagado se podría ir adivinando con tiempo). Mismo error en los dos casos: no se sabe si el código existe.
-    if (!s || !online(s)) throw new Fail(404, 'code');
-    const token = hex(16);
+    if (!s || !online(s)) {
+      // Freno general (si alguien prueba códigos desde muchas direcciones): cuentan solo los códigos que fallan.
+      await db.prepare('INSERT INTO rate (k, n, t) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1').bind(hour, now()).run();
+      throw new Fail(404, 'code');
+    }
     const ua = describeUa(req.headers.get('User-Agent') || '');
-    await db.prepare('INSERT INTO tokens (token, sid, created, used, ua) VALUES (?, ?, ?, ?, ?)').bind(token, s.sid, now(), now(), ua).run();
-    // Cookie de un año: el navegador se queda emparejado con este móvil.
-    return json({ token, device: s.name || 'ZeroPlayer' }, 200, { 'Set-Cookie': `${COOKIE}=${token}; Path=/web-player; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax` });
+    if (s.appr) {
+      // El móvil tiene que aceptar este navegador: adivinar el código ya no sirve de nada.
+      const pid = hex(16);
+      await db.batch([
+        db.prepare('INSERT INTO pending (pid, sid, ua, t, ok) VALUES (?, ?, ?, ?, 0)').bind(pid, s.sid, ua, now()),
+        db.prepare('INSERT INTO reqs (id, sid, path, body, t) VALUES (?, ?, ?, ?, ?)').bind(hex(8), s.sid, '/zp/pair', JSON.stringify({ pid, ua }), now()),
+      ]);
+      return json({ pending: pid, device: s.name || 'ZeroPlayer', wait: PAIR_WAIT });
+    }
+    // Versiones antiguas de la app (no saben preguntar): como antes.
+    return newToken(db, s, ua);
+  },
+
+  /** El navegador pregunta si el móvil ya le ha aceptado. */
+  async pairstatus(db, req) {
+    await limit(db, req, 'pairstatus', 300, 600);
+    const b = await readBody(req);
+    if (!isHex(b.pid, 32)) throw new Fail(400, 'pid');
+    const p = await db.prepare('SELECT * FROM pending WHERE pid = ?').bind(b.pid).first();
+    if (!p) throw new Fail(404, 'expired');
+    if (p.ok === -1) { await db.prepare('DELETE FROM pending WHERE pid = ?').bind(b.pid).run(); throw new Fail(403, 'rejected'); }
+    if (p.ok !== 1) {
+      if (now() - p.t > PAIR_WAIT) { await db.prepare('DELETE FROM pending WHERE pid = ?').bind(b.pid).run(); throw new Fail(404, 'expired'); }
+      return json({ wait: true });
+    }
+    await db.prepare('DELETE FROM pending WHERE pid = ?').bind(b.pid).run();
+    const s = await db.prepare('SELECT sid, name FROM sessions WHERE sid = ?').bind(p.sid).first();
+    if (!s) throw new Fail(404, 'expired');
+    return newToken(db, s, p.ua || '');
+  },
+
+  /** El móvil acepta (o no) un navegador nuevo. */
+  async approve(db, req) {
+    const b = await readBody(req);
+    const { sid } = await phone(db, b);
+    if (!isHex(b.pid, 32)) throw new Fail(400, 'pid');
+    await db.prepare('UPDATE pending SET ok = ? WHERE pid = ? AND sid = ? AND ok = 0').bind(b.ok === true ? 1 : -1, b.pid, sid).run();
+    return json({ ok: true });
   },
 
   async forget(db, req) {
@@ -311,7 +398,7 @@ const actions = {
     if (path === '/api/state') {
       if (!online(s)) return json({ error: 'offline', seen: s.seen, device: s.name || 'ZeroPlayer', waking: now() - (s.wake || 0) < 30 * 60 }, 503);
       // Mientras el móvil se entera de que hay alguien mirando (hasta 3 s), vale el último estado.
-      if (s.state && now() - s.state_at < 30) { const x = JSON.parse(s.state); x.age = now() - s.state_at; return json(x); }
+      if (s.state && now() - s.state_at < 30) { const x = JSON.parse(s.state); x.age = now() - s.state_at; if (x.srv) x.ageMs = Date.now() - x.srv; return json(x); }
     }
     const r = await tunnel(db, s, path, b.body ?? null);
     // Una orden devuelve el estado ya cambiado: se guarda para que la siguiente consulta no enseñe el de antes.
@@ -345,12 +432,17 @@ export async function onRequest({ request, env }) {
   if (!env.DB) return json({ error: 'no_db' }, 500);
   if (a !== 'art' && request.method !== 'POST') return json({ error: 'method' }, 405);
   try {
-    if (['pair', 'forget', 'wake', 'call', 'art', 'captcha'].includes(a)) sameOrigin(request, url);
-    const res = await fn(env.DB, request, url);
+    if (['pair', 'pairstatus', 'forget', 'wake', 'call', 'art', 'captcha'].includes(a)) sameOrigin(request, url);
+    const res = await fn(env.DB, request, url, env);
     try { await cleanup(env.DB); } catch {}
     return res;
   } catch (e) {
-    if (e instanceof Fail) return json({ error: e.message }, e.status);
+    // Registro (Cloudflare › Workers & Pages › zeroplayer › registros): acción, código y motivo; nunca IPs ni tokens.
+    if (e instanceof Fail) {
+      if (e.status >= 429) console.warn(JSON.stringify({ a, status: e.status, why: e.message, colo: request.cf?.colo }));
+      return json({ error: e.message }, e.status);
+    }
+    console.error(JSON.stringify({ a, status: 500, err: String(e?.stack || e).slice(0, 800), colo: request.cf?.colo }));
     return json({ error: 'server' }, 500);
   }
 }

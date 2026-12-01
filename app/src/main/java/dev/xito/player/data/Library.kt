@@ -31,10 +31,15 @@ object Library {
 
     private var sp: SharedPreferences? = null
 
+    /** La última cola va en su propio archivo (2.20): antes iba dentro de los ajustes y se cargaba entera al abrir. */
+    private var sessionFile: java.io.File? = null
+    private val sessionSaver = Debounced(1200)
+
     fun init(context: Context) {
         if (sp != null) return
         val p = context.getSharedPreferences("library", Context.MODE_PRIVATE)
         sp = p
+        sessionFile = java.io.File(context.filesDir, "session.json")
         favorites.value = strings(p.getString("favorites", null))
         history.value = strings(p.getString("history", null))
         detected.value = strings(p.getString("detected", null))
@@ -167,9 +172,17 @@ object Library {
 
     // ------------------------------------------------- Última cola de música
 
+    /** Se guarda aparte, sin parar la pantalla, y si llegan varios cambios seguidos solo el último. */
     fun saveSession(queue: List<MediaEntry>, index: Int, position: Long) {
+        val q = queue.toList()
+        sessionSaver.post { writeSession(q, index, position) }
+    }
+
+    private fun writeSession(queue: List<MediaEntry>, index: Int, position: Long) {
         val p = sp ?: return
-        if (queue.isEmpty()) { p.edit().remove("session").apply(); return }
+        val f = sessionFile ?: return
+        if (p.contains("session")) p.edit().remove("session").apply() // de versiones anteriores
+        if (queue.isEmpty()) { f.delete(); return }
         // Las colas enormes se recortan alrededor de la pista actual.
         val from = (index - 200).coerceAtLeast(0)
         val part = queue.subList(from, minOf(queue.size, from + 500))
@@ -183,7 +196,7 @@ object Library {
                     .put("thumb", e.thumb ?: JSONObject.NULL).put("remoteId", e.remoteId ?: JSONObject.NULL)
             )
         }
-        p.edit().putString("session", JSONObject().put("index", index - from).put("position", position).put("queue", arr).toString()).apply()
+        f.writeTextAtomic(JSONObject().put("index", index - from).put("position", position).put("queue", arr).toString())
     }
 
     fun savePosition(position: Long) {
@@ -192,7 +205,7 @@ object Library {
 
     fun loadSession(): Triple<List<MediaEntry>, Int, Long>? = runCatching {
         val p = sp ?: return null
-        val o = JSONObject(p.getString("session", null) ?: return null)
+        val o = JSONObject(sessionFile?.takeIf { it.exists() }?.readTextAtomic() ?: p.getString("session", null) ?: return null)
         val arr = o.getJSONArray("queue")
         val list = (0 until arr.length()).map { i ->
             val e = arr.getJSONObject(i)

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Download ZeroPlayer — Free APK for Android and installer for Windows</title>
-<meta name="description" content="Download ZeroPlayer for free: the APK for Android 8+ (64-bit and 32-bit) and the installer for Windows 10 and 11. No ads, no account, updates install by themselves. Latest version 2.18.2.">
+<meta name="description" content="Download ZeroPlayer for free: the APK for Android 8+ (64-bit and 32-bit) and the installer for Windows 10 and 11. No ads, no account, updates install by themselves. Latest version 2.20.0.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Xito Development">
 <link rel="canonical" href="https://zeroplayer.pages.dev/download/">
@@ -26,7 +26,7 @@
       "name": "ZeroPlayer",
       "applicationCategory": "MultimediaApplication",
       "operatingSystem": "Android 8.0+, Windows 10, Windows 11",
-      "softwareVersion": "2.18.2",
+      "softwareVersion": "2.20.0",
       "url": "https://zeroplayer.pages.dev/",
       "downloadUrl": "https://zeroplayer.pages.dev/download/",
       "installUrl": "https://github.com/Xito-Development/ZeroPlayer/releases/latest",
@@ -68,7 +68,8 @@ nav .wrap{display:flex;align-items:center;gap:18px;height:56px}
 nav .sp{flex:1}
 nav .lk{color:var(--muted);text-decoration:none;font-size:15px}
 nav .lk:hover{color:var(--fg)}
-.lang{background:none;border:1px solid var(--line);color:var(--fg);border-radius:20px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.lang{background:none;border:1px solid var(--line);color:var(--fg);border-radius:20px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.lang option{background:#111;color:#f5f5f7}
 header{position:relative;text-align:center;padding:72px 0 30px;overflow:hidden}
 .aura{position:absolute;left:50%;top:0;width:900px;height:500px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(25,195,125,.35),transparent);filter:blur(40px);pointer-events:none}
 h1{position:relative;font-family:var(--display);font-size:clamp(38px,7vw,72px);font-weight:800;letter-spacing:-1.5px;line-height:1.02}
@@ -112,7 +113,7 @@ footer a{color:var(--muted)}
     <a class="lk" href="../#features" data-i="nf">Features</a>
     <a class="lk" href="../web-player/">Web Player</a>
     <a class="lk" href="../#changelog" data-i="nc">What's new</a>
-    <button class="lang" id="lang" aria-label="Language">ES</button>
+    <select class="lang" id="lang" aria-label="Language"></select>
   </div>
 </nav>
 
@@ -147,7 +148,7 @@ footer a{color:var(--muted)}
       <a class="pill ghost" href="https://github.com/Xito-Development/ZeroPlayer/releases/latest/download/ZeroPlayer-armeabi-v7a.apk" data-i="apk2">Download APK (32-bit)</a>
     </div>
   </div>
-  <p class="meta" style="text-align:center"><span data-i="ver">Latest version</span> <b>2.18.2</b> · <a href="https://github.com/Xito-Development/ZeroPlayer/releases" data-i="all">All versions and release notes</a></p>
+  <p class="meta" style="text-align:center"><span data-i="ver">Latest version</span> <b>2.20.0</b> · <a href="https://github.com/Xito-Development/ZeroPlayer/releases" data-i="all">All versions and release notes</a></p>
 
   <h2 id="tv" data-i="htv">ZeroPlayer TV · Android TV, Google TV and Fire TV</h2>
   <p class="sub" style="margin:0 0 18px" data-i="tvs">A separate app for the TV, made for the remote. Watch your videos, live TV and YouTube, and send anything from ZeroPlayer on your phone in its original quality (no Chromecast needed).</p>
@@ -202,6 +203,7 @@ footer a{color:var(--muted)}
 
 <footer>© Xito Development · <a href="../">ZeroPlayer</a> · <a href="../privacy/" data-i="pv">Privacy</a></footer>
 
+<script src="../assets/site/lang.js"></script>
 <script>
 const ES = {
   nf: "Funciones", nc: "Novedades", h1: "Descargar ZeroPlayer",
@@ -234,28 +236,39 @@ const ES = {
 };
 const EN = {};
 document.querySelectorAll("[data-i]").forEach(e => EN[e.dataset.i] = e.textContent);
-let lang = (() => { try { return localStorage.getItem("zp-lang"); } catch (e) { return null; } })() || ((navigator.language || "en").toLowerCase().startsWith("es") ? "es" : "en");
+let lang = ZPLang.lang, XD = null;
 function apply() {
-  const d = lang === "es" ? ES : EN;
+  const d = lang === "es" ? ES : lang === "en" ? EN : Object.assign({}, EN, XD && XD.dl || {});
   document.querySelectorAll("[data-i]").forEach(e => { const v = d[e.dataset.i]; if (v) e.textContent = v; });
   document.documentElement.lang = lang;
-  document.getElementById("lang").textContent = lang === "es" ? "EN" : "ES";
-  document.title = lang === "es" ? "Descargar ZeroPlayer — APK gratis para Android e instalador para Windows" : "Download ZeroPlayer — Free APK for Android and installer for Windows";
+  document.title = XD && XD.ui ? XD.ui.titleDl : lang === "es" ? "Descargar ZeroPlayer — APK gratis para Android e instalador para Windows" : "Download ZeroPlayer — Free APK for Android and installer for Windows";
 }
-document.getElementById("lang").onclick = () => { lang = lang === "es" ? "en" : "es"; try { localStorage.setItem("zp-lang", lang); } catch (e) {} apply(); };
+async function changeLang(l) { lang = l; XD = await ZPLang.load(l); apply(); sizes(); }
+ZPLang.setup(document.getElementById("lang"), changeLang);
 apply();
+if (lang !== "es" && lang !== "en") changeLang(lang);
 // Resalta la descarga de tu dispositivo.
 const ua = navigator.userAgent;
 const isTv = /AFT|Android TV|GoogleTV|BRAVIA|SmartTV|\bTV\b/i.test(ua);
 if (isTv) document.getElementById("tv").scrollIntoView(); else document.getElementById(/Windows NT/.test(ua) ? "dW" : "dA").classList.add("rec");
 // Tamaño y fecha de cada archivo.
-fetch("https://api.github.com/repos/Xito-Development/ZeroPlayer/releases/latest").then(r => r.ok ? r.json() : null).then(j => {
-  if (!j) return;
+let REL = null;
+function sizes() {
+  const j = REL; if (!j) return;
   const d = j.published_at ? new Date(j.published_at) : null;
+  const loc = lang === "es" ? "es-ES" : lang === "en" ? "en-GB" : (XD && XD.ui && XD.ui.locale) || "en-GB";
   (j.assets || []).forEach(a => document.querySelectorAll(`[data-size="${a.name}"]`).forEach(e => {
-    e.textContent = Math.round(a.size / 1048576) + " MB" + (d ? " · " + d.toLocaleDateString(lang === "es" ? "es-ES" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
+    e.textContent = Math.round(a.size / 1048576) + " MB" + (d ? " · " + d.toLocaleDateString(loc, { day: "numeric", month: "short", year: "numeric" }) : "");
   }));
-}).catch(() => {});
+}
+fetch("https://api.github.com/repos/Xito-Development/ZeroPlayer/releases/latest").then(r => r.ok ? r.json() : null).then(j => { REL = j; sizes(); }).catch(() => {});
+// Al descargar: pantalla de «Gracias» con la descarga en segundo plano (Ctrl/clic central siguen bajando el archivo tal cual).
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href*="/releases/latest/download/"]');
+  if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  location.href = "thanks/?f=" + encodeURIComponent(a.getAttribute("href").split("/").pop());
+});
 </script>
 </body>
 </html>

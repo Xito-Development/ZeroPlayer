@@ -43,7 +43,11 @@ object SecureStore {
             val c = Cipher.getInstance("AES/GCM/NoPadding")
             c.init(Cipher.ENCRYPT_MODE, key())
             PREFIX + b64(c.iv) + ":" + b64(c.doFinal(plain.toByteArray(Charsets.UTF_8)))
-        }.getOrElse { plain }
+        }.getOrElse {
+            // Sin el almacén seguro de Android (muy raro: móviles con el Keystore roto) se guarda tal cual dentro de la
+            // app, que no se copia a la nube; queda apuntado en el diagnóstico.
+            dev.xito.player.features.Diag.e("securestore", "no se pudo cifrar", it); plain
+        }
     }
 
     /** Descifra lo guardado. Lo que no está cifrado (de versiones anteriores) se devuelve tal cual. */

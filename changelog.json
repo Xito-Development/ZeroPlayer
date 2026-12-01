@@ -1,5 +1,93 @@
 [
  {
+  "version": "2.20.0",
+  "date": "2026-12-01",
+  "title": {
+   "es": "Más seguro: el móvil acepta cada navegador, actualizaciones firmadas y nada se pierde",
+   "en": "Safer: the phone accepts each browser, signed updates and nothing gets lost"
+  },
+  "items": [
+   {
+    "es": "Mando por internet: aunque alguien acierte tu código, no entra hasta que lo aceptas en el móvil (sale un aviso con «Aceptar» y «Rechazar»).",
+    "en": "Remote over the internet: even if someone guesses your code, they can't get in until you accept them on your phone (a prompt with “Accept” and “Decline” appears)."
+   },
+   {
+    "es": "Ya nadie puede bloquear el emparejamiento a todo el mundo enviando peticiones vacías.",
+    "en": "Nobody can block pairing for everyone by sending empty requests anymore."
+   },
+   {
+    "es": "Al abrir la app, si el control remoto web se apagó solo por no usarse, una tarjetita te ofrece volver a activarlo con un toque.",
+    "en": "When you open the app, if the web remote turned off by itself for lack of use, a small card offers to turn it back on with one tap."
+   },
+   {
+    "es": "El mando por internet gasta mucho menos (menos consultas al servidor), así aguanta más uso al día.",
+    "en": "The remote over the internet uses far fewer server requests, so it can handle more use per day."
+   },
+   {
+    "es": "Windows: solo se instalan actualizaciones con la firma de ZeroPlayer.",
+    "en": "Windows: only updates signed by ZeroPlayer get installed."
+   },
+   {
+    "es": "El historial, tus listas y la última cola se guardan de golpe y sin parar la pantalla: si la app se cierra a mitad, no se pierde nada.",
+    "en": "History, your playlists and the last queue are saved all at once without freezing the screen: if the app closes halfway, nothing is lost."
+   },
+   {
+    "es": "Nuevo «Enviar diagnóstico» en Ajustes › Acerca de: los últimos fallos de la app, sin datos personales, para saber qué ha pasado si algo va mal.",
+    "en": "New “Send diagnostics” in Settings › About: the app's latest errors, without personal data, to find out what happened if something goes wrong."
+   },
+   {
+    "es": "El control remoto de la wifi y el envío de archivos aguantan mejor a quien intente saturarlos, y otra app ya no puede encender el mando por su cuenta.",
+    "en": "The Wi-Fi remote and file sending hold up better against anyone trying to overload them, and other apps can no longer turn on the remote by themselves."
+   }
+  ]
+ },
+ {
+  "version": "2.19.0",
+  "date": "2026-11-30",
+  "title": {
+   "es": "Colas de un solo artista, «No soy un robot» de Cloudflare, web en seis idiomas y pantalla de «Gracias por descargar»",
+   "en": "Single-artist queues, Cloudflare’s “I’m not a robot”, the website in six languages and a “Thanks for downloading” screen"
+  },
+  "items": [
+   {
+    "es": "Si pones música desde la página de un artista, suenan todas sus canciones (no solo las cinco más escuchadas) y la cola sigue solo con canciones suyas, también desde el Web Player y en Windows.",
+    "en": "Playing from an artist's page now plays all their songs (not just the top five) and the queue keeps to their songs only, also from the Web Player and on Windows."
+   },
+   {
+    "es": "Web Player: para emparejar se usa el «No soy un robot» de Cloudflare (Turnstile) cuando está activado; si no, las cifras, que ya no cambian solas mientras escribes ni se agotan, se ven en todos los navegadores y se leen mejor.",
+    "en": "Web Player: pairing uses Cloudflare’s “I’m not a robot” (Turnstile) when it’s turned on; otherwise the digits, which no longer change by themselves while you type or run out, show in every browser and are easier to read."
+   },
+   {
+    "es": "Canciones de YouTube Music: si la dirección guardada ya no vale (por ejemplo, al pasar de wifi a datos) se pide otra sola y sigue donde iba.",
+    "en": "YouTube Music songs: if the saved address no longer works (for example after switching from Wi-Fi to mobile data) a new one is fetched automatically and playback continues."
+   },
+   {
+    "es": "Al cambiar de canción, la anterior se calla al momento y ya no salta una canción de más ni mueve la barra de la nueva.",
+    "en": "When changing songs, the previous one stops at once and no longer skips an extra song or moves the new song's progress bar."
+   },
+   {
+    "es": "«Donde lo dejaste» funciona de verdad: al volver a abrir la app vuelves a la última pestaña y sección, aunque hayas salido con el botón Atrás.",
+    "en": "“Where you left off” really works: reopening the app takes you back to the last tab and section, even if you left with the Back button."
+   },
+   {
+    "es": "Ajustes: al buscar una opción, se abre su sección, te lleva hasta ella y la ilumina. Tocar otra vez la pestaña vuelve a la lista.",
+    "en": "Settings: searching for an option opens its section, scrolls to it and highlights it. Tapping the tab again goes back to the list."
+   },
+   {
+    "es": "Nueva animación al instalar actualizaciones: el logo en una galleta que gira, un anillo ondulado con el avance real, los pasos Preparar · Confirmar · Instalar y una flecha que señala la ventana de Android.",
+    "en": "New update install animation: the logo in a spinning cookie shape, a wavy ring with real progress, the Prepare · Confirm · Install steps and an arrow pointing at Android's window."
+   },
+   {
+    "es": "Web: al descargar, pantalla de «Gracias por descargar» con la descarga en segundo plano, confeti, los pasos para instalarla, las novedades y un aura que señala dónde enseña tu navegador la descarga.",
+    "en": "Website: downloading opens a “Thanks for downloading” screen with the download in the background, confetti, install steps, what's new and an aura pointing to where your browser shows the download."
+   },
+   {
+    "es": "La web, el Web Player, la página de descarga y la política de privacidad, en español, inglés, portugués, francés, alemán e italiano, con selector de idioma.",
+    "en": "The website, the Web Player, the download page and the privacy policy in Spanish, English, Portuguese, French, German and Italian, with a language picker."
+   }
+  ]
+ },
+ {
   "version": "2.18.2",
   "date": "2026-11-30",
   "title": {

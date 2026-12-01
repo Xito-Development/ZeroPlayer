@@ -135,6 +135,8 @@ fun UpdateSheet(onDismiss: () -> Unit) {
                             )
                         }
                         is Updater.State.Installing -> {
+                            InstallSteps(s.stage)
+                            Gap(12.dp)
                             Text(when (s.stage) { 0 -> I18n.L("Preparando la instalación…"); 1 -> I18n.L("Pulsa «Instalar» en la ventana de Android"); else -> I18n.L("Instalando…") },
                                 style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                             Gap(4.dp)
@@ -457,63 +459,83 @@ fun WhatsNewSheet(version: String, body: String, onDismiss: () -> Unit) {
 }
 
 /**
- * Animación mientras se instala (y mientras la ventana de Android está abierta encima):
- * el logo de ZeroPlayer respira en el centro, un anillo marca el avance y unas chispas entran
- * hacia el logo. Mientras Android espera a que pulses «Instalar», salen ondas como un aviso.
+ * Animación mientras se instala (2.19, rehecha): el logo dentro de una galleta que gira despacio, un anillo ondulado
+ * que se va cerrando con el avance real, chispas que entran hacia el logo y, mientras Android espera a que pulses
+ * «Instalar», ondas de aviso y una flecha que rebota señalando la ventana de abajo. Cada cambio de paso hace «pop».
  */
 @Composable
 private fun InstallingArt(st: Updater.State.Installing) {
     val inf = rememberInfiniteTransition(label = "install")
-    val spin by inf.animateFloat(0f, 360f, infiniteRepeatable(tween(1300, easing = LinearEasing)), label = "spin")
-    val flow by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(1700, easing = LinearEasing)), label = "flow")
-    val breathe by inf.animateFloat(0.93f, 1.05f, infiniteRepeatable(tween(850, easing = FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "breathe")
-    val prog by animateFloatAsState(st.progress, spring(0.9f, 70f), label = "prog")
-    // Entrada: el logo cae con rebote, como el paquete que llega.
+    val spin by inf.animateFloat(0f, 360f, infiniteRepeatable(tween(14000, easing = LinearEasing)), label = "spin")
+    val flow by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "flow")
+    val breathe by inf.animateFloat(0.96f, 1.04f, infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "breathe")
+    val nudge by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "nudge")
+    // Avance: preparar (0 → 35 %), esperar tu «Instalar» (35 %), instalar (35 → 100 %).
+    val target = when (st.stage) { 0 -> 0.35f * st.progress; 1 -> 0.35f; else -> 0.35f + 0.65f * st.progress }
+    val prog by animateFloatAsState(target, spring(0.9f, 60f), label = "prog")
+    // Entrada con rebote y «pop» en cada paso.
     val enter = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { enter.animateTo(1f, spring(0.42f, 240f)) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, spring(0.45f, 260f)) }
+    val pop = remember { Animatable(1f) }
+    LaunchedEffect(st.stage) { if (st.stage > 0) { pop.animateTo(1.14f, tween(130)); pop.animateTo(1f, spring(0.38f, 340f)) } }
     val primary = MaterialTheme.colorScheme.primary
     val tertiary = MaterialTheme.colorScheme.tertiary
-    val track = MaterialTheme.colorScheme.primaryContainer
-    Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
+    val container = MaterialTheme.colorScheme.primaryContainer
+    val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
+    val cookie = remember { scallopShape(12, 0.06f) }
+    Box(Modifier.size(200.dp).graphicsLayer { val e = enter.value; scaleX = 0.5f + 0.5f * e; scaleY = 0.5f + 0.5f * e; alpha = e.coerceIn(0f, 1f) }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(200.dp)) {
             val r = size.minDimension / 2
             val c = center
-            val stroke = 7.dp.toPx()
-            // Ondas de aviso: Android está esperando tu «Instalar».
             if (st.stage == 1) for (i in 0..2) {
                 val t = (flow + i / 3f) % 1f
-                drawCircle(primary.copy(alpha = 0.38f * (1f - t)), r * (0.62f + 0.38f * t), c, style = Stroke(2.5.dp.toPx()))
+                drawCircle(primary.copy(alpha = 0.34f * (1f - t)), r * (0.66f + 0.34f * t), c, style = Stroke(2.dp.toPx()))
             }
-            val ring = r - stroke / 2 - 6.dp.toPx()
-            val tl = Offset(c.x - ring, c.y - ring)
-            val sz = androidx.compose.ui.geometry.Size(ring * 2, ring * 2)
-            drawArc(track, 0f, 360f, false, tl, sz, style = Stroke(stroke))
-            if (st.stage == 1) {
-                // Arco que gira con degradado mientras se espera.
-                drawArc(androidx.compose.ui.graphics.Brush.sweepGradient(listOf(primary.copy(alpha = 0f), tertiary, primary), c), spin, 110f, false, tl, sz, style = Stroke(stroke, cap = StrokeCap.Round))
-            } else {
-                val sweep = 360f * (if (st.stage == 2) 0.5f + 0.5f * prog else prog * 0.5f)
-                drawArc(primary, -90f, sweep.coerceAtLeast(6f), false, tl, sz, style = Stroke(stroke, cap = StrokeCap.Round))
-                // Chispas que viajan desde el anillo hasta el logo.
-                for (i in 0 until 12) {
-                    val t = (flow * 1.4f + i / 12f) % 1f
-                    val ang = (i * 30f + spin * 0.25f) * (PI.toFloat() / 180f)
-                    val d = ring * (1f - t) * 0.92f + r * 0.28f * t
-                    drawCircle(if (i % 2 == 0) tertiary.copy(alpha = 0.85f * (1f - t)) else primary.copy(alpha = 0.8f * (1f - t)),
-                        (3.2f - 1.6f * t).dp.toPx(), Offset(c.x + d * cos(ang), c.y + d * sin(ang)))
-                }
+            if (st.stage != 1) for (i in 0 until 14) {
+                val t = (flow * 1.3f + i / 14f) % 1f
+                val ang = (i * (360f / 14) + spin * 2f) * (PI.toFloat() / 180f)
+                val d = r * (0.98f - 0.5f * t)
+                drawCircle(if (i % 2 == 0) tertiary.copy(alpha = 0.9f * (1f - t)) else primary.copy(alpha = 0.85f * (1f - t)),
+                    (3.4f - 1.8f * t).dp.toPx(), Offset(c.x + d * cos(ang), c.y + d * sin(ang)))
             }
         }
-        Icon(
-            androidx.compose.ui.res.painterResource(dev.xito.player.R.drawable.ic_notification), null,
-            Modifier.size(104.dp).graphicsLayer {
-                val e = enter.value
-                val k = breathe * e
-                scaleX = k; scaleY = k
-                translationY = (1f - e) * -60.dp.toPx()
-                rotationZ = if (st.stage == 2) spin / 12f else 0f
-            },
-            tint = primary,
-        )
+        WavyRing(prog, moving = st.stage != 1, Modifier.size(176.dp))
+        Box(
+            Modifier.size(118.dp).graphicsLayer { rotationZ = spin; val k = breathe * pop.value; scaleX = k; scaleY = k }.clip(cookie).background(container),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(androidx.compose.ui.res.painterResource(dev.xito.player.R.drawable.ic_notification), null,
+                Modifier.size(70.dp).graphicsLayer { rotationZ = -spin }, tint = onContainer)
+        }
+        // Esperando: flecha que rebota hacia la ventana de Android (abajo).
+        if (st.stage == 1) Canvas(Modifier.align(Alignment.BottomCenter).size(28.dp).graphicsLayer { translationY = (nudge * 8f).dp.toPx(); alpha = 0.6f + 0.4f * nudge }) {
+            val p = Path().apply { moveTo(size.width * 0.2f, size.height * 0.35f); lineTo(size.width * 0.5f, size.height * 0.65f); lineTo(size.width * 0.8f, size.height * 0.35f) }
+            drawPath(p, primary, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }
+    }
+}
+
+/** Los tres pasos de la instalación, con el actual resaltado (preparar · confirmar · instalar). */
+@Composable
+private fun InstallSteps(stage: Int) {
+    val labels = listOf(I18n.L("Preparar"), I18n.L("Confirmar"), I18n.L("Instalar"))
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        labels.forEachIndexed { i, l ->
+            val done = i < stage; val now = i == stage
+            val bg by androidx.compose.animation.animateColorAsState(
+                when { now -> MaterialTheme.colorScheme.primary; done -> MaterialTheme.colorScheme.primaryContainer; else -> MaterialTheme.colorScheme.surfaceContainerHighest }, tween(300), label = "stepBg")
+            val fg by androidx.compose.animation.animateColorAsState(
+                when { now -> MaterialTheme.colorScheme.onPrimary; done -> MaterialTheme.colorScheme.onPrimaryContainer; else -> MaterialTheme.colorScheme.onSurfaceVariant }, tween(300), label = "stepFg")
+            val scale by animateFloatAsState(if (now) 1.06f else 1f, spring(0.45f, 380f), label = "stepScale")
+            Row(
+                Modifier.graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                if (done) Icon(Icons.Rounded.Check, null, Modifier.size(14.dp), tint = fg)
+                else if (now) ExpressiveLoader(size = 14.dp, contained = false, color = fg)
+                Text(l, style = MaterialTheme.typography.labelMedium, color = fg)
+            }
+            if (i < labels.lastIndex) Box(Modifier.size(width = 10.dp, height = 2.dp).clip(RoundedCornerShape(1.dp)).background(if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant))
+        }
     }
 }

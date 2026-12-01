@@ -649,8 +649,22 @@ private fun PageView(o: Open, bottomPad: Dp, onBack: () -> Unit, onMenu: (YtMusi
     }
     val title = local?.name ?: page?.title ?: (o as? Open.Remote)?.c?.title.orEmpty()
     val thumb = local?.thumb ?: page?.thumb ?: (o as? Open.Remote)?.c?.thumb
-    val tracks = local?.tracks ?: page?.tracks.orEmpty()
+    // Artista: primero sus más escuchadas (lo que trae su página) y, al momento, TODAS sus canciones.
+    val artist = (o as? Open.Remote)?.c?.takeIf { it.kind == YtMusic.Kind.ARTIST }
+    var allSongs by remember(o) { mutableStateOf<List<YtMusic.Track>?>(null) }
+    LaunchedEffect(o, page != null) {
+        val p = page ?: return@LaunchedEffect
+        if (artist == null || allSongs != null) return@LaunchedEffect
+        val name = p.title.ifBlank { artist.title }
+        val all = runCatching { YtMusic.artistSongs(artist.browseId, name, p.tracks) }.getOrDefault(p.tracks)
+        allSongs = all
+        Player.artistSongsLoaded(name, all.map { it.entry() })
+    }
+    val tracks = local?.tracks ?: allSongs ?: page?.tracks.orEmpty()
     val listId = local?.id
+    val play: (Int, Boolean) -> Unit = { i, shuffle ->
+        if (artist != null) Player.playArtist(title, tracks.map { it.entry() }, i, shuffle) else playList(tracks, i, shuffle)
+    }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomPad + 16.dp)) {
         item {
             Column(Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -683,12 +697,14 @@ private fun PageView(o: Open, bottomPad: Dp, onBack: () -> Unit, onMenu: (YtMusi
                         val sub = local?.let { sourceName(it.source) } ?: page?.subtitle.orEmpty()
                         if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                         if (tracks.isNotEmpty()) Text("${tracks.size} ${I18n.L("canciones")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (artist != null && page != null && allSongs == null) Text(I18n.L("Buscando todas sus canciones…"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        if (artist != null && allSongs != null) Text(I18n.L("La cola sigue solo con canciones suyas"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                     }
                 }
                 Gap(16.dp)
                 if (tracks.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ExpressiveTextButton(I18n.L("Reproducir"), Icons.Rounded.PlayArrow, { playList(tracks, 0) }, Modifier.weight(1f))
-                    ExpressiveTextButton(I18n.L("Aleatorio"), Icons.Rounded.Shuffle, { playList(tracks, 0, shuffle = true) }, Modifier.weight(1f), primary = false)
+                    ExpressiveTextButton(I18n.L("Reproducir"), Icons.Rounded.PlayArrow, { play(0, false) }, Modifier.weight(1f))
+                    ExpressiveTextButton(I18n.L("Aleatorio"), Icons.Rounded.Shuffle, { play(0, true) }, Modifier.weight(1f), primary = false)
                     if (local == null) ExpressiveIconButton(if (saved) Icons.Rounded.Favorite else Icons.AutoMirrored.Rounded.PlaylistAdd, {
                         if (!saved) { MusicLists.add(title, "ytmusic", thumb, tracks, (o as? Open.Remote)?.c?.browseId?.let { MusicLists.ytmUrl(it) }); saved = true }
                     }, size = 56.dp, selected = saved, description = I18n.L("Clonar a Tus listas"))
@@ -698,7 +714,7 @@ private fun PageView(o: Open, bottomPad: Dp, onBack: () -> Unit, onMenu: (YtMusi
         if (page == null && local == null && error == null) item { Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { LoadingBlob() } }
         error?.let { e -> item { Text(e, Modifier.padding(24.dp), color = MaterialTheme.colorScheme.error) } }
         itemsIndexed(tracks, key = { i, t -> "$i${t.id}" }) { i, t ->
-            TrackRow(t, state.current?.remoteId == t.id, state.playing, { onMenu(t, listId) }) { playList(tracks, i) }
+            TrackRow(t, state.current?.remoteId == t.id, state.playing, { onMenu(t, listId) }) { play(i, false) }
         }
         if (related.isNotEmpty()) {
             item { Text(I18n.L("Discos y listas"), Modifier.padding(start = 20.dp, top = 18.dp, bottom = 8.dp), style = MaterialTheme.typography.titleLarge) }

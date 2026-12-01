@@ -314,9 +314,14 @@ object Resolver {
         runCatching { resolve(context, url, audioOnly = audioOnly) }
     }
 
+    /** La dirección guardada de [url] ya no sirve (ha fallado al abrirla): la próxima vez se pide de nuevo. */
+    fun forget(url: String) { cache.keys.removeAll { it.startsWith("$url|") } }
+
     suspend fun resolve(context: Context, url: String, combined: Boolean = false, live: Boolean = false, audioOnly: Boolean = false, stage: (String) -> Unit = {}): Stream = withContext(Dispatchers.IO) {
         val cacheKey = "$url|$combined|$audioOnly"
-        cache[cacheKey]?.let { (at, st) -> if (!live && System.currentTimeMillis() - at < 3 * 3600_000L) return@withContext st }
+        // 2.19: una hora como mucho (antes tres). Las direcciones van ligadas a la conexión: al pasar de wifi a datos
+        // dejaban de abrir y la canción no cargaba.
+        cache[cacheKey]?.let { (at, st) -> if (!live && System.currentTimeMillis() - at < 3600_000L) return@withContext st }
         val result = resolveFresh(context, url, combined, live, audioOnly, stage)
         if (!live) {
             cache[cacheKey] = System.currentTimeMillis() to result

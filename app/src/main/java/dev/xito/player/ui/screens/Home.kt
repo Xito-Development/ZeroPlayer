@@ -141,13 +141,20 @@ fun HomeScreen(
     // Al abrir: la pestaña elegida en Ajustes o, por defecto, la sección donde lo dejaste.
     val startTab = Prefs.settings.value.startTab
     var tab by rememberSaveable { mutableIntStateOf(if (initialTab != 0) initialTab else if (startTab == 3) (Prefs.getString("lastTab")?.toIntOrNull() ?: 0).coerceIn(0, 3) else startTab) }
-    LaunchedEffect(tabRequest) { if (tabRequest >= 1000) tab = tabRequest / 1000 - 1 }
     var sub by remember { mutableStateOf<Sub?>(if (initialTab == 0 && startTab == 3) Sub.fromName(Prefs.getString("lastSub")) else null) }
-    LaunchedEffect(tab) { Prefs.putString("lastTab", tab.toString()) }
+    // 2.19 · «Donde lo dejaste»: se guarda solo al ir HACIA un sitio (tocar una pestaña, abrir una sección). Antes
+    // también al ir hacia atrás para salir, y como Atrás pasa por la pestaña de Vídeos, siempre se abría ahí.
+    fun savePlace() { Prefs.putString("lastTab", tab.toString()); Prefs.putString("lastSub", sub?.name.orEmpty()) }
+    fun goTab(t: Int) {
+        // Tocar la pestaña en la que ya estás: vuelve a su principio (en Ajustes, a la lista).
+        if (t == tab && sub == null && t == 3) SettingsNav.toHome()
+        tab = t; sub = null; savePlace()
+    }
+    LaunchedEffect(tabRequest) { if (tabRequest >= 1000) { tab = tabRequest / 1000 - 1; savePlace() } }
     LaunchedEffect(transferRequest) { if (transferRequest > 0) sub = Sub.Transfer }
     val transferOpen by dev.xito.player.transfer.Transfer.openRequests.collectAsState()
     LaunchedEffect(transferOpen) { if (transferOpen > 0) sub = Sub.Transfer }
-    LaunchedEffect(sub) { Prefs.putString("lastSub", sub?.name.orEmpty()) }
+    LaunchedEffect(sub) { if (sub != null) savePlace() }
     // "Ir al artista / álbum / canal": se abre la pantalla que toca.
     val navMusic by dev.xito.player.features.YtNav.music.collectAsState()
     val navChannel by dev.xito.player.features.YtNav.channel.collectAsState()
@@ -220,9 +227,9 @@ fun HomeScreen(
             }
         }
 
-        if (wide) SideRail(tab, { tab = it; sub = null }, Modifier.align(Alignment.CenterStart).graphicsLayer { alpha = (1f - progress.value * 1.5f).coerceIn(0f, 1f) })
+        if (wide) SideRail(tab, { goTab(it) }, Modifier.align(Alignment.CenterStart).graphicsLayer { alpha = (1f - progress.value * 1.5f).coerceIn(0f, 1f) })
         else FloatingNav(
-            tab, { tab = it; sub = null },
+            tab, { goTab(it) },
             Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = navInset + 10.dp)

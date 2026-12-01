@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thanks for downloading ZeroPlayer</title>
+<meta name="description" content="Your ZeroPlayer download has started. Here's how to install it.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://zeroplayer.pages.dev/download/">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--fg:#f5f5f7;--muted:#8e8e93;--card:#0d0d10;--line:rgba(255,255,255,.08);--g1:#19c37d;--g2:#5df2b0;--g3:#b8ffe0;--display:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;--text:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--spring:cubic-bezier(.3,1.55,.5,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden}
+body{background:var(--bg);color:var(--fg);font-family:var(--text);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit}
+.wrap{width:min(1000px,100% - 32px);margin:0 auto}
+nav{position:sticky;top:0;z-index:6;background:rgba(0,0,0,.6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;text-decoration:none}
+.brand img{width:28px;height:28px;border-radius:8px}
+nav .sp{flex:1}
+.lang{background:none;border:1px solid var(--line);color:var(--fg);border-radius:20px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.lang option{background:#111;color:#f5f5f7}
+
+/* Fondo: luz verde que respira y una rejilla que se desvanece */
+.bgfx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bgfx::before{content:"";position:absolute;left:50%;top:-10%;width:1100px;height:700px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(25,195,125,.28),transparent 70%);filter:blur(30px);animation:breathe 6s ease-in-out infinite}
+.bgfx::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 70% 55% at 50% 30%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 55% at 50% 30%,#000 30%,transparent 75%)}
+@keyframes breathe{0%,100%{opacity:.75;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.08)}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+
+main{position:relative;z-index:1;text-align:center;padding:56px 0 40px}
+
+/* El «orbe» de la descarga: logo, anillo que se llena y partículas que caen dentro */
+.orb{position:relative;width:200px;height:200px;margin:0 auto;animation:drop .9s var(--spring) both}
+@keyframes drop{from{opacity:0;transform:translateY(-60px) scale(.6)}to{opacity:1;transform:none}}
+.orb .halo{position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(closest-side,rgba(93,242,176,.35),transparent 70%);animation:halo 2.4s ease-in-out infinite}
+@keyframes halo{0%,100%{transform:scale(.9);opacity:.7}50%{transform:scale(1.08);opacity:1}}
+.orb svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:rgba(255,255,255,.08);stroke-width:7}
+.ring .bar{fill:none;stroke:url(#gr);stroke-width:7;stroke-linecap:round;stroke-dasharray:565.5;stroke-dashoffset:565.5;transition:stroke-dashoffset 2.4s cubic-bezier(.65,0,.35,1)}
+.ring .spin{fill:none;stroke:rgba(184,255,224,.9);stroke-width:7;stroke-linecap:round;stroke-dasharray:60 506;transform-origin:100px 100px;animation:spin 1.1s linear infinite;transition:opacity .4s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb.done .spin{opacity:0}
+.orb.done .bar{stroke-dashoffset:0}
+.core{position:absolute;inset:26px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(120% 120% at 30% 20%,rgba(255,255,255,.16),rgba(255,255,255,.03) 60%),#07140e;border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 20px 60px rgba(25,195,125,.25);overflow:hidden}
+.core img{width:84px;height:84px;border-radius:22px;animation:bob 2.6s ease-in-out infinite;transition:transform .5s var(--spring),opacity .3s}
+@keyframes bob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+.core .drip{position:absolute;left:50%;top:-10px;width:6px;height:6px;border-radius:50%;background:var(--g2);box-shadow:0 0 10px var(--g2);animation:dripfall 1.4s linear infinite;opacity:0}
+@keyframes dripfall{0%{transform:translate(var(--x),0);opacity:0}15%{opacity:1}80%{opacity:.9}100%{transform:translate(var(--x),130px) scale(.4);opacity:0}}
+.orb.done .drip{animation-play-state:paused;opacity:0}
+.check{position:absolute;right:6px;bottom:10px;width:54px;height:54px;border-radius:50%;background:var(--g1);display:grid;place-items:center;box-shadow:0 0 0 6px #000,0 10px 30px rgba(25,195,125,.5);transform:scale(0) rotate(-30deg);transition:transform .6s var(--spring)}
+.check svg{width:28px;height:28px;fill:none;stroke:#03140c;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .45s .25s ease-out}
+.orb.done .check{transform:scale(1) rotate(0)}
+.orb.done .check svg{stroke-dashoffset:0}
+
+h1{font-family:var(--display);font-size:clamp(34px,6.4vw,64px);font-weight:800;letter-spacing:-1.4px;line-height:1.04;margin-top:34px}
+h1 .w{display:inline-block;opacity:0;transform:translateY(26px) rotate(3deg);animation:word .8s var(--spring) forwards}
+@keyframes word{to{opacity:1;transform:none}}
+.grad{background:linear-gradient(90deg,var(--g2),var(--g1),var(--g3),var(--g2));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:word .8s var(--spring) forwards,shine 5s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.status{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:8px 16px 8px 12px;border-radius:30px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted);font-size:15px;opacity:0;animation:fadeup .6s .55s ease-out forwards}
+.status .dot{width:10px;height:10px;border-radius:50%;background:var(--g2);box-shadow:0 0 0 0 rgba(93,242,176,.6);animation:ping 1.4s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(93,242,176,0)}100%{box-shadow:0 0 0 0 rgba(93,242,176,0)}}
+.status b{color:var(--fg);font-weight:600}
+.file{margin-top:12px;color:var(--muted);font-size:14px;opacity:0;animation:fadeup .6s .7s ease-out forwards}
+.file code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--g3);background:rgba(93,242,176,.08);padding:2px 8px;border-radius:8px}
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.ios{display:none;margin:22px auto 0;max-width:520px;padding:16px 20px;border-radius:20px;background:rgba(255,180,60,.08);border:1px solid rgba(255,180,60,.3);color:#ffd9a0;font-size:15px}
+
+h2{font-family:var(--display);font-size:clamp(24px,3.6vw,34px);font-weight:800;letter-spacing:-.5px;margin:64px 0 18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;text-align:left}
+.step{position:relative;padding:22px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);opacity:0;transform:translateY(24px) scale(.97);transition:opacity .6s ease-out,transform .7s var(--spring),border-color .3s}
+.step.in{opacity:1;transform:none}
+.step:hover{border-color:rgba(93,242,176,.35)}
+.step b{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:rgba(93,242,176,.14);color:var(--g2);font-family:var(--display);margin-bottom:12px}
+.step strong{display:block;font-size:17px}
+.step p{color:var(--muted);font-size:15px;margin-top:6px}
+
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:30px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 22px;border-radius:25px;font-weight:600;text-decoration:none;border:0;font:inherit;font-weight:600;cursor:pointer;transition:transform .3s var(--spring),background .2s}
+.pill:hover{transform:translateY(-2px)}
+.pill:active{transform:scale(.95)}
+.primary{background:var(--g1);color:#03140c}
+.ghost{background:rgba(255,255,255,.1);color:var(--fg)}
+.pill svg{width:18px;height:18px;fill:currentColor}
+
+.news{margin:0 auto;max-width:720px;text-align:left;padding:24px;border-radius:26px;background:var(--card);border:1px solid var(--line);display:none}
+.news .v{display:inline-block;padding:3px 10px;border-radius:12px;background:var(--g1);color:#03140c;font-size:12px;font-weight:700}
+.news h3{font-family:var(--display);font-size:21px;margin:10px 0 8px}
+.news ul{color:var(--muted);font-size:15px;padding-left:18px;display:grid;gap:6px}
+
+/* Aura que señala dónde enseña el navegador la descarga */
+.aura{position:fixed;z-index:9;mix-blend-mode:screen;pointer-events:none;width:620px;height:620px;border-radius:50%;background:radial-gradient(closest-side,rgba(184,255,224,.75),rgba(93,242,176,.45) 25%,rgba(25,195,125,.2) 50%,transparent 72%);filter:blur(4px);opacity:0;transition:opacity 1s ease}
+.aura.on{opacity:1;animation:aura 2.2s ease-in-out infinite}
+.aura::before,.aura::after{content:"";position:absolute;inset:34%;border-radius:50%;border:2px solid rgba(184,255,224,.7);animation:wave 2.2s ease-out infinite}
+.aura::after{animation-delay:1.1s}
+@keyframes aura{0%,100%{transform:var(--at) scale(.92)}50%{transform:var(--at) scale(1.06)}}
+@keyframes wave{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+.aura.tr{top:0;right:0;--at:translate(36%,-38%)}
+.aura.bt{bottom:0;left:50%;--at:translate(-50%,46%)}
+.tip{position:fixed;z-index:10;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:18px;background:rgba(10,24,17,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(93,242,176,.45);box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 30px rgba(25,195,125,.25);font-size:15px;font-weight:600;opacity:0;transform:translateY(-10px) scale(.95);transition:opacity .5s,transform .6s var(--spring)}
+.tip.on{opacity:1;transform:none}
+.tip.tr{top:66px;right:18px}
+.tip.bt{bottom:calc(18px + env(safe-area-inset-bottom));left:50%;width:max-content;max-width:calc(100vw - 32px);transform:translate(-50%,10px) scale(.95)}
+.tip.bt.on{transform:translate(-50%,0)}
+.tip svg{width:26px;height:26px;fill:none;stroke:var(--g2);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tip.tr svg{animation:nudgeTR 1s ease-in-out infinite}
+.tip.bt svg{animation:nudgeB 1s ease-in-out infinite}
+@keyframes nudgeTR{50%{transform:translate(4px,-4px)}}
+@keyframes nudgeB{50%{transform:translateY(5px)}}
+.tip button{margin-left:4px;background:rgba(255,255,255,.1);border:0;color:var(--fg);border-radius:12px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;pointer-events:auto}
+.tip{pointer-events:auto}
+
+footer{position:relative;z-index:1;color:var(--muted);font-size:14px;text-align:center;padding:50px 0 40px}
+footer a{color:var(--muted)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  h1 .w,.status,.file{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="bgfx"></div>
+<canvas id="confetti"></canvas>
+<div class="aura" id="aura"></div>
+<div class="tip" id="tip" role="status">
+  <svg id="tipArrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>
+  <span id="tipText" data-i="tip">Your download is here</span>
+  <button id="tipOk" data-i="ok">Got it</button>
+</div>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../assets/logo.png" alt="">ZeroPlayer</a>
+    <span class="sp"></span>
+    <select class="lang" id="lang" aria-label="Language"></select>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="orb" id="orb" aria-hidden="true">
+    <div class="halo"></div>
+    <svg class="ring" viewBox="0 0 200 200">
+      <defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8ffe0"/><stop offset=".5" stop-color="#5df2b0"/><stop offset="1" stop-color="#19c37d"/></linearGradient></defs>
+      <circle class="track" cx="100" cy="100" r="90"/>
+      <circle class="bar" id="bar" cx="100" cy="100" r="90"/>
+      <circle class="spin" cx="100" cy="100" r="90"/>
+    </svg>
+    <div class="core" id="core"><img src="../../assets/logo.png" alt=""></div>
+    <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7.5"/></svg></div>
+  </div>
+
+  <h1 id="title"></h1>
+  <div><span class="status" id="status"><span class="dot"></span><span id="statusText" data-i="st1">Your download is starting…</span></span></div>
+  <p class="file" id="file"></p>
+  <p class="ios" id="ios" data-i="ios">You're on an iPhone or iPad: ZeroPlayer is for Android, Android TV, Fire TV and Windows. Open this page on one of them, or use the Web Player in this browser.</p>
+
+  <div class="actions">
+    <a class="pill primary" id="again" href="../"><svg viewBox="0 0 24 24"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2z"/></svg><span data-i="again">Didn't start? Download again</span></a>
+    <a class="pill ghost" href="../" data-i="other">Other versions</a>
+  </div>
+
+  <h2 id="howTitle" data-i="how">What to do now</h2>
+  <div class="steps" id="steps"></div>
+
+  <h2 data-i="newh">What's new in this version</h2>
+  <div class="news" id="news"><span class="v" id="newsV"></span><h3 id="newsT"></h3><ul id="newsL"></ul></div>
+
+  <div class="actions">
+    <a class="pill ghost" href="../../web-player/">Web Player</a>
+    <a class="pill ghost" href="../../" data-i="home">← Back to ZeroPlayer</a>
+  </div>
+</main>
+
+<footer>© Xito Development · <a href="../../">ZeroPlayer</a> · <a href="../../privacy/" data-i="pv">Privacy</a></footer>
+
+<script src="../../assets/site/lang.js"></script>
+<script>
+// Lo que se puede descargar desde aquí (nada más: la dirección no se puede cambiar desde fuera).
+const REL = "https://github.com/Xito-Development/ZeroPlayer/releases/latest/download/";
+const FILES = {
+  "ZeroPlayer-arm64-v8a.apk": "android", "ZeroPlayer-armeabi-v7a.apk": "android",
+  "ZeroPlayer-Setup.exe": "windows", "ZeroPlayer-TV-armeabi-v7a.apk": "tv", "ZeroPlayer-TV-arm64-v8a.apk": "tv",
+};
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isTv = /AFT|Android TV|GoogleTV|BRAVIA|SmartTV|\bTV\b/i.test(ua);
+const isAndroid = /Android/i.test(ua);
+const mobile = isAndroid || isIOS || /Mobi/i.test(ua);
+let file = new URLSearchParams(location.search).get("f") || "";
+if (!FILES[file]) file = isTv ? "ZeroPlayer-TV-armeabi-v7a.apk" : /Windows NT/.test(ua) ? "ZeroPlayer-Setup.exe" : "ZeroPlayer-arm64-v8a.apk";
+const kind = FILES[file];
+const url = REL + file;
+
+const ES = {
+  t: "¡Gracias por descargar|ZeroPlayer!", st1: "Tu descarga está empezando…", st2: "Tu descarga ha empezado", tip: "Tu descarga está aquí", tipM: "Ábrela desde aquí cuando termine", ok: "Vale",
+  again: "¿No empieza? Descárgalo otra vez", other: "Otras versiones", how: "Qué hacer ahora", newh: "Novedades de esta versión", home: "← Volver a ZeroPlayer", pv: "Privacidad",
+  ios: "Estás en un iPhone o iPad: ZeroPlayer es para Android, Android TV, Fire TV y Windows. Abre esta página en uno de ellos, o usa el Web Player en este navegador.",
+  file: "Archivo", android: [["Ábrelo", "Cuando termine, toca la notificación de la descarga o búscalo en «Descargas»."], ["Permite instalarlo", "Android te pedirá permitir apps de tu navegador: permítelo una vez y pulsa «Instalar»."], ["¡A disfrutar!", "ZeroPlayer encuentra solo tus vídeos y tu música, y las versiones nuevas se instalan desde la app."]],
+  windows: [["Ábrelo", "Abre «ZeroPlayer-Setup.exe» desde la descarga del navegador."], ["Instálalo", "No hacen falta permisos de administrador. Si Windows avisa, pulsa «Más información» › «Ejecutar de todas formas»."], ["¡A disfrutar!", "ZeroPlayer se abre solo al terminar y se actualiza por sí mismo."]],
+  tv: [["Instálalo", "En la tele (con Downloader), pulsa «Instalar» cuando lo pida."], ["Ábrelo", "ZeroPlayer TV aparece con tus apps. Se maneja todo con el mando."], ["Envía desde el móvil", "Con la tele y el móvil en la misma wifi, toca «Enviar a TV o altavoz» en ZeroPlayer."]],
+};
+const EN = {
+  t: "Thanks for downloading|ZeroPlayer!", st1: "Your download is starting…", st2: "Your download has started", tip: "Your download is here", tipM: "Open it from here when it's done", ok: "Got it",
+  again: "Didn't start? Download again", other: "Other versions", how: "What to do now", newh: "What's new in this version", home: "← Back to ZeroPlayer", pv: "Privacy",
+  ios: "You're on an iPhone or iPad: ZeroPlayer is for Android, Android TV, Fire TV and Windows. Open this page on one of them, or use the Web Player in this browser.",
+  file: "File", android: [["Open it", "When it's done, tap the download notification or find it in “Downloads”."], ["Allow the install", "Android will ask you to allow apps from your browser: allow it once and tap “Install”."], ["Enjoy!", "ZeroPlayer finds your videos and music by itself, and new versions install from inside the app."]],
+  windows: [["Open it", "Open “ZeroPlayer-Setup.exe” from your browser's download."], ["Install it", "No admin rights needed. If Windows warns you, click “More info” › “Run anyway”."], ["Enjoy!", "ZeroPlayer opens by itself when it's done and keeps itself up to date."]],
+  tv: [["Install it", "On the TV (with Downloader), press “Install” when asked."], ["Open it", "ZeroPlayer TV shows up with your apps. Everything works with the remote."], ["Send from your phone", "With the TV and phone on the same Wi-Fi, tap “Send to TV or speaker” in ZeroPlayer."]],
+};
+let lang = ZPLang.lang, XD = null;
+const D = () => lang === "es" ? ES : lang === "en" ? EN : Object.assign({}, EN, XD && XD.thanks || {});
+let started = false, size = "", NEWS = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function title(d) {
+  // Palabra a palabra, con la última en degradado.
+  const [a, b] = d.t.split("|");
+  let i = 0;
+  const w = s => s.split(" ").map(x => `<span class="w" style="animation-delay:${0.15 + 0.07 * i++}s">${esc(x)}</span>`).join(" ");
+  $("title").innerHTML = w(a) + " " + `<span class="w grad" style="animation-delay:${0.15 + 0.07 * i}s">${esc(b)}</span>`;
+}
+function steps(d) {
+  $("steps").innerHTML = d[kind].map((s, i) => `<div class="step"><b>${i + 1}</b><strong>${esc(s[0])}</strong><p>${esc(s[1])}</p></div>`).join("");
+  document.querySelectorAll(".step").forEach((el, i) => setTimeout(() => el.classList.add("in"), 900 + i * 140));
+}
+function news() {
+  if (!NEWS) return;
+  const t = x => (x && (x[lang] || x.en || x.es)) || "";
+  $("newsV").textContent = NEWS.version;
+  $("newsT").textContent = t(NEWS.title);
+  $("newsL").innerHTML = (NEWS.items || []).slice(0, 4).map(x => `<li>${esc(t(x))}</li>`).join("");
+  $("news").style.display = "block";
+}
+function fileLine() { $("file").innerHTML = `${esc(D().file)}: <code>${esc(file)}</code>${size ? " · " + esc(size) : ""}`; }
+function apply(first) {
+  const d = D();
+  document.querySelectorAll("[data-i]").forEach(e => { const v = d[e.dataset.i]; if (typeof v === "string") e.textContent = v; });
+  $("statusText").textContent = started ? d.st2 : d.st1;
+  $("tipText").textContent = mobile ? d.tipM : d.tip;
+  fileLine();
+  document.documentElement.lang = lang;
+  document.title = XD && XD.ui ? XD.ui.titleThanks : lang === "es" ? "Gracias por descargar ZeroPlayer" : "Thanks for downloading ZeroPlayer";
+  title(d); if (first) steps(d); else $("steps").querySelectorAll(".step").forEach((el, i) => { el.querySelector("strong").textContent = d[kind][i][0]; el.querySelector("p").textContent = d[kind][i][1]; });
+  news();
+}
+ZPLang.setup($("lang"), async l => { lang = l; XD = await ZPLang.load(l); apply(false); });
+$("again").href = url;
+// En portugués, francés, alemán o italiano se espera a sus textos (un momento) para no enseñar antes el inglés.
+if (lang === "es" || lang === "en") apply(true);
+else Promise.race([ZPLang.load(lang), new Promise(r => setTimeout(r, 1500))]).then(x => { XD = x || null; apply(true); });
+
+// ------------------------------------------------ Confeti
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti() {
+  if (reduce) return;
+  const c = $("confetti"), x = c.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+  const W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr;
+  const cols = ["#19c37d", "#5df2b0", "#b8ffe0", "#ffffff", "#7c5cff", "#ffd166"];
+  const ox = W / 2, oy = Math.min(H * 0.32, 300 * dpr);
+  const P = Array.from({ length: 140 }, () => {
+    const a = Math.random() * Math.PI * 2, v = (4 + Math.random() * 9) * dpr;
+    return { x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6 * dpr, r: (3 + Math.random() * 4) * dpr, c: cols[(Math.random() * cols.length) | 0], s: Math.random() * 6, w: Math.random() < .5, life: 0 };
+  });
+  let t0 = performance.now();
+  (function f(t) {
+    const dt = Math.min(2, (t - t0) / 16.7); t0 = t;
+    x.clearRect(0, 0, W, H);
+    let alive = 0;
+    for (const p of P) {
+      p.life += dt; p.vy += 0.28 * dpr * dt; p.vx *= 0.985; p.x += p.vx * dt; p.y += p.vy * dt; p.s += 0.2 * dt;
+      const o = Math.max(0, 1 - p.life / 150);
+      if (o <= 0 || p.y > H + 20) continue;
+      alive++;
+      x.globalAlpha = o; x.fillStyle = p.c;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.s);
+      if (p.w) x.fillRect(-p.r, -p.r / 2.5, p.r * 2, p.r / 1.25); else { x.beginPath(); x.arc(0, 0, p.r / 1.4, 0, 7); x.fill(); }
+      x.restore();
+    }
+    if (alive) requestAnimationFrame(f); else x.clearRect(0, 0, W, H);
+  })(t0);
+}
+
+// ------------------------------------------------ Partículas que caen dentro del logo
+(() => {
+  const core = $("core");
+  for (let i = 0; i < 9; i++) {
+    const d = document.createElement("span");
+    d.className = "drip";
+    d.style.setProperty("--x", (Math.round((Math.random() - 0.5) * 90) - 3) + "px");
+    d.style.animationDelay = (i * 0.16) + "s";
+    core.appendChild(d);
+  }
+})();
+
+// ------------------------------------------------ Aura: dónde enseña el navegador la descarga
+function aura() {
+  if (isIOS) return;
+  const pos = mobile ? "bt" : "tr";
+  $("aura").classList.add(pos); $("tip").classList.add(pos);
+  if (mobile) $("tipArrow").innerHTML = '<path d="M12 5v14M6 13l6 6 6-6"/>';
+  requestAnimationFrame(() => { $("aura").classList.add("on"); $("tip").classList.add("on"); });
+  const hide = () => { $("aura").classList.remove("on"); $("tip").classList.remove("on"); };
+  $("tipOk").onclick = hide;
+  setTimeout(hide, 14000);
+}
+
+// ------------------------------------------------ La descarga, en segundo plano
+function start() {
+  // Si recargas la página no se vuelve a descargar sola (para no tener dos copias).
+  let recent = false;
+  try { const k = "zp-dl-" + file, t = +sessionStorage.getItem(k) || 0; recent = Date.now() - t < 120000; sessionStorage.setItem(k, String(Date.now())); } catch (e) {}
+  if (!recent && !isIOS) location.href = url; // el archivo se descarga y esta página se queda
+  setTimeout(() => {
+    started = true;
+    $("orb").classList.add("done");
+    $("statusText").textContent = D().st2;
+    confetti();
+    aura();
+  }, isIOS ? 600 : 1600);
+}
+if (isIOS) { $("ios").style.display = "block"; $("again").style.display = "none"; }
+setTimeout(start, 700);
+
+// Tamaño del archivo y novedades de la versión.
+fetch("https://api.github.com/repos/Xito-Development/ZeroPlayer/releases/latest").then(r => r.ok ? r.json() : null).then(j => {
+  const a = j && (j.assets || []).find(x => x.name === file);
+  if (a) { size = Math.round(a.size / 1048576) + " MB"; fileLine(); }
+}).catch(() => {});
+fetch("../../changelog.json").then(r => r.ok ? r.json() : null).then(j => { if (Array.isArray(j) && j[0]) { NEWS = j[0]; news(); } }).catch(() => {});
+</script>
+</body>
+</html>

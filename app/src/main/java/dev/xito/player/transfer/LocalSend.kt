@@ -80,7 +80,8 @@ class LocalSend(private val host: Host) {
         private set
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val pool = Executors.newCachedThreadPool()
+    // Como mucho 16 conexiones a la vez (antes sin tope: muchas conexiones lentas podían agotar la memoria).
+    private val pool = java.util.concurrent.ThreadPoolExecutor(2, 16, 30, java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.SynchronousQueue())
     private var server: ServerSocket? = null
     private var multicast: MulticastSocket? = null
     private val known = ConcurrentHashMap<String, Device>()
@@ -137,6 +138,7 @@ class LocalSend(private val host: Host) {
 
     private fun remember(d: Device) {
         if (d.fingerprint == host.fingerprint) return
+        if (known.size >= 64 && !known.containsKey(d.fingerprint)) return // tope: nadie puede llenar la lista
         known[d.fingerprint] = d
         publish()
     }
@@ -240,6 +242,8 @@ class LocalSend(private val host: Host) {
                 c.requestMethod = "POST"; c.doOutput = true
                 c.setRequestProperty("Content-Type", f.mime.ifBlank { "application/octet-stream" })
                 c.setFixedLengthStreamingMode(f.size)
+                // La huella del otro equipo se comprueba también aquí, no solo al preguntar.
+                c.connect(); checkPin(c, d, true)
                 c.outputStream.use { out ->
                     f.open().use { inp ->
                         val buf = ByteArray(256 * 1024)
@@ -311,11 +315,25 @@ class LocalSend(private val host: Host) {
         val s = server ?: return
         while (running.value) {
             val sock = runCatching { s.accept() }.getOrNull() ?: break
-            pool.execute { runCatching { handle(sock) }; runCatching { sock.close() } }
+            // Solo equipos de la red de casa (nunca desde internet).
+            if (!local(sock.inetAddress)) { runCatching { sock.close() }; continue }
+            try { pool.execute { runCatching { handle(sock) }; runCatching { sock.close() } } }
+            catch (_: java.util.concurrent.RejectedExecutionException) { runCatching { sock.close() } }
         }
     }
 
     private class Req(val method: String, val path: String, val query: Map<String, String>, val headers: Map<String, String>, val input: InputStream)
+
+    private fun local(a: java.net.InetAddress?): Boolean = a != null && (a.isSiteLocalAddress || a.isLoopbackAddress || a.isLinkLocalAddress ||
+        (a is java.net.Inet6Address && (a.address[0].toInt() and 0xFE) == 0xFC) || a.hostAddress?.startsWith("::ffff:") == true && runCatching { java.net.InetAddress.getByName(a.hostAddress!!.removePrefix("::ffff:")) }.getOrNull()?.let { it.isSiteLocalAddress || it.isLoopbackAddress } == true)
+
+    /** Los datos de una petición (JSON): como mucho 64 KB; si es más grande se descarta. */
+    private fun readJson(r: Req): JSONObject? {
+        val buf = java.io.ByteArrayOutputStream()
+        val b = ByteArray(8192)
+        while (true) { val n = r.input.read(b); if (n < 0) break; buf.write(b, 0, n); if (buf.size() > 65_536) return null }
+        return runCatching { JSONObject(buf.toByteArray().decodeToString()) }.getOrNull()
+    }
 
     private fun readLine(inp: InputStream): String? {
         val sb = StringBuilder()
@@ -392,7 +410,7 @@ class LocalSend(private val host: Host) {
         return when {
             p.endsWith("/info") && (p.startsWith("/api/localsend/v2") || p.startsWith("/api/localsend/v1")) -> 200 to info()
             p == "/api/localsend/v2/register" || p == "/api/localsend/v1/register" -> {
-                runCatching { remember(deviceFrom(JSONObject(r.input.readBytes().decodeToString()), ip)) }
+                runCatching { readJson(r)?.let { remember(deviceFrom(it, ip)) } }
                 200 to info()
             }
             p == "/api/localsend/v2/prepare-upload" -> prepare(r, ip)
@@ -407,14 +425,14 @@ class LocalSend(private val host: Host) {
 
     private fun prepare(r: Req, ip: String): Pair<Int, JSONObject?> {
         if (session != null) return 409 to JSONObject().put("message", "Blocked by another session")
-        val o = runCatching { JSONObject(r.input.readBytes().decodeToString()) }.getOrNull() ?: return 400 to null
+        val o = readJson(r) ?: return 400 to null
         val inf = o.optJSONObject("info") ?: JSONObject()
         val from = inf.optString("alias", ip)
         runCatching { remember(deviceFrom(inf, ip)) }
         val fs = o.optJSONObject("files") ?: return 400 to null
         val files = fs.keys().asSequence().mapNotNull { k ->
             val f = fs.optJSONObject(k) ?: return@mapNotNull null
-            InFile(f.optString("id", k), safeName(f.optString("fileName", k)), f.optLong("size"), f.optString("fileType"))
+            InFile(f.optString("id", k), safeName(f.optString("fileName", k)), f.optLong("size").coerceAtLeast(0), f.optString("fileType"))
         }.toList()
         if (files.isEmpty()) return 204 to null
         if (!asking.compareAndSet(false, true)) return 409 to JSONObject().put("message", "Blocked by another session")
@@ -451,7 +469,8 @@ class LocalSend(private val host: Host) {
                     val n = r.input.read(buf); if (n < 0) break
                     // Nunca más de lo que dijo que ocupaba (si no, alguien podría llenar el almacenamiento).
                     written += n
-                    if (f.size > 0 && written > f.size) { written = -1; break }
+                    // (Un archivo que dice ocupar 0 B no puede traer nada.)
+                    if (written > f.size) { written = -1; break }
                     out.write(buf, 0, n)
                     synchronized(s) { s.done += n }
                     if (s.done - last > 512 * 1024) { last = s.done; progress.value = progress.value?.copy(done = s.done) }

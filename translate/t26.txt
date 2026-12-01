@@ -1,0 +1,5 @@
+Buscando todas sus canciones…|Finding all their songs…|Procurando todas as músicas…|Recherche de tous ses titres…|Alle Songs werden gesucht…|Cerco tutti i suoi brani…
+La cola sigue solo con canciones suyas|The queue keeps to their songs only|A fila continua só com músicas dele|La file continue uniquement avec ses titres|Die Warteschlange bleibt bei seinen Songs|La coda continua solo con i suoi brani
+Preparar|Prepare|Preparar|Préparer|Vorbereiten|Preparare
+Confirmar|Confirm|Confirmar|Confirmer|Bestätigen|Confermare
+Instalar|Install|Instalar|Installer|Installieren|Installare

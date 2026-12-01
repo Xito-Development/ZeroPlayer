@@ -107,5 +107,6 @@ internal val SETTINGS_INDEX: List<Triple<String, String, String>> = listOf(
     Triple("Versión {0}", "", "UPDATES"),
     Triple("Motor de reproducción", "", "ABOUT"),
     Triple("Diseño", "", "ABOUT"),
+    Triple("Diagnóstico", "", "ABOUT"),
     Triple("Otros componentes", "", "ABOUT"),
 )

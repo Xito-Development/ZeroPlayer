@@ -49,7 +49,9 @@ object WebRemote {
     val status = MutableStateFlow(Status(pin = pin()))
 
     private var server: ServerSocket? = null
-    private var pool = Executors.newCachedThreadPool()
+    // Como mucho 24 conexiones a la vez (antes sin tope: alguien de la wifi podía agotar la memoria con conexiones lentas).
+    private fun newPool() = java.util.concurrent.ThreadPoolExecutor(2, 24, 30, java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.SynchronousQueue())
+    private var pool: java.util.concurrent.ExecutorService = newPool()
     private lateinit var app: Context
     private val main = Handler(Looper.getMainLooper())
     private val seen = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -68,6 +70,7 @@ object WebRemote {
     fun start(context: Context) {
         app = context.applicationContext
         Prefs.putString("webRemoteOn", "1")
+        clearIdleOff()
         watchIdle()
         if (server != null) { status.value = status.value.copy(url = url()); return }
         val ss = (PORT..PORT + 8).firstNotNullOfOrNull { p -> runCatching { ServerSocket().apply { reuseAddress = true; bind(InetSocketAddress(p), 50) } }.getOrNull() }
@@ -75,12 +78,13 @@ object WebRemote {
         server = ss
         // Servicio en primer plano: así Android no cierra el servidor al salir de la app o apagar la pantalla.
         runCatching { androidx.core.content.ContextCompat.startForegroundService(app, android.content.Intent(app, WebRemoteService::class.java)) }
-        if (pool.isShutdown) pool = Executors.newCachedThreadPool()
+        if (pool.isShutdown) pool = newPool()
         status.value = status.value.copy(running = true, url = url(), pin = pin(), error = null)
         Thread({
             while (!ss.isClosed) {
                 val s = runCatching { ss.accept() }.getOrNull() ?: break
-                pool.execute { runCatching { handle(s) }; runCatching { s.close() } }
+                try { pool.execute { runCatching { handle(s) }; runCatching { s.close() } } }
+                catch (_: java.util.concurrent.RejectedExecutionException) { runCatching { s.close() } }
             }
         }, "WebRemote").apply { isDaemon = true }.start()
     }
@@ -105,8 +109,11 @@ object WebRemote {
     fun askToStart(context: Context) {
         val nm = context.getSystemService(android.app.NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(android.app.NotificationChannel("web_remote", dev.xito.player.data.I18n.L("Control remoto web"), android.app.NotificationManager.IMPORTANCE_DEFAULT))
+        // Con una clave de un solo uso: otra app no puede encender el mando abriendo ZeroPlayer con este extra.
+        val nonce = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+        Prefs.putString("webStartNonce", nonce)
         val open = android.app.PendingIntent.getActivity(context, 33, android.content.Intent(context, dev.xito.player.MainActivity::class.java)
-            .putExtra("startWebRemote", true).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP), android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+            .putExtra("startWebRemote", nonce).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP), android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
         runCatching {
             nm.notify(8643, androidx.core.app.NotificationCompat.Builder(context, "web_remote")
                 .setSmallIcon(dev.xito.player.R.drawable.ic_notification)
@@ -147,6 +154,7 @@ object WebRemote {
         watchIdle()
         WebRemoteWorker.schedule(app)
         Prefs.putString("webCloudOn", "1")
+        clearIdleOff()
         cloudOn = true
         status.value = status.value.copy(cloud = true)
         runCatching { androidx.core.content.ContextCompat.startForegroundService(app, android.content.Intent(app, WebRemoteService::class.java)) }
@@ -184,6 +192,8 @@ object WebRemote {
                 val t = System.currentTimeMillis()
                 if (Player.state.value.playing) lastPlay = t
                 if (autoOff && t - maxOf(lastPlay, lastViewer) > IDLE_MS) {
+                    // Se apunta lo que estaba encendido para ofrecer volver a encenderlo al abrir la app.
+                    Prefs.putString("webIdleOff", listOfNotNull("local".takeIf { server != null }, "cloud".takeIf { cloudOn }).joinToString(","))
                     stopAll()
                     notifyIdleOff()
                     return@Thread
@@ -205,6 +215,57 @@ object WebRemote {
     }
     private fun notifyIdleOff() = notify(8644, dev.xito.player.data.I18n.L("Control remoto apagado"), dev.xito.player.data.I18n.L("Se ha apagado tras 10 minutos sin música. Puedes volver a encenderlo desde Ajustes o desde la web."))
     private fun notifyNewDevice() = notify(8645, dev.xito.player.data.I18n.L("Nuevo navegador conectado al mando"), dev.xito.player.data.I18n.L("Si no has sido tú, quítalo en Ajustes › Control remoto web o cambia el código."))
+
+    // ------------------------------------------------------------------ Aceptar navegadores nuevos (2.20)
+
+    /** Un navegador quiere entrar por internet con tu código: se pregunta antes (en la app y en una notificación). */
+    data class PairAsk(val pid: String, val ua: String, val at: Long)
+    val pairAsk = MutableStateFlow<PairAsk?>(null)
+
+    private fun askPair(pid: String, ua: String) {
+        if (!Regex("[0-9a-f]{32}").matches(pid)) return
+        val name = ua.take(60).ifBlank { dev.xito.player.data.I18n.L("Un navegador") }
+        pairAsk.value = PairAsk(pid, name, System.currentTimeMillis())
+        if (!::app.isInitialized) return
+        val nm = app.getSystemService(android.app.NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(android.app.NotificationChannel("web_remote_pair", dev.xito.player.data.I18n.L("Navegadores que quieren entrar"), android.app.NotificationManager.IMPORTANCE_HIGH))
+        fun act(ok: Boolean) = android.app.PendingIntent.getBroadcast(app, pid.hashCode() + if (ok) 1 else 0,
+            android.content.Intent(app, WebPairReceiver::class.java).putExtra("pid", pid).putExtra("ok", ok), android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+        val open = android.app.PendingIntent.getActivity(app, 8646, android.content.Intent(app, dev.xito.player.MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP), android.app.PendingIntent.FLAG_IMMUTABLE)
+        val text = dev.xito.player.data.I18n.L("{0} quiere usar el mando por internet. Si no has sido tú, recházalo.", name)
+        runCatching {
+            nm.notify(8646, androidx.core.app.NotificationCompat.Builder(app, "web_remote_pair").setSmallIcon(dev.xito.player.R.drawable.ic_notification)
+                .setContentTitle(dev.xito.player.data.I18n.L("¿Dejar entrar a este navegador?")).setContentText(text)
+                .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(text))
+                .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH).setTimeoutAfter(150_000L)
+                .setContentIntent(open).setAutoCancel(true)
+                .addAction(0, dev.xito.player.data.I18n.L("Aceptar"), act(true))
+                .addAction(0, dev.xito.player.data.I18n.L("Rechazar"), act(false)).build())
+        }
+    }
+
+    /** Respuesta a la pregunta (desde la app o desde la notificación). */
+    fun decidePair(pid: String, ok: Boolean) {
+        if (pairAsk.value?.pid == pid) pairAsk.value = null
+        if (::app.isInitialized) runCatching { app.getSystemService(android.app.NotificationManager::class.java).cancel(8646) }
+        // El que aceptas tú no hace falta avisarlo luego como «nuevo navegador».
+        if (ok) Prefs.putString("webLastPair", (System.currentTimeMillis() / 1000 + 60).toString())
+        Thread { runCatching { relay("approve", JSONObject().put("secret", secret()).put("pid", pid).put("ok", ok)) }.onFailure { Diag.e("remote", "approve", it) } }.start()
+    }
+
+    // ------------------------------------------------------------------ Volver a encenderlo al abrir la app
+
+    /** Lo que se apagó solo por no usarse (para ofrecer encenderlo otra vez al abrir la app): "local", "cloud" o ambos. */
+    val idleOff: String get() = Prefs.getString("webIdleOff").orEmpty()
+
+    fun clearIdleOff() = Prefs.putString("webIdleOff", "")
+
+    fun restartAfterIdle(context: Context) {
+        val what = idleOff
+        clearIdleOff()
+        if ("local" in what) start(context)
+        if ("cloud" in what) startCloud(context)
+    }
 
     data class Device(val id: String, val name: String, val created: Long, val used: Long)
 
@@ -249,12 +310,12 @@ object WebRemote {
         while (cloudOn && !Thread.currentThread().isInterrupted) {
             try {
                 if (code == null || !registered) {
-                    code = relay("register", JSONObject().put("secret", secret()).put("name", Build.MODEL).put("code", Prefs.getString("webCloudCode").orEmpty())).optString("code").takeIf { it.length == 6 }
+                    code = relay("register", JSONObject().put("secret", secret()).put("name", Build.MODEL).put("approve", 1).put("code", Prefs.getString("webCloudCode").orEmpty())).optString("code").takeIf { it.length == 6 }
                     Prefs.putString("webCloudCode", code.orEmpty())
                     registered = true
                     status.value = status.value.copy(cloudCode = code)
                 }
-                val r = relay("pull", JSONObject().put("secret", secret()).put("name", Build.MODEL).put("state", state()), readTimeout = 45_000)
+                val r = relay("pull", JSONObject().put("secret", secret()).put("name", Build.MODEL).put("approve", 1).put("state", state()), readTimeout = 45_000)
                 status.value = status.value.copy(cloudOnline = true, cloudViewer = r.optBoolean("viewer"))
                 if (r.optBoolean("viewer")) lastViewer = System.currentTimeMillis()
                 // Un navegador nuevo se ha emparejado: aviso (por si no has sido tú).
@@ -265,16 +326,20 @@ object WebRemote {
                 val reqs = r.optJSONArray("reqs") ?: JSONArray()
                 for (i in 0 until reqs.length()) {
                     val q = reqs.optJSONObject(i) ?: continue
-                    pool.execute { answer(q) }
+                    // Un navegador nuevo quiere entrar: se pregunta antes de dejarle (2.20).
+                    if (q.optString("path") == "/zp/pair") { q.optJSONObject("body")?.let { askPair(it.optString("pid"), it.optString("ua")) }; continue }
+                    runCatching { pool.execute { answer(q) } }
                 }
             } catch (e: HttpError) {
                 if (e.code == 404 && e.reason == "register") { registered = false; continue }
+                Diag.e("relay", "pull", e)
                 status.value = status.value.copy(cloudOnline = false)
                 runCatching { Thread.sleep(backoff) }.onFailure { return }
                 backoff = (backoff * 2).coerceAtMost(30_000)
             } catch (_: InterruptedException) {
                 return
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Diag.e("relay", "pull", e)
                 status.value = status.value.copy(cloudOnline = false)
                 runCatching { Thread.sleep(backoff) }.onFailure { return }
                 backoff = (backoff * 2).coerceAtMost(30_000)
@@ -288,7 +353,7 @@ object WebRemote {
         val res = runCatching {
             val body = q.opt("body").let { if (it == null || it == JSONObject.NULL) "" else it.toString() }
             api(full.substringBefore('?'), parseQuery(full.substringAfter('?', "")), body)
-        }.getOrElse { jr(JSONObject().put("error", it.message ?: "error"), 500) }
+        }.getOrElse { Diag.e("remote", "api ${full.substringBefore('?')}", it); jr(JSONObject().put("error", "error"), 500) }
         val o = JSONObject().put("id", q.optString("id")).put("status", res.code).put("type", res.type)
         if (res.type.startsWith("application/json")) o.put("body", String(res.data)) else o.put("b64", android.util.Base64.encodeToString(res.data, android.util.Base64.NO_WRAP))
         runCatching { relay("push", JSONObject().put("secret", secret()).put("responses", JSONArray().put(o))) }
@@ -352,12 +417,17 @@ object WebRemote {
         val parts = first.split(' ')
         if (parts.size < 2) return
         val headers = HashMap<String, String>()
-        while (true) { val l = readLine(inp) ?: break; if (l.isEmpty()) break; val i = l.indexOf(':'); if (i > 0) headers[l.substring(0, i).trim().lowercase()] = l.substring(i + 1).trim() }
-        val len = headers["content-length"]?.toIntOrNull()?.coerceIn(0, 2_000_000) ?: 0
-        val body = if (len > 0) { val b = ByteArray(len); var r = 0; while (r < len) { val n = inp.read(b, r, len - r); if (n <= 0) break; r += n }; String(b, 0, r) } else ""
+        while (true) { val l = readLine(inp) ?: break; if (l.isEmpty()) break; val i = l.indexOf(':'); if (i > 0) headers[l.substring(0, i).trim().lowercase()] = l.substring(i + 1).trim(); if (headers.size > 64) return }
         val target = parts[1]
-        val req = Req(parts[0], target.substringBefore('?'), parseQuery(target.substringAfter('?', "")), headers, body, s.inetAddress.hostAddress ?: "")
-        route(req, out)
+        val path = target.substringBefore('?')
+        val query = parseQuery(target.substringAfter('?', ""))
+        val ip = s.inetAddress.hostAddress ?: ""
+        // El PIN se comprueba ANTES de leer lo que manda (antes se leían hasta 2 MB de cualquiera de la wifi).
+        val api = path.startsWith("/api/")
+        if (api && !authorized(headers, query, ip)) return json(out, JSONObject().put("error", "pin"), 401)
+        val len = if (api) headers["content-length"]?.toIntOrNull()?.coerceIn(0, 1_000_000) ?: 0 else 0
+        val body = if (len > 0) { val b = ByteArray(len); var r = 0; while (r < len) { val n = inp.read(b, r, len - r); if (n <= 0) break; r += n }; String(b, 0, r) } else ""
+        route(Req(parts[0], path, query, headers, body, ip), out)
     }
 
     private fun send(out: OutputStream, code: Int, type: String, data: ByteArray, cache: Boolean = false) {
@@ -370,18 +440,27 @@ object WebRemote {
     private fun json(out: OutputStream, o: Any, code: Int = 200) = send(out, code, "application/json; charset=utf-8", o.toString().toByteArray())
 
     /** Fallos de PIN de todas las direcciones juntas: si alguien prueba desde muchas, se cierra 10 minutos para todos. */
-    @Volatile private var globalFails = 0
+    private val globalFails = java.util.concurrent.atomic.AtomicInteger(0)
     @Volatile private var globalSince = 0L
+    /** Direcciones que ya entraron bien hace poco: el cierre general no les afecta (antes dejaba fuera al dueño). */
+    private val trusted = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
-    private fun authorized(r: Req): Boolean {
-        val f = fails[r.ip]
-        if (f != null && f.first >= 8 && System.currentTimeMillis() - f.second < 60_000) return false
+    private fun authorized(headers: Map<String, String>, query: Map<String, String>, ip: String): Boolean {
         val nowMs = System.currentTimeMillis()
-        if (nowMs - globalSince > 600_000) { globalSince = nowMs; globalFails = 0 }
-        if (globalFails >= 60) return false
-        val ok = (r.headers["x-pin"] ?: r.query["pin"]) == status.value.pin
-        if (ok) { fails.remove(r.ip); seen[r.ip] = System.currentTimeMillis(); lastViewer = System.currentTimeMillis(); status.value = status.value.copy(clients = seen.count { System.currentTimeMillis() - it.value < 30_000 }) }
-        else { fails[r.ip] = ((f?.first ?: 0) + 1) to System.currentTimeMillis(); globalFails++ }
+        val f = fails[ip]
+        if (f != null && f.first >= 8 && nowMs - f.second < 60_000) return false
+        if (nowMs - globalSince > 600_000) { globalSince = nowMs; globalFails.set(0) }
+        val known = (trusted[ip] ?: 0L) > nowMs - 24 * 3600_000L
+        if (globalFails.get() >= 60 && !known) return false
+        val ok = java.security.MessageDigest.isEqual((headers["x-pin"] ?: query["pin"] ?: "").toByteArray(), status.value.pin.toByteArray())
+        if (ok) {
+            fails.remove(ip); seen[ip] = nowMs; trusted[ip] = nowMs; lastViewer = nowMs
+            status.value = status.value.copy(clients = seen.count { nowMs - it.value < 30_000 })
+        } else { fails[ip] = ((f?.first ?: 0) + 1) to nowMs; globalFails.incrementAndGet() }
+        // Limpieza: las listas no crecen sin fin.
+        if (fails.size > 256) fails.entries.removeIf { nowMs - it.value.second > 600_000 }
+        if (seen.size > 256) seen.entries.removeIf { nowMs - it.value > 600_000 }
+        if (trusted.size > 64) trusted.entries.removeIf { nowMs - it.value > 24 * 3600_000L }
         return ok
     }
 
@@ -396,7 +475,6 @@ object WebRemote {
             r.path == "/manifest.json" -> return send(out, 200, "application/manifest+json", app.assets.open("web/manifest.json").use { it.readBytes() }, cache = true)
         }
         if (!r.path.startsWith("/api/")) return send(out, 404, "text/plain", "Not found".toByteArray())
-        if (!authorized(r)) return json(out, JSONObject().put("error", "pin"), 401)
         val res = api(r.path, r.query, r.body)
         send(out, res.code, res.type, res.data, cache = r.path == "/api/art" && res.code == 200)
     }
@@ -492,7 +570,9 @@ object WebRemote {
                 val id = q["id"].orEmpty()
                 if (q["kind"] == "ARTIST") {
                     val (p, cols) = runBlocking { runCatching { YtMusic.artist(id) }.getOrNull() } ?: (YtMusic.Page("", "", null, emptyList()) to emptyList())
-                    jr(JSONObject().put("title", p.title).put("thumb", p.thumb ?: JSONObject.NULL).put("tracks", JSONArray(p.tracks.map { it.toJson() })).put("collections", JSONArray(cols.map { colJson(it) })))
+                    // Todas sus canciones, no solo las cinco más escuchadas.
+                    val all = if (p.title.isBlank()) p.tracks else runBlocking { runCatching { YtMusic.artistSongs(id, p.title, p.tracks) }.getOrDefault(p.tracks) }
+                    jr(JSONObject().put("title", p.title).put("thumb", p.thumb ?: JSONObject.NULL).put("tracks", JSONArray(all.map { it.toJson() })).put("collections", JSONArray(cols.map { colJson(it) })))
                 } else {
                     val p = runBlocking { runCatching { YtMusic.page(id, 300) }.getOrNull() } ?: YtMusic.Page("", "", null, emptyList())
                     jr(JSONObject().put("title", p.title).put("subtitle", p.subtitle).put("thumb", p.thumb ?: JSONObject.NULL).put("tracks", JSONArray(p.tracks.map { it.toJson() })))
@@ -515,7 +595,11 @@ object WebRemote {
                                 seedTexts = listOf(t0.title + " " + t0.artists), seedArtists = setOf(qb.mainArtist(t0.artists)))
                             onMain { Player.playQueue(list.map { it.entry() }, 0); Player.anchorOn(list.first().entry()) }
                         }
-                        else -> onMain { Player.playQueue(tracks.map { it.entry() }, start) }
+                        else -> {
+                            val artist = b.optString("artist").take(200)
+                            if (artist.isNotBlank()) onMain { Player.playArtist(artist, tracks.map { it.entry() }, start) }
+                            else onMain { Player.playQueue(tracks.map { it.entry() }, start) }
+                        }
                     }
                 }
                 jr(JSONObject().put("ok", tracks.isNotEmpty()))
@@ -742,5 +826,13 @@ class WebRemoteBoot : android.content.BroadcastReceiver() {
     override fun onReceive(context: Context, intent: android.content.Intent) {
         if (intent.action != android.content.Intent.ACTION_BOOT_COMPLETED && intent.action != android.content.Intent.ACTION_MY_PACKAGE_REPLACED) return
         if (WebRemote.cloudAutoStart) runCatching { WebRemote.startCloud(context) }
+    }
+}
+
+/** Botones «Aceptar» / «Rechazar» de la notificación de un navegador nuevo. */
+class WebPairReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: android.content.Intent) {
+        val pid = intent.getStringExtra("pid") ?: return
+        WebRemote.decidePair(pid, intent.getBooleanExtra("ok", false))
     }
 }

@@ -94,12 +94,28 @@ object Updater {
                     status.value = Status.Downloading(a.version, (done.toFloat() / tt).coerceIn(0f, 1f), done, tt, done * 1000 / (now - start).coerceAtLeast(1))
                 }
             }
-            // Debe coincidir con la huella SHA-256 publicada y ser un programa de Windows (empieza por "MZ").
-            if (a.sha256 != null && !a.sha256.equals(hash, true)) { out.delete(); error(t("La actualización llegó dañada", "The update arrived damaged")) }
+            // 2.20 · La lista de huellas tiene que venir FIRMADA con la clave de ZeroPlayer (la misma que firma la app de
+            // Android, que nunca está en GitHub): así nadie puede colar otro instalador aunque llegue a publicar en la Release.
+            val signed = signedSum(a.url.substringBeforeLast('/'))
+            if (signed == null) { out.delete(); error(t("No se pudo comprobar la firma de la actualización", "Couldn't verify the update's signature")) }
+            if (!signed.equals(hash, true) || (a.sha256 != null && !a.sha256.equals(hash, true))) { out.delete(); error(t("La actualización llegó dañada", "The update arrived damaged")) }
             if (out.inputStream().use { val b = ByteArray(2); it.read(b); String(b) } != "MZ") { out.delete(); error(t("El archivo no es un instalador", "The file isn't an installer")) }
             status.value = Status.Ready(a.version, out)
         }.onFailure { e -> status.value = Status.Failed(t("La descarga falló. ", "Download failed. ") + (e.message?.takeIf { it.length < 80 && !it.startsWith("HTTP") && it != "origen" } ?: t("Comprueba la conexión", "Check your connection"))) }
     }
+
+    /** Clave pública de ZeroPlayer (RSA, la del certificado 4348f73f…efb1b con el que se firma también la APK). */
+    private const val UPDATE_KEY = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtlpPfhCEZv4qThfuu8oVfuJvHV2mDdsN7Z0krni/5pOhlhFFbmDsy1kSKzgb+2rpiMNiHxeBYcve2rBk+PQYCrjZZFUxnGtFwbnLD9hgtQcyoZovuxwJoyha8HYPWw9bajIwKfRJ8melR82O5V6yaEriAguF1688UFWeSE5dhgc3VItUw37IAx0vViN0E4N7fY4TbOypi94JSaDJ1QA3EPl6lperlaem9yEEikrK4yT0ioy0BLr3xatuPEf5PnqlAHyeaLItP0H4pYCdiBbyeaKNX8LBneHRqxwsyTy0cduEQBj49Vq/9bGv5LLJlEU29AX2xyBy+A5oLhnIs7iTkwIDAQAB"
+
+    /** Huella del instalador según la lista firmada de esa versión (null si falta o la firma no vale). */
+    private fun signedSum(base: String): String? = runCatching {
+        require(GitHub.trusted("$base/SHA256SUMS-windows.txt"))
+        val sums = GitHub.readText("$base/SHA256SUMS-windows.txt")
+        val sig = java.util.Base64.getMimeDecoder().decode(GitHub.readText("$base/SHA256SUMS-windows.sig").trim())
+        val key = java.security.KeyFactory.getInstance("RSA").generatePublic(java.security.spec.X509EncodedKeySpec(java.util.Base64.getDecoder().decode(UPDATE_KEY)))
+        val ok = java.security.Signature.getInstance("SHA256withRSA").run { initVerify(key); update(sums.toByteArray(Charsets.ISO_8859_1)); verify(sig) }
+        if (ok) GitHub.sumFor(sums, "ZeroPlayer-Setup.exe") else null
+    }.getOrNull()
 
     /** Novedades de la Release (generada desde changelog.json): título y líneas en el idioma del sistema. */
     fun notesFor(body: String): Pair<String, List<String>> {

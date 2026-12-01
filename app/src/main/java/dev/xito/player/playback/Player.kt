@@ -1,5 +1,7 @@
 package dev.xito.player.playback
 
+import dev.xito.player.features.Diag
+
 import dev.xito.player.data.I18n
 
 import android.content.BroadcastReceiver
@@ -129,6 +131,7 @@ object Player {
     private var lastSavedAt = 0L
     private var softwareRetry = false // ya se ha reintentado esta pista sin aceleración por hardware
     private var combinedRetry = false // ya se ha reintentado el enlace pidiendo imagen y sonido juntos
+    private var freshRetry = false // ya se ha pedido otra dirección nueva tras fallar la guardada
     private var delayApplied = false
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val background = Executors.newSingleThreadExecutor()
@@ -207,7 +210,7 @@ object Player {
         )
         var l: LibVLC? = null
         for (o in attempts) {
-            l = runCatching { LibVLC(app, ArrayList(o)) }.onFailure { android.util.Log.w("ZeroPlayer", "Opciones del motor no aceptadas", it) }.getOrNull()
+            l = runCatching { LibVLC(app, ArrayList(o)) }.onFailure { Diag.e("player", "opciones del motor no aceptadas", it) }.getOrNull()
             if (l != null) break
         }
         l = l ?: LibVLC(app)
@@ -235,6 +238,9 @@ object Player {
     }
 
     private fun onEvent(e: MediaPlayer.Event) {
+        // Mientras se busca la dirección de la siguiente canción, lo que cuente la anterior ya no vale: antes su
+        // «se acabó» saltaba otra canción más y su tiempo movía la barra de la nueva.
+        if (state.value.resolving) return
         when (e.type) {
             MediaPlayer.Event.Playing -> {
                 // Pausa pedida mientras cargaba: se queda lista pero parada.
@@ -251,6 +257,7 @@ object Player {
             MediaPlayer.Event.Stopped -> state.update { it.copy(playing = false, buffering = false) }
             MediaPlayer.Event.EndReached -> onEnded()
             MediaPlayer.Event.EncounteredError -> {
+                Diag.e("player", "error del motor · ${if (state.value.current?.isNetwork == true) "internet" else "archivo"}${if (renderer != null) " · enviando a la tele" else ""}")
                 if (renderer != null) {
                     // El televisor no ha podido con ello (o se ha desconectado): se sigue en el móvil donde iba.
                     val name = state.value.casting.orEmpty()
@@ -258,8 +265,14 @@ object Player {
                     dev.xito.player.features.Cast.select(null)
                     return
                 }
+                val cur = state.value.current
+                // Dirección de internet caducada (o de otra conexión): se pide otra nueva y se sigue donde iba.
+                if (currentStream != null && !freshRetry && cur != null && !cur.live) {
+                    freshRetry = true
+                    Resolver.forget(cur.uri.toString())
+                    loadCurrent(position.value.coerceAtLeast(0), fresh = true)
                 // Enlace de internet con vídeo y audio separados que el motor no abre: se pide en un solo archivo.
-                if (currentStream != null && !combinedRetry && state.value.current != null) {
+                } else if (currentStream?.videoUrl != null && currentStream?.audioUrl != null && !combinedRetry && cur != null) {
                     combinedRetry = true
                     loadCurrent(position.value, combined = true)
                 } else if (tryNextSignal()) {
@@ -360,6 +373,7 @@ object Player {
     fun playQueue(items: List<MediaEntry>, index: Int, shuffle: Boolean = false, asAudio: Boolean = false) {
         if (items.isEmpty()) return
         saveResume()
+        setArtistMode(null)
         setAnchors(items, index)
         parkFor(items[index.coerceIn(0, items.lastIndex)].isVideo)
         original = items
@@ -382,6 +396,7 @@ object Player {
     fun restore(items: List<MediaEntry>, index: Int, at: Long) {
         if (items.isEmpty() || state.value.current != null) return
         original = items
+        restoreArtistMode()
         loaded = false
         ended = false
         val i = index.coerceIn(0, items.lastIndex)
@@ -540,12 +555,13 @@ object Player {
 
     /** Volver a intentarlo tras un error (botón "Reintentar"). */
     fun retry() {
-        softwareRetry = false; combinedRetry = false
+        softwareRetry = false; combinedRetry = false; freshRetry = false
+        state.value.current?.let { Resolver.forget(it.uri.toString()) }
         state.update { it.copy(error = false, errorText = null) }
         loadCurrent(position.value.coerceAtLeast(0))
     }
 
-    private fun loadCurrent(startAt: Long = -1, software: Boolean = false, combined: Boolean = false) {
+    private fun loadCurrent(startAt: Long = -1, software: Boolean = false, combined: Boolean = false, fresh: Boolean = false) {
         // Lo último que se abrió (vídeo o música), para ofrecer "seguir" al volver a abrir la app.
         state.value.current?.let { e -> if (!e.live) Prefs.putString("lastKind", if (e.isVideo && !state.value.asAudio) "video" else "music") }
         fadeJob?.cancel()
@@ -558,7 +574,7 @@ object Player {
         loaded = true
         delayApplied = false
         if (!software) softwareRetry = false
-        if (!combined && !software) combinedRetry = false
+        if (!combined && !software && !fresh) { combinedRetry = false; freshRetry = false }
         runCatching { pfd?.close() }
         pfd = null
         val resumeAt = when {
@@ -588,6 +604,8 @@ object Player {
         if (Resolver.needsResolve(entry.uri) && !(entry.live && Resolver.isDirectStream(entry.uri))) {
             // Enlace de YouTube u otra web: primero se saca la dirección real con yt-dlp.
             state.update { it.copy(resolving = true, resolveStage = null, holdPaused = false) }
+            // Lo anterior se calla ya (antes seguía sonando unos segundos con la canción nueva en pantalla).
+            if (renderer == null) background.execute { if (gen == generation) runCatching { m.stop() } }
             scope.launch {
                 val result = runCatching {
                     // Chromecast (motor de VLC): no le llega el sonido si va aparte → un solo archivo (o solo el audio en música).
@@ -598,6 +616,7 @@ object Player {
                 state.update { it.copy(resolving = false, resolveStage = null) }
                 val stream = result.getOrNull()
                 if (stream == null) {
+                    Diag.e("resolver", "no se pudo abrir el enlace", result.exceptionOrNull())
                     val reason = result.exceptionOrNull()?.let { Resolver.friendly(it) }
                     if (entry.live && tryNextSignal()) return@launch
                     if (entry.live) { state.update { it.copy(buffering = false, playing = false, error = true, errorText = reason ?: liveDownText()) }; return@launch }
@@ -976,7 +995,59 @@ object Player {
     /** La radio se ancla solo a esta canción (cuando la cola ya viene con su radio detrás). */
     fun anchorOn(e: MediaEntry) { if (e.remoteId != null) anchors = listOf(e) }
 
+    /**
+     * Cola de un artista: si pones algo desde la página de un artista, al acabarse sigue SOLO con canciones suyas
+     * (antes seguía con la radio, que mete a otros artistas). [pool] son todas sus canciones conocidas.
+     */
+    private class ArtistMode(val name: String, val pool: List<MediaEntry>)
+    @Volatile private var artistMode: ArtistMode? = null
+
+    private fun setArtistMode(m: ArtistMode?) {
+        artistMode = m
+        Prefs.putString("queueArtist", m?.name.orEmpty())
+    }
+
+    fun playArtist(name: String, songs: List<MediaEntry>, index: Int, shuffle: Boolean = false) {
+        if (songs.isEmpty()) return
+        if (shuffle) playShuffled(songs) else playQueue(songs, index)
+        setArtistMode(ArtistMode(name, songs))
+    }
+
+    /** Han llegado más canciones del artista (su lista completa tarda un poco más que su página). */
+    fun artistSongsLoaded(name: String, songs: List<MediaEntry>) {
+        val m = artistMode ?: return
+        if (m.name == name) artistMode = ArtistMode(name, (m.pool + songs).distinctBy { it.remoteId })
+    }
+
+    /** Al abrir la app con la cola de la última vez: si era de un artista, sigue siéndolo. */
+    private fun restoreArtistMode() {
+        val name = Prefs.getString("queueArtist").orEmpty()
+        if (name.isNotBlank() && artistMode == null) artistMode = ArtistMode(name, emptyList())
+    }
+
+    private suspend fun artistBatch(m: ArtistMode, limit: Int): List<MediaEntry> {
+        val q = state.value.queue
+        val inQueue = q.mapNotNullTo(HashSet()) { it.remoteId }
+        var pool = m.pool
+        var fresh = pool.filter { it.remoteId !in inQueue }
+        if (fresh.size < limit) {
+            // Se buscan más canciones suyas (solo suyas: las de otros artistas se descartan).
+            val more = runCatching { dev.xito.player.features.YtMusic.artistSearch(m.name) }.getOrDefault(emptyList()).map { it.entry() }
+            pool = (pool + more).distinctBy { it.remoteId }
+            if (artistMode === m) artistMode = ArtistMode(m.name, pool)
+            fresh = pool.filter { it.remoteId !in inQueue }
+        }
+        if (fresh.isEmpty()) {
+            // Ya han sonado todas: vuelven a sonar mezcladas, sin repetir las últimas.
+            val last = q.takeLast(minOf(20, pool.size / 2)).mapNotNullTo(HashSet()) { it.remoteId }
+            fresh = pool.filter { it.remoteId !in last }
+        }
+        val recent = dev.xito.player.features.MusicHistory.recent(40).mapTo(HashSet()) { it.id }
+        return (fresh.filter { it.remoteId !in recent }.shuffled() + fresh.filter { it.remoteId in recent }.shuffled()).take(limit)
+    }
+
     private suspend fun radioBatch(seed: MediaEntry, limit: Int): List<MediaEntry> {
+        artistMode?.let { m -> artistBatch(m, limit).takeIf { it.isNotEmpty() }?.let { return it } }
         val q = state.value.queue
         // Semillas: lo que suena y una de las que elegiste tú (antes también una al azar del historial, y eso
         // hacía que la cola se fuera a otros estilos e idiomas).

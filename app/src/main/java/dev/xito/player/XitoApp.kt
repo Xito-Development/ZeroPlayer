@@ -11,9 +11,12 @@ import dev.xito.player.data.Library
 import dev.xito.player.data.Prefs
 import dev.xito.player.playback.Player
 
+import kotlinx.coroutines.launch
+
 class XitoApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
+        dev.xito.player.features.Diag.init(this)
         I18n.init(this)
         Prefs.init(this)
         dev.xito.player.features.DataSaver.init(this)
@@ -30,6 +33,8 @@ class XitoApp : Application(), SingletonImageLoader.Factory {
         dev.xito.player.features.VoiceAssistant.init(this)
         Player.init(this)
         dev.xito.player.features.TvLink.init(this)
+        // Fallos de las actualizaciones, al diagnóstico.
+        kotlinx.coroutines.MainScope().launch { dev.xito.player.data.Updater.state.collect { if (it is dev.xito.player.data.Updater.State.Failed) dev.xito.player.features.Diag.e("updater", it.reason) } }
         dev.xito.player.features.CarLink.init(this)
         // Control remoto web: si lo dejaste encendido, se vuelve a encender.
         if (dev.xito.player.features.WebRemote.autoStart) dev.xito.player.features.WebRemote.start(this)

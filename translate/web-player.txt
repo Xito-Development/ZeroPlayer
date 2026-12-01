@@ -1,0 +1,187 @@
+# Textos del Web Player (app/src/main/assets/web/index.html) en portugués, francés, alemán e italiano.
+# Una línea por texto, en el mismo orden que salen las llamadas T('español', 'inglés') en el archivo:
+# español|pt|fr|de|it    ({0}, {1}… = partes que cambian). Se aplica con translate/web_i18n.py
+Vuelve a escribir el código|Escreve o código outra vez|Saisis à nouveau le code|Gib den Code erneut ein|Scrivi di nuovo il codice
+PIN incorrecto|PIN incorreto|PIN incorrect|Falsche PIN|PIN errato
+El móvil no está conectado|O telemóvel não está ligado|Le téléphone n’est pas connecté|Das Handy ist nicht verbunden|Il telefono non è connesso
+hace un momento|agora mesmo|à l’instant|gerade eben|poco fa
+hace {0} min|há {0} min|il y a {0} min|vor {0} Min.|{0} min fa
+hace {0} h|há {0} h|il y a {0} h|vor {0} Std.|{0} h fa
+hace {0} días|há {0} dias|il y a {0} jours|vor {0} Tagen|{0} giorni fa
+Tu móvil|O teu telemóvel|Ton téléphone|Dein Handy|Il tuo telefono
+Visto por última vez |Visto pela última vez |Vu pour la dernière fois |Zuletzt gesehen |Visto l’ultima volta
+Pedido enviado: el móvil lo comprobará en unos minutos…|Pedido enviado: o telemóvel vai verificar dentro de minutos…|Demande envoyée : le téléphone vérifiera d’ici quelques minutes…|Anfrage gesendet: Das Handy prüft es in ein paar Minuten…|Richiesta inviata: il telefono controllerà tra qualche minuto…
+Encender desde aquí|Ligar a partir daqui|Allumer d’ici|Von hier einschalten|Accendi da qui
+Escribe el código que aparece en ZeroPlayer › Ajustes › Control remoto web › Desde internet|Escreve o código que aparece no ZeroPlayer › Definições › Controlo remoto web › Pela internet|Saisis le code affiché dans ZeroPlayer › Réglages › Télécommande web › Par internet|Gib den Code ein, der in ZeroPlayer › Einstellungen › Web-Fernbedienung › Über das Internet steht|Scrivi il codice che appare in ZeroPlayer › Impostazioni › Telecomando web › Da internet
+Escribe el PIN que aparece en Ajustes › Control remoto web de tu móvil|Escreve o PIN que aparece em Definições › Controlo remoto web no teu telemóvel|Saisis le PIN affiché dans Réglages › Télécommande web sur ton téléphone|Gib die PIN ein, die auf deinem Handy unter Einstellungen › Web-Fernbedienung steht|Scrivi il PIN che appare in Impostazioni › Telecomando web sul tuo telefono
+Conectar|Ligar|Se connecter|Verbinden|Connetti
+Confirma que no eres un robot|Confirma que não és um robô|Confirme que tu n’es pas un robot|Bestätige, dass du kein Roboter bist|Conferma di non essere un robot
+No se pudo cargar la comprobación. Recarga la página|Não foi possível carregar a verificação. Recarrega a página|Impossible de charger la vérification. Recharge la page|Die Prüfung konnte nicht geladen werden. Lade die Seite neu|Impossibile caricare la verifica. Ricarica la pagina
+La comprobación ha fallado. Inténtalo otra vez|A verificação falhou. Tenta outra vez|La vérification a échoué. Réessaie|Die Prüfung ist fehlgeschlagen. Versuch es noch einmal|La verifica non è riuscita. Riprova
+Escribe las 4 cifras de la imagen|Escreve os 4 números da imagem|Saisis les 4 chiffres de l’image|Gib die 4 Ziffern aus dem Bild ein|Scrivi le 4 cifre dell’immagine
+Has pedido muchas imágenes. Espera unos minutos|Pediste muitas imagens. Espera uns minutos|Tu as demandé trop d’images. Attends quelques minutes|Zu viele Bilder angefordert. Warte ein paar Minuten|Hai chiesto troppe immagini. Aspetta qualche minuto
+No se pudo cargar. Toca ↻|Não foi possível carregar. Toca em ↻|Impossible de charger. Touche ↻|Konnte nicht geladen werden. Tippe auf ↻|Impossibile caricare. Tocca ↻
+Sin conexión. Toca ↻|Sem ligação. Toca em ↻|Pas de connexion. Touche ↻|Keine Verbindung. Tippe auf ↻|Nessuna connessione. Tocca ↻
+El código tiene 6 cifras|O código tem 6 números|Le code comporte 6 chiffres|Der Code hat 6 Ziffern|Il codice ha 6 cifre
+Primero marca «No soy un robot»|Primeiro marca «Não sou um robô»|Coche d’abord « Je ne suis pas un robot »|Hake zuerst „Ich bin kein Roboter“ an|Prima spunta «Non sono un robot»
+Espera a que salga la imagen|Espera que a imagem apareça|Attends que l’image apparaisse|Warte, bis das Bild erscheint|Aspetta che compaia l’immagine
+Demasiados intentos. Espera unos minutos|Demasiadas tentativas. Espera uns minutos|Trop de tentatives. Attends quelques minutes|Zu viele Versuche. Warte ein paar Minuten|Troppi tentativi. Aspetta qualche minuto
+No se ha podido comprobar que no eres un robot. Inténtalo otra vez|Não foi possível confirmar que não és um robô. Tenta outra vez|Impossible de confirmer que tu n’es pas un robot. Réessaie|Es konnte nicht bestätigt werden, dass du kein Roboter bist. Versuch es noch einmal|Non è stato possibile confermare che non sei un robot. Riprova
+Las cifras no coinciden. Prueba con esta otra imagen|Os números não coincidem. Experimenta esta nova imagem|Les chiffres ne correspondent pas. Essaie avec cette nouvelle image|Die Ziffern stimmen nicht. Versuch es mit diesem neuen Bild|Le cifre non corrispondono. Prova con questa nuova immagine
+Código incorrecto, o el móvil no tiene encendido el mando por internet|Código incorreto, ou o telemóvel não tem o comando pela internet ligado|Code incorrect, ou la télécommande par internet est désactivée sur le téléphone|Falscher Code, oder die Fernbedienung über das Internet ist auf dem Handy aus|Codice errato, oppure il telecomando da internet è spento sul telefono
+Sin conexión a internet|Sem ligação à internet|Pas de connexion internet|Keine Internetverbindung|Nessuna connessione a internet
+No se pudo conectar|Não foi possível ligar|Connexion impossible|Verbindung fehlgeschlagen|Impossibile connettersi
+No se pudo conectar con el móvil|Não foi possível ligar ao telemóvel|Impossible de joindre le téléphone|Das Handy ist nicht erreichbar|Impossibile raggiungere il telefono
+Móvil · Bluetooth|Telemóvel · Bluetooth|Téléphone · Bluetooth|Handy · Bluetooth|Telefono · Bluetooth
+Este navegador|Este navegador|Ce navigateur|Dieser Browser|Questo browser
+Ahora suena en este navegador|Agora toca neste navegador|Lecture dans ce navigateur|Läuft jetzt in diesem Browser|Ora suona in questo browser
+El móvil se ha pausado. Elige algo de YouTube Music|O telemóvel foi pausado. Escolhe algo do YouTube Music|Le téléphone est en pause. Choisis quelque chose sur YouTube Music|Das Handy ist pausiert. Wähle etwas aus YouTube Music|Il telefono è in pausa. Scegli qualcosa da YouTube Music
+Ahora suena en el móvil|Agora toca no telemóvel|Lecture sur le téléphone|Läuft jetzt auf dem Handy|Ora suona sul telefono
+Temporizador: música parada. ¡Buenas noches!|Temporizador: música parada. Boa noite!|Minuterie : musique arrêtée. Bonne nuit !|Schlaftimer: Musik gestoppt. Gute Nacht!|Timer: musica fermata. Buonanotte!
+Este navegador no puede reproducir estas canciones. Prueba con «Móvil · Bluetooth».|Este navegador não consegue tocar estas músicas. Experimenta «Telemóvel · Bluetooth».|Ce navigateur ne peut pas lire ces titres. Essaie « Téléphone · Bluetooth ».|Dieser Browser kann diese Songs nicht abspielen. Versuch „Handy · Bluetooth“.|Questo browser non può riprodurre questi brani. Prova «Telefono · Bluetooth».
+Esta canción no se puede reproducir aquí; paso a la siguiente|Esta música não pode tocar aqui; passo à seguinte|Ce titre ne peut pas être lu ici ; je passe au suivant|Dieser Song kann hier nicht laufen; ich springe zum nächsten|Questo brano non si può riprodurre qui; passo al successivo
+No se pudo cargar el reproductor de YouTube|Não foi possível carregar o leitor do YouTube|Impossible de charger le lecteur YouTube|Der YouTube-Player konnte nicht geladen werden|Impossibile caricare il lettore di YouTube
+Elige algo en YouTube Music|Escolhe algo no YouTube Music|Choisis quelque chose sur YouTube Music|Wähle etwas in YouTube Music|Scegli qualcosa su YouTube Music
+Se reproducirá a continuación|Vai tocar a seguir|Sera lu ensuite|Wird als Nächstes gespielt|Verrà riprodotto subito dopo
+Ya está en la cola|Já está na fila|Déjà dans la file|Schon in der Warteschlange|È già in coda
+Añadida a la cola|Adicionada à fila|Ajouté à la file|Zur Warteschlange hinzugefügt|Aggiunto alla coda
+Radio iniciada|Rádio iniciada|Radio lancée|Radio gestartet|Radio avviata
+Siguiente|Seguinte|Suivant|Weiter|Successivo
+Nada sonando|Nada a tocar|Rien en lecture|Nichts läuft|Niente in riproduzione
+Cargando…|A carregar…|Chargement…|Wird geladen…|Caricamento…
+Busca en YouTube Music y sonará en este navegador|Pesquisa no YouTube Music e vai tocar neste navegador|Cherche sur YouTube Music et ça jouera dans ce navigateur|Suche in YouTube Music, es läuft dann in diesem Browser|Cerca su YouTube Music e suonerà in questo browser
+Elige algo de tu biblioteca o de YouTube Music|Escolhe algo da tua biblioteca ou do YouTube Music|Choisis quelque chose dans ta bibliothèque ou sur YouTube Music|Wähle etwas aus deiner Mediathek oder YouTube Music|Scegli qualcosa dalla tua libreria o da YouTube Music
+Cola|Fila|File d’attente|Warteschlange|Coda
+Letra|Letra|Paroles|Songtext|Testo
+Biblioteca|Biblioteca|Bibliothèque|Mediathek|Libreria
+Resumen|Resumo|Bilan|Statistik|Riepilogo
+Móvil|Telemóvel|Téléphone|Handy|Telefono
+Poner a continuación|Tocar a seguir|Lire ensuite|Als Nächstes spielen|Riproduci dopo
+Quitar|Remover|Retirer|Entfernen|Rimuovi
+La cola del navegador está vacía. Busca algo en YouTube Music.|A fila do navegador está vazia. Pesquisa algo no YouTube Music.|La file du navigateur est vide. Cherche quelque chose sur YouTube Music.|Die Warteschlange des Browsers ist leer. Suche etwas in YouTube Music.|La coda del browser è vuota. Cerca qualcosa su YouTube Music.
+La cola está vacía. Elige canciones en YouTube Music o en tu biblioteca.|A fila está vazia. Escolhe músicas no YouTube Music ou na tua biblioteca.|La file est vide. Choisis des titres sur YouTube Music ou dans ta bibliothèque.|Die Warteschlange ist leer. Wähle Songs in YouTube Music oder deiner Mediathek.|La coda è vuota. Scegli brani su YouTube Music o nella tua libreria.
+Sonando en este navegador|A tocar neste navegador|Lecture dans ce navigateur|Läuft in diesem Browser|In riproduzione in questo browser
+Sonando en el móvil|A tocar no telemóvel|Lecture sur le téléphone|Läuft auf dem Handy|In riproduzione sul telefono
+A continuación|A seguir|À suivre|Als Nächstes|A seguire
+Mezclar|Misturar|Mélanger|Mischen|Mescola
+Vaciar|Esvaziar|Vider|Leeren|Svuota
+Puestas por la radio automática|Adicionadas pela rádio automática|Ajoutés par la radio automatique|Von der Auto-Radio hinzugefügt|Aggiunti dalla radio automatica
+No hay nada más en la cola.|Não há mais nada na fila.|Il n’y a rien d’autre dans la file.|Sonst ist nichts in der Warteschlange.|Non c’è altro in coda.
+Radio automática|Rádio automática|Radio automatique|Auto-Radio|Radio automatica
+sí|sim|oui|an|sì
+no|não|non|aus|no
+Añadir canciones parecidas|Adicionar músicas parecidas|Ajouter des titres similaires|Ähnliche Songs hinzufügen|Aggiungi brani simili
+Ya sonaron|Já tocaram|Déjà joués|Schon gespielt|Già riprodotti
+Mezclado, repartiendo artistas|Misturado, repartindo artistas|Mélangé, en répartissant les artistes|Gemischt, Künstler verteilt|Mescolato, distribuendo gli artisti
+Buscando canciones parecidas…|A procurar músicas parecidas…|Recherche de titres similaires…|Ähnliche Songs werden gesucht…|Cerco brani simili…
+{0} canciones añadidas|{0} músicas adicionadas|{0} titres ajoutés|{0} Songs hinzugefügt|{0} brani aggiunti
+No he encontrado más|Não encontrei mais|Je n’en ai pas trouvé d’autres|Keine weiteren gefunden|Non ne ho trovati altri
+No se pudo cargar la letra|Não foi possível carregar a letra|Impossible de charger les paroles|Der Songtext konnte nicht geladen werden|Impossibile caricare il testo
+No hay letra para esta canción|Não há letra para esta música|Pas de paroles pour ce titre|Kein Songtext für diesen Song|Nessun testo per questo brano
+Añadir a la cola|Adicionar à fila|Ajouter à la file|Zur Warteschlange|Aggiungi alla coda
+Radio|Rádio|Radio|Radio|Radio
+canciones|músicas|titres|Songs|brani
+Suena en el móvil|Toca no telemóvel|Lecture sur le téléphone|Läuft auf dem Handy|Suona sul telefono
+Busca canciones, artistas, álbumes…|Pesquisa músicas, artistas, álbuns…|Cherche des titres, artistes, albums…|Suche Songs, Künstler, Alben…|Cerca brani, artisti, album…
+Las canciones suenan en este navegador. Para oír la música del móvil por Bluetooth, cambia arriba a «Móvil · Bluetooth».|As músicas tocam neste navegador. Para ouvir a música do telemóvel por Bluetooth, muda em cima para «Telemóvel · Bluetooth».|Les titres sont lus dans ce navigateur. Pour écouter la musique du téléphone en Bluetooth, passe en haut sur « Téléphone · Bluetooth ».|Die Songs laufen in diesem Browser. Um die Musik des Handys per Bluetooth zu hören, wechsle oben zu „Handy · Bluetooth“.|I brani suonano in questo browser. Per ascoltare la musica del telefono via Bluetooth, passa in alto a «Telefono · Bluetooth».
+Reproducir|Reproduzir|Lire|Abspielen|Riproduci
+Atrás|Voltar|Retour|Zurück|Indietro
+Canciones que te gustan|Músicas de que gostas|Titres que tu aimes|Songs, die dir gefallen|Brani che ti piacciono
+Tu cuenta|A tua conta|Ton compte|Dein Konto|Il tuo account
+Tu YouTube Music|O teu YouTube Music|Ton YouTube Music|Dein YouTube Music|Il tuo YouTube Music
+Escuchado hace poco en YouTube Music|Ouvido recentemente no YouTube Music|Écouté récemment sur YouTube Music|Kürzlich in YouTube Music gehört|Ascoltati di recente su YouTube Music
+Tus listas|As tuas playlists|Tes playlists|Deine Playlists|Le tue playlist
+Tus álbumes|Os teus álbuns|Tes albums|Deine Alben|I tuoi album
+Tus artistas|Os teus artistas|Tes artistes|Deine Künstler|I tuoi artisti
+Conecta tu YouTube Music|Liga o teu YouTube Music|Connecte ton YouTube Music|Verbinde dein YouTube Music|Collega il tuo YouTube Music
+En el móvil: YouTube Music › Biblioteca › Entrar con Google. Verás aquí tus listas, álbumes y artistas.|No telemóvel: YouTube Music › Biblioteca › Entrar com o Google. Vais ver aqui as tuas playlists, álbuns e artistas.|Sur le téléphone : YouTube Music › Bibliothèque › Se connecter avec Google. Tes playlists, albums et artistes apparaîtront ici.|Auf dem Handy: YouTube Music › Mediathek › Mit Google anmelden. Hier siehst du dann deine Playlists, Alben und Künstler.|Sul telefono: YouTube Music › Libreria › Accedi con Google. Qui vedrai le tue playlist, i tuoi album e artisti.
+Tus favoritas (en este navegador)|As tuas favoritas (neste navegador)|Tes favoris (dans ce navigateur)|Deine Favoriten (in diesem Browser)|I tuoi preferiti (in questo browser)
+Tu mix|O teu mix|Ton mix|Dein Mix|Il tuo mix
+Escuchado hace poco|Ouvido recentemente|Écouté récemment|Kürzlich gehört|Ascoltati di recente
+YouTube Music no responde ahora|O YouTube Music não está a responder|YouTube Music ne répond pas pour le moment|YouTube Music antwortet gerade nicht|YouTube Music non risponde ora
+Canciones|Músicas|Titres|Songs|Brani
+Reproducir todo|Reproduzir tudo|Tout lire|Alle abspielen|Riproduci tutto
+Sin resultados|Sem resultados|Aucun résultat|Keine Ergebnisse|Nessun risultato
+Aleatorio|Aleatório|Aléatoire|Zufällig|Casuale
+Discos y más|Álbuns e mais|Albums et plus|Alben und mehr|Album e altro
+Para buscar hace falta el móvil conectado|Para pesquisar é preciso o telemóvel ligado|Pour chercher, le téléphone doit être connecté|Zum Suchen muss das Handy verbunden sein|Per cercare serve il telefono connesso
+No se pudo cargar|Não foi possível carregar|Impossible de charger|Konnte nicht geladen werden|Impossibile caricare
+Las canciones del móvil suenan en el móvil: cambiado a «Móvil · Bluetooth»|As músicas do telemóvel tocam no telemóvel: mudado para «Telemóvel · Bluetooth»|Les titres du téléphone sont lus sur le téléphone : passage à « Téléphone · Bluetooth »|Songs vom Handy laufen auf dem Handy: zu „Handy · Bluetooth“ gewechselt|I brani del telefono suonano sul telefono: passato a «Telefono · Bluetooth»
+Álbumes|Álbuns|Albums|Alben|Album
+Artistas|Artistas|Artistes|Künstler|Artisti
+Listas|Playlists|Playlists|Playlists|Playlist
+La música del móvil suena en el móvil (y en el coche por Bluetooth). Al tocar una canción se cambia a «Móvil · Bluetooth».|A música do telemóvel toca no telemóvel (e no carro por Bluetooth). Ao tocar numa música muda para «Telemóvel · Bluetooth».|La musique du téléphone est lue sur le téléphone (et dans la voiture en Bluetooth). Toucher un titre passe sur « Téléphone · Bluetooth ».|Die Musik vom Handy läuft auf dem Handy (und im Auto per Bluetooth). Beim Antippen eines Songs wird zu „Handy · Bluetooth“ gewechselt.|La musica del telefono suona sul telefono (e in auto via Bluetooth). Toccando un brano si passa a «Telefono · Bluetooth».
+Busca en las canciones del móvil|Pesquisa nas músicas do telemóvel|Cherche dans les titres du téléphone|In den Songs des Handys suchen|Cerca tra i brani del telefono
+No hay nada aquí|Não há nada aqui|Il n’y a rien ici|Hier ist nichts|Qui non c’è niente
+No hay canciones|Não há músicas|Aucun titre|Keine Songs|Nessun brano
+Datos móviles|Dados móveis|Données mobiles|Mobile Daten|Dati mobili
+Sin conexión|Sem ligação|Hors ligne|Offline|Offline
+Otra|Outra|Autre|Andere|Altro
+Se parará al acabar la canción|Para no fim da música|S’arrêtera à la fin du titre|Stoppt am Ende des Songs|Si fermerà alla fine del brano
+Se parará dentro de {0} min|Para dentro de {0} min|S’arrêtera dans {0} min|Stoppt in {0} Min.|Si fermerà tra {0} min
+Apagado|Desligado|Désactivé|Aus|Spento
+No|Não|Non|Aus|No
+Fin de la canción|Fim da música|Fin du titre|Ende des Songs|Fine del brano
+Batería|Bateria|Batterie|Akku|Batteria
+Conexión|Ligação|Connexion|Verbindung|Connessione
+Sin conectar|Não ligado|Non connecté|Nicht verbunden|Non connesso
+En el móvil|No telemóvel|Sur le téléphone|Auf dem Handy|Sul telefono
+vídeos|vídeos|vidéos|Videos|video
+Temporizador|Temporizador|Minuterie|Schlaftimer|Timer
+Velocidad|Velocidade|Vitesse|Geschwindigkeit|Velocità
+Volumen del móvil|Volume do telemóvel|Volume du téléphone|Lautstärke des Handys|Volume del telefono
+Atajos y voz|Atalhos e voz|Raccourcis et voix|Tastenkürzel und Sprache|Scorciatoie e voce
+Teclado: <b>Espacio</b> reproducir/pausa · <b>← →</b> 10 s · <b>Mayús + ← →</b> anterior/siguiente · <b>V</b> voz.<br>Voz: «pausa», «siguiente», «sube el volumen», «adelanta 30 segundos», «qué suena», «pon Rosalía», «radio de Bad Bunny», «pon mi mix», «pantalla completa».|Teclado: <b>Espaço</b> reproduzir/pausa · <b>← →</b> 10 s · <b>Shift + ← →</b> anterior/seguinte · <b>V</b> voz.<br>Voz (em inglês): “pause”, “next”, “volume up”, “forward 30 seconds”, “what’s playing”, “play Rosalía”, “Bad Bunny radio”, “play my mix”, “full screen”.|Clavier : <b>Espace</b> lecture/pause · <b>← →</b> 10 s · <b>Maj + ← →</b> précédent/suivant · <b>V</b> voix.<br>Voix (en anglais) : “pause”, “next”, “volume up”, “forward 30 seconds”, “what’s playing”, “play Rosalía”, “Bad Bunny radio”, “play my mix”, “full screen”.|Tastatur: <b>Leertaste</b> Abspielen/Pause · <b>← →</b> 10 s · <b>Umschalt + ← →</b> zurück/weiter · <b>V</b> Sprache.<br>Sprache (auf Englisch): “pause”, “next”, “volume up”, “forward 30 seconds”, “what’s playing”, “play Rosalía”, “Bad Bunny radio”, “play my mix”, “full screen”.|Tastiera: <b>Spazio</b> riproduci/pausa · <b>← →</b> 10 s · <b>Maiusc + ← →</b> precedente/successivo · <b>V</b> voce.<br>Voce (in inglese): “pause”, “next”, “volume up”, “forward 30 seconds”, “what’s playing”, “play Rosalía”, “Bad Bunny radio”, “play my mix”, “full screen”.
+Para oír la música del móvil en el coche, conecta el móvil al coche por Bluetooth y elige arriba «Móvil · Bluetooth».|Para ouvir a música do telemóvel no carro, liga o telemóvel ao carro por Bluetooth e escolhe em cima «Telemóvel · Bluetooth».|Pour écouter la musique du téléphone dans la voiture, connecte le téléphone à la voiture en Bluetooth et choisis en haut « Téléphone · Bluetooth ».|Um die Musik des Handys im Auto zu hören, verbinde das Handy per Bluetooth mit dem Auto und wähle oben „Handy · Bluetooth“.|Per ascoltare la musica del telefono in auto, collega il telefono all’auto via Bluetooth e scegli in alto «Telefono · Bluetooth».
+Temporizador cambiado|Temporizador alterado|Minuterie modifiée|Schlaftimer geändert|Timer modificato
+ZeroPlayer no está conectado. Abre ZeroPlayer en el móvil o pulsa el botón: si el móvil tiene internet, el mando se encenderá solo en unos minutos.|O ZeroPlayer não está ligado. Abre o ZeroPlayer no telemóvel ou carrega no botão: se o telemóvel tiver internet, o comando liga-se sozinho dentro de minutos.|ZeroPlayer n’est pas connecté. Ouvre ZeroPlayer sur le téléphone ou appuie sur le bouton : si le téléphone a internet, la télécommande s’allumera toute seule d’ici quelques minutes.|ZeroPlayer ist nicht verbunden. Öffne ZeroPlayer auf dem Handy oder tippe auf die Schaltfläche: Hat das Handy Internet, schaltet sich die Fernbedienung in ein paar Minuten von selbst ein.|ZeroPlayer non è connesso. Apri ZeroPlayer sul telefono o premi il pulsante: se il telefono ha internet, il telecomando si accenderà da solo tra qualche minuto.
+Mientras, escuchar en este navegador|Entretanto, ouvir neste navegador|En attendant, écouter dans ce navigateur|Inzwischen in diesem Browser hören|Nel frattempo, ascolta in questo browser
+Usar otro móvil|Usar outro telemóvel|Utiliser un autre téléphone|Anderes Handy verwenden|Usa un altro telefono
+Desconectar|Desligar|Déconnecter|Trennen|Disconnetti
+Al acabar la canción|No fim da música|À la fin du titre|Am Ende des Songs|Alla fine del brano
+Apagar|Desligar|Désactiver|Aus|Spegni
+Parar la música dentro de…|Parar a música dentro de…|Arrêter la musique dans…|Musik stoppen in…|Ferma la musica tra…
+Temporizador apagado|Temporizador desligado|Minuterie désactivée|Schlaftimer aus|Timer spento
+7 días|7 dias|7 jours|7 Tage|7 giorni
+30 días|30 dias|30 jours|30 Tage|30 giorni
+Este año|Este ano|Cette année|Dieses Jahr|Quest’anno
+Siempre|Sempre|Depuis toujours|Gesamt|Sempre
+1 vez|1 vez|1 écoute|1-mal|1 volta
+{0} veces|{0} vezes|{0} écoutes|{0}-mal|{0} volte
+Aún no hay nada en este periodo. Escucha música en este navegador y aquí verás tu resumen.|Ainda não há nada neste período. Ouve música neste navegador e vais ver aqui o teu resumo.|Rien pour cette période. Écoute de la musique dans ce navigateur pour voir ton bilan ici.|In diesem Zeitraum gibt es noch nichts. Hör Musik in diesem Browser, dann siehst du hier deine Statistik.|Ancora niente in questo periodo. Ascolta musica in questo browser e qui vedrai il tuo riepilogo.
+Aún no hay nada en este periodo. Escucha YouTube Music en ZeroPlayer y aquí verás tu resumen.|Ainda não há nada neste período. Ouve YouTube Music no ZeroPlayer e vais ver aqui o teu resumo.|Rien pour cette période. Écoute YouTube Music dans ZeroPlayer pour voir ton bilan ici.|In diesem Zeitraum gibt es noch nichts. Hör YouTube Music in ZeroPlayer, dann siehst du hier deine Statistik.|Ancora niente in questo periodo. Ascolta YouTube Music in ZeroPlayer e qui vedrai il tuo riepilogo.
+Sobre todo por la mañana (a las {0}:00)|Sobretudo de manhã (às {0}:00)|Surtout le matin ({0} h)|Vor allem morgens ({0}:00 Uhr)|Soprattutto al mattino (alle {0}:00)
+Sobre todo por la tarde (a las {0}:00)|Sobretudo à tarde (às {0}:00)|Surtout l’après-midi ({0} h)|Vor allem nachmittags ({0}:00 Uhr)|Soprattutto il pomeriggio (alle {0}:00)
+Sobre todo por la noche (a las {0}:00)|Sobretudo à noite (às {0}:00)|Surtout le soir ({0} h)|Vor allem abends ({0}:00 Uhr)|Soprattutto la sera (alle {0}:00)
+Has escuchado|Ouviste|Tu as écouté|Du hast gehört|Hai ascoltato
+minutos de música|minutos de música|minutes de musique|Minuten Musik|minuti di musica
+escuchas|reproduções|écoutes|Wiedergaben|ascolti
+artistas|artistas|artistes|Künstler|artisti
+Racha de {0} días seguidos escuchando|Sequência de {0} dias seguidos a ouvir|{0} jours d’écoute d’affilée|{0} Tage am Stück gehört|{0} giorni di ascolto di fila
+Tu artista nº 1|O teu artista nº 1|Ton artiste nº 1|Dein Top-Künstler|Il tuo artista n. 1
+Canciones más escuchadas|Músicas mais ouvidas|Titres les plus écoutés|Meistgehörte Songs|Brani più ascoltati
+Cuándo escuchas|Quando ouves|Quand tu écoutes|Wann du hörst|Quando ascolti
+Olvidadas favoritas|Favoritas esquecidas|Favoris oubliés|Vergessene Favoriten|Preferiti dimenticati
+Se calcula en este navegador con lo que suena aquí.|É calculado neste navegador com o que toca aqui.|Calculé dans ce navigateur à partir de ce qui est lu ici.|Wird in diesem Browser aus dem berechnet, was hier läuft.|Calcolato in questo browser con ciò che suona qui.
+Se calcula en tu móvil con lo que suena en ZeroPlayer.|É calculado no teu telemóvel com o que toca no ZeroPlayer.|Calculé sur ton téléphone à partir de ce qui est lu dans ZeroPlayer.|Wird auf deinem Handy aus dem berechnet, was in ZeroPlayer läuft.|Calcolato sul tuo telefono con ciò che suona in ZeroPlayer.
+Quitada de tus favoritas|Removida das tuas favoritas|Retiré de tes favoris|Aus deinen Favoriten entfernt|Rimosso dai tuoi preferiti
+Añadida a tus favoritas|Adicionada às tuas favoritas|Ajouté à tes favoris|Zu deinen Favoriten hinzugefügt|Aggiunto ai tuoi preferiti
+Añadida a favoritas del móvil|Adicionada às favoritas do telemóvel|Ajouté aux favoris du téléphone|Zu den Favoriten des Handys hinzugefügt|Aggiunto ai preferiti del telefono
+Quitada de favoritas|Removida das favoritas|Retiré des favoris|Aus den Favoriten entfernt|Rimosso dai preferiti
+Buscando «|A procurar «|Recherche de « |Suche nach „|Cerco «
+»…|»…| »…|“…|»…
+No he encontrado nada|Não encontrei nada|Je n’ai rien trouvé|Nichts gefunden|Non ho trovato niente
+, de |, de |, de |, von |, di
+No suena nada|Não está a tocar nada|Rien n’est en lecture|Es läuft nichts|Non sta suonando niente
+No te he entendido. Prueba «pon» y el nombre de una canción|Não percebi. Experimenta “play” e o nome de uma música|Je n’ai pas compris. Essaie “play” et le nom d’un titre|Nicht verstanden. Versuch “play” und den Namen eines Songs|Non ho capito. Prova “play” e il nome di un brano
+Permite el micrófono para usar la voz|Permite o microfone para usar a voz|Autorise le micro pour utiliser la voix|Erlaube das Mikrofon, um die Sprachsteuerung zu nutzen|Consenti il microfono per usare la voce
+Este navegador no deja usar el micrófono aquí|Este navegador não deixa usar o microfone aqui|Ce navigateur ne permet pas d’utiliser le micro ici|Dieser Browser erlaubt hier kein Mikrofon|Questo browser non consente di usare il microfono qui
+Te escucho…|Estou a ouvir…|Je t’écoute…|Ich höre zu…|Ti ascolto…
+Entendiendo…|A perceber…|Compréhension…|Wird verstanden…|Sto capendo…
+El móvil está preparando el reconocedor de voz (unos 40 MB). Prueba en un par de minutos.|O telemóvel está a preparar o reconhecimento de voz (cerca de 40 MB). Tenta daqui a uns minutos.|Le téléphone prépare la reconnaissance vocale (environ 40 Mo). Réessaie dans quelques minutes.|Das Handy bereitet die Spracherkennung vor (etwa 40 MB). Versuch es in ein paar Minuten noch einmal.|Il telefono sta preparando il riconoscimento vocale (circa 40 MB). Riprova tra un paio di minuti.
+No te he oído bien|Não te ouvi bem|Je ne t’ai pas bien entendu|Ich habe dich nicht richtig verstanden|Non ti ho sentito bene
+Privacidad|Privacidade|Confidentialité|Datenschutz|Privacy
+Cancelar|Cancelar|Annuler|Abbrechen|Annulla
+Acepta este navegador en tu móvil ({0}). Te ha llegado un aviso de ZeroPlayer.|Aceita este navegador no teu telemóvel ({0}). O ZeroPlayer enviou-te um aviso.|Accepte ce navigateur sur ton téléphone ({0}). ZeroPlayer t’a envoyé une notification.|Akzeptiere diesen Browser auf deinem Handy ({0}). ZeroPlayer hat dir eine Benachrichtigung geschickt.|Accetta questo browser sul tuo telefono ({0}). ZeroPlayer ti ha inviato un avviso.
+El móvil no ha aceptado este navegador|O telemóvel não aceitou este navegador|Le téléphone n’a pas accepté ce navigateur|Das Handy hat diesen Browser nicht akzeptiert|Il telefono non ha accettato questo browser
+Se acabó el tiempo para aceptar. Inténtalo otra vez|O tempo para aceitar acabou. Tenta outra vez|Le délai pour accepter est écoulé. Réessaie|Die Zeit zum Akzeptieren ist abgelaufen. Versuch es noch einmal|Il tempo per accettare è scaduto. Riprova

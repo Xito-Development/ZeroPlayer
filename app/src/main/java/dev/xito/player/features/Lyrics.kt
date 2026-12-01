@@ -1,5 +1,7 @@
 package dev.xito.player.features
 
+import dev.xito.player.data.writeTextAtomic
+
 import android.content.Context
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.common.model.DownloadConditions
@@ -81,7 +83,7 @@ object Lyrics {
     }.getOrNull()
 
     private fun save(context: Context, e: MediaEntry, synced: String, plain: String, source: String) {
-        runCatching { cacheFile(context, e).writeText(JSONObject().put("synced", synced).put("plain", plain).put("source", source).toString()) }
+        runCatching { cacheFile(context, e).writeTextAtomic(JSONObject().put("synced", synced).put("plain", plain).put("source", source).toString()) }
     }
 
     /** Título y artista para buscar ("Artista - Canción" en archivos sin etiquetas). */

@@ -15,6 +15,17 @@ object QueueBrain {
 
     private fun plain(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\s+"), " ").trim()
 
+    /**
+     * ¿Canta [name] en esta canción? (es el artista principal o aparece entre los que colaboran). Sirve para que la
+     * cola de un artista no se llene de otros.
+     */
+    fun byArtist(artists: String, name: String): Boolean {
+        val n = plain(name.replace(Regex("""\s*-\s*Topic$""", RegexOption.IGNORE_CASE), ""))
+        if (n.isEmpty()) return name.isNotBlank() && artists.lowercase().contains(name.trim().lowercase())
+        val parts = artists.split(',', '&', '·', '/').flatMap { it.split(Regex("""\s+(feat\.?|ft\.?|with|con|x|y|and)\s+""", RegexOption.IGNORE_CASE)) }.map { plain(it) }
+        return parts.any { it == n } || (n.length >= 5 && (" " + plain(artists) + " ").contains(" $n "))
+    }
+
     /** Primer artista, sin "- Topic" ni colaboraciones. */
     fun mainArtist(artists: String): String = plain(artists.split(',', '&', '·').first().replace(Regex("""\s*-\s*Topic$""", RegexOption.IGNORE_CASE), "").replace(feat, ""))
 

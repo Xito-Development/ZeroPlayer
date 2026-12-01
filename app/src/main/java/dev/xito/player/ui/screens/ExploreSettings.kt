@@ -3,6 +3,11 @@
 package dev.xito.player.ui.screens
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.animation.core.Animatable
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateListOf
@@ -302,8 +307,8 @@ private fun Group(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun GroupItem(onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
+private fun GroupItem(onClick: (() -> Unit)? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 18.dp, vertical = 14.dp), content = content)
 }
 
@@ -311,7 +316,7 @@ private fun GroupItem(onClick: (() -> Unit)? = null, content: @Composable Column
 private fun SwitchItem(title0: String, text0: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     val title = I18n.L(title0); val text = I18n.L(text0)
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
+        Modifier.fillMaxWidth().settingFocus(title0).clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
             .clickable(enabled = enabled) { onChange(!checked) }.padding(horizontal = 18.dp, vertical = 12.dp).graphicsLayer { alpha = if (enabled) 1f else 0.45f },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -326,7 +331,7 @@ private fun SwitchItem(title0: String, text0: String, checked: Boolean, enabled:
 @Composable
 private fun ChoiceItem(title0: String, text0: String?, options0: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     val title = I18n.L(title0); val text = text0?.let { I18n.L(it) }; val options = options0.map { I18n.L(it) }
-    GroupItem {
+    GroupItem(modifier = Modifier.settingFocus(title0)) {
         Text(title, style = MaterialTheme.typography.titleSmall)
         if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Gap(10.dp)
@@ -376,6 +381,32 @@ private fun rememberRememberedList(key: String): androidx.compose.foundation.laz
     return st
 }
 
+/** Órdenes a Ajustes desde fuera (tocar otra vez la pestaña: volver a la lista). */
+object SettingsNav {
+    val home = kotlinx.coroutines.flow.MutableStateFlow(0)
+    fun toHome() { home.value++ }
+}
+
+/** El ajuste que se ha buscado: al abrir su sección, se va hasta él y se ilumina un momento. */
+private val LocalSettingFocus = androidx.compose.runtime.compositionLocalOf<String?> { null }
+
+/** Lleva hasta el ajuste buscado y lo ilumina. */
+@Composable
+private fun Modifier.settingFocus(title0: String): Modifier {
+    val focus = LocalSettingFocus.current
+    if (focus == null || focus != title0) return this
+    val req = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    val glow = remember { Animatable(0f) }
+    LaunchedEffect(focus) {
+        kotlinx.coroutines.delay(380) // que termine de entrar la sección
+        runCatching { req.bringIntoView() }
+        repeat(2) { glow.animateTo(1f, tween(260)); glow.animateTo(0.15f, tween(420)) }
+        glow.animateTo(0f, tween(600))
+    }
+    val c = MaterialTheme.colorScheme.primary
+    return this.bringIntoViewRequester(req).drawWithContent { drawContent(); drawRect(c.copy(alpha = 0.22f * glow.value)) }
+}
+
 @Composable
 fun SettingsTab(bottomPad: Dp) {
     // La sección abierta se recuerda aunque se cierre la app (al volver, sigues en ella).
@@ -383,16 +414,22 @@ fun SettingsTab(bottomPad: Dp) {
         mutableStateOf(Prefs.getString("lastSettings")?.takeIf { n -> n.isNotBlank() && runCatching { Section.valueOf(n) }.isSuccess && (n != "HIDDEN" || Prefs.getString("hidden") == "1") })
     }
     LaunchedEffect(section) { Prefs.putString("lastSettings", section.orEmpty()) }
+    // El ajuste buscado (se olvida al salir de la sección).
+    var focus by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(section) { if (section == null) focus = null }
+    val toHome by SettingsNav.home.collectAsState()
+    var seenHome by rememberSaveable { mutableIntStateOf(toHome) }
+    LaunchedEffect(toHome) { if (toHome != seenHome) { seenHome = toHome; section = null } }
     // Cada pantalla (la lista y cada sección) conserva su estado y su desplazamiento al ir y volver.
     val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     // Tablet: lista de secciones a la izquierda y la sección abierta a la derecha.
     if (LocalWide.current) {
         val sec = section?.let { runCatching { Section.valueOf(it) }.getOrNull() } ?: Section.LOOK
         Row(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(0.42f)) { SettingsHome(bottomPad, selected = sec) { section = it.name } }
+            Box(Modifier.weight(0.42f)) { SettingsHome(bottomPad, selected = sec) { s, f -> focus = f; section = s.name } }
             Box(Modifier.weight(0.58f)) {
                 AnimatedContent(sec, transitionSpec = { (fadeIn(tween(220)) + slideInHorizontally(tween(300)) { it / 10 }) togetherWith fadeOut(tween(120)) }, label = "settingsWide") { s ->
-                    holder.SaveableStateProvider(s.name) { SettingsPage(s, bottomPad, showBack = false) {} }
+                    holder.SaveableStateProvider(s.name) { CompositionLocalProvider(LocalSettingFocus provides focus) { SettingsPage(s, bottomPad, showBack = false) {} } }
                 }
             }
         }
@@ -410,13 +447,14 @@ fun SettingsTab(bottomPad: Dp) {
     ) { name ->
         val sec = name?.let { runCatching { Section.valueOf(it) }.getOrNull() }
         holder.SaveableStateProvider(sec?.name ?: "home") {
-            if (sec == null) SettingsHome(bottomPad) { section = it.name } else SettingsPage(sec, bottomPad) { section = null }
+            if (sec == null) SettingsHome(bottomPad) { s, f -> focus = f; section = s.name }
+            else CompositionLocalProvider(LocalSettingFocus provides focus) { SettingsPage(sec, bottomPad) { section = null } }
         }
     }
 }
 
 @Composable
-private fun SettingsHome(bottomPad: Dp, selected: Section? = null, onOpen: (Section) -> Unit) {
+private fun SettingsHome(bottomPad: Dp, selected: Section? = null, onOpen: (Section, String?) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     // Grupos de secciones, para no tener una lista larga sin orden.
     val groups = listOf(
@@ -451,7 +489,7 @@ private fun SettingsHome(bottomPad: Dp, selected: Section? = null, onOpen: (Sect
                 Row(
                     Modifier.fillMaxWidth().animateItem()
                         .clip(RoundedCornerShape(topStart = if (first) 28.dp else 8.dp, topEnd = if (first) 28.dp else 8.dp, bottomStart = if (last) 28.dp else 8.dp, bottomEnd = if (last) 28.dp else 8.dp))
-                        .background(if (sec == selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer).bouncyClick { onOpen(sec) }.padding(horizontal = 14.dp, vertical = 13.dp),
+                        .background(if (sec == selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer).bouncyClick { onOpen(sec, null) }.padding(horizontal = 14.dp, vertical = 13.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Color(sec.tint).copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
@@ -472,7 +510,7 @@ private fun SettingsHome(bottomPad: Dp, selected: Section? = null, onOpen: (Sect
                 Row(
                     Modifier.fillMaxWidth().animateItem()
                         .clip(RoundedCornerShape(topStart = if (first) 28.dp else 8.dp, topEnd = if (first) 28.dp else 8.dp, bottomStart = if (last) 28.dp else 8.dp, bottomEnd = if (last) 28.dp else 8.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainer).bouncyClick { onOpen(sec) }.padding(horizontal = 14.dp, vertical = 12.dp),
+                        .background(MaterialTheme.colorScheme.surfaceContainer).bouncyClick { onOpen(sec, t) }.padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(sec.icon, null, Modifier.size(22.dp), tint = Color(sec.tint))
@@ -769,6 +807,12 @@ private fun SettingsPage(sec: Section, bottomPad: Dp, showBack: Boolean = true, 
                             }, Modifier.fillMaxWidth(), primary = false, height = 44.dp)
                         }
                         GroupItem {
+                            Text(I18n.L("Diagnóstico"), style = MaterialTheme.typography.titleSmall)
+                            Text(I18n.L("Si algo falla, envía este registro para saber qué ha pasado. Solo lleva los últimos fallos de la app, sin tus búsquedas, enlaces ni cuentas."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Gap(8.dp)
+                            ExpressiveTextButton(I18n.L("Enviar diagnóstico"), Icons.AutoMirrored.Rounded.KeyboardArrowRight, { dev.xito.player.features.Diag.share(context) }, Modifier.fillMaxWidth(), primary = false, height = 44.dp)
+                        }
+                        GroupItem {
                             Text(I18n.L("Otros componentes"), style = MaterialTheme.typography.titleSmall)
                             Text(I18n.L("yt-dlp (Unlicense), FFmpeg (LGPL), Vosk (Apache 2.0), letras de LRCLIB, SponsorBlock, Google Sans Flex (SIL Open Font 1.1)."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -795,7 +839,7 @@ private fun Swatch(color: Color, selected: Boolean, enabled: Boolean, onClick: (
 private fun StepItem(title0: String, text0: String, value: Int, onChange: (Int) -> Unit) {
     val title = I18n.L(title0); val text = I18n.L(text0)
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 18.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().settingFocus(title0).clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 8.dp)) {

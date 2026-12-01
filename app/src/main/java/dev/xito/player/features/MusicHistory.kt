@@ -1,5 +1,9 @@
 package dev.xito.player.features
 
+import dev.xito.player.data.readTextAtomic
+import dev.xito.player.data.writeTextAtomic
+import kotlinx.coroutines.flow.update
+
 import android.content.Context
 import dev.xito.player.playback.Player
 import kotlinx.coroutines.CoroutineScope
@@ -38,11 +42,11 @@ object MusicHistory {
         playsFile = File(context.filesDir, "ytm_plays.json")
         scope.launch {
             plays.value = runCatching {
-                val a = JSONArray(playsFile.readText())
+                val a = JSONArray(playsFile.readTextAtomic() ?: playsFile.readText())
                 (0 until a.length()).map { a.getJSONArray(it) }.map { Play(it.getString(0), it.getLong(1), it.optLong(2)) }
             }.getOrDefault(emptyList())
             items.value = runCatching {
-                val a = JSONArray(file.readText())
+                val a = JSONArray(file.readTextAtomic() ?: file.readText())
                 (0 until a.length()).map { a.getJSONObject(it) }.map { Item(YtMusic.Track.fromJson(it.getJSONObject("t")), it.optInt("p", 1), it.optLong("l")) }
             }.getOrDefault(emptyList())
             Player.state.map { it.current?.takeIf { e -> !e.isVideo || it.asAudio }?.let { e -> YtMusic.Track.of(e) } }
@@ -55,24 +59,30 @@ object MusicHistory {
         }
     }
 
-    private fun record(t: YtMusic.Track) {
+    @Synchronized private fun record(t: YtMusic.Track) {
         val now = System.currentTimeMillis()
-        val old = items.value.firstOrNull { it.track.id == t.id }
-        val list = listOf(Item(t, (old?.plays ?: 0) + 1, now)) + items.value.filter { it.track.id != t.id }
-        items.value = list.take(400)
-        plays.value = (plays.value + Play(t.id, now, t.durationSec)).takeLast(8000)
+        items.update { cur ->
+            val old = cur.firstOrNull { it.track.id == t.id }
+            (listOf(Item(t, (old?.plays ?: 0) + 1, now)) + cur.filter { it.track.id != t.id }).take(400)
+        }
+        plays.update { (it + Play(t.id, now, t.durationSec)).takeLast(8000) }
         save()
     }
 
     fun clear() { items.value = emptyList(); plays.value = emptyList(); save() }
 
+    // Se guarda aparte (sin parar la pantalla) y de golpe: si la app se cierra a mitad no se pierde el historial.
+    private val saver = dev.xito.player.data.Debounced(1500)
     private fun save() {
-        val a = JSONArray()
-        items.value.forEach { a.put(JSONObject().put("t", it.track.toJson()).put("p", it.plays).put("l", it.last)) }
-        runCatching { file.writeText(a.toString()) }
-        val p = JSONArray()
-        plays.value.forEach { p.put(JSONArray().put(it.id).put(it.at).put(it.sec)) }
-        runCatching { playsFile.writeText(p.toString()) }
+        val itemsNow = items.value; val playsNow = plays.value
+        saver.post {
+            val a = JSONArray()
+            itemsNow.forEach { a.put(JSONObject().put("t", it.track.toJson()).put("p", it.plays).put("l", it.last)) }
+            file.writeTextAtomic(a.toString())
+            val p = JSONArray()
+            playsNow.forEach { p.put(JSONArray().put(it.id).put(it.at).put(it.sec)) }
+            playsFile.writeTextAtomic(p.toString())
+        }
     }
 
     /** "Olvidadas favoritas" (como en Echo Music): las que ponías mucho y llevas semanas sin oír. */

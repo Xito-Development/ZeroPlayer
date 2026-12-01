@@ -1,5 +1,8 @@
 package dev.xito.player.features
 
+import dev.xito.player.data.readTextAtomic
+import dev.xito.player.data.writeTextAtomic
+
 import android.content.Context
 import android.net.Uri
 import dev.xito.player.data.I18n
@@ -38,7 +41,7 @@ object MusicLists {
         if (file != null) return
         file = File(context.filesDir, "music_lists.json")
         lists.value = runCatching {
-            val arr = JSONArray(file!!.readText())
+            val arr = JSONArray(file!!.readTextAtomic() ?: file!!.readText())
             (0 until arr.length()).map { i ->
                 val o = arr.getJSONObject(i)
                 val t = o.getJSONArray("tracks")
@@ -56,7 +59,7 @@ object MusicLists {
             arr.put(JSONObject().put("id", l.id).put("name", l.name).put("source", l.source).put("thumb", l.thumb ?: JSONObject.NULL)
                 .put("created", l.created).put("url", l.url ?: "").put("synced", l.synced).put("tracks", JSONArray().also { a -> l.tracks.forEach { a.put(it.toJson()) } }))
         }
-        runCatching { f.writeText(arr.toString()) }
+        runCatching { f.writeTextAtomic(arr.toString()) }.onFailure { Diag.e("listas", "no se pudieron guardar", it) }
     }
 
     fun add(name: String, source: String, thumb: String?, tracks: List<YtMusic.Track>, url: String? = null): MList {
