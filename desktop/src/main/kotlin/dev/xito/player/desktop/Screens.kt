@@ -607,7 +607,22 @@ fun SettingsScreen() {
                         }
                     }
                 }
-                SwitchRow(t("Barra ondulada", "Wavy progress bar"), t("La barra de progreso ondula mientras suena", "The progress bar waves while playing"), s.wavy) { v -> Settings.update { it.copy(wavy = v) } }
+                SettingRow(t("Estilo de la barra", "Progress bar style")) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SeekStyles.forEach { (i, n) ->
+                            val sel = s.seekStyle == i
+                            Column(
+                                Modifier.width(92.dp).clip(RoundedCornerShape(12.dp))
+                                    .background(if (sel) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                                    .border(if (sel) 2.dp else 0.dp, if (sel) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(12.dp))
+                                    .pointerHoverIcon(Hand).clickable { Settings.update { it.copy(seekStyle = i, wavy = i != 0) } }.padding(10.dp),
+                            ) {
+                                SeekStylePreview(i)
+                                Text(t(n.first, n.second), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 4.dp))
+                            }
+                        }
+                    }
+                }
                 SwitchRow("Liquid Glass", t("La barra de música y los avisos flotantes son de cristal: dejan ver, desenfocado, lo que hay detrás", "The music bar and floating cards are glass: they show what's behind, blurred"), s.liquidGlass) { v -> Settings.update { it.copy(liquidGlass = v) } }
                 SwitchRow(t("Mini ventana al minimizar", "Mini window when minimising"), t("Si minimizas con algo sonando, sigue en una ventanita siempre encima", "If you minimise while something plays, it continues in a small always-on-top window"), s.autoPip) { v -> Settings.update { it.copy(autoPip = v) } }
                 SettingRow(t("Botones de la ventana", "Window buttons")) { Segmented(listOf("Windows", "macOS"), if (s.macButtons) 1 else 0) { v -> Settings.update { it.copy(macButtons = v == 1) } } }

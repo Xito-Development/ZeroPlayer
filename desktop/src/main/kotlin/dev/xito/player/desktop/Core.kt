@@ -54,6 +54,7 @@ object Settings {
         val rpcDetails: String = "{title}",
         val rpcState: String = "{artist}",
         val rpcButton: Boolean = false,  // botón "Escuchar en YouTube" si es de YouTube
+        val seekStyle: Int = 1,          // barra: 0 lisa · 1 ondas · 2 latido · 3 barras · 5 puntos
     )
     val values = MutableStateFlow(load())
     private fun load() = Values(
@@ -68,11 +69,12 @@ object Settings {
         sponsorBlock = p.getBoolean("sponsorBlock", true), sbCategories = p.getInt("sbCategories", SponsorBlock.DEFAULT_MASK),
         hidden = p.getBoolean("hidden", false), rpc = p.getBoolean("rpc", false), rpcAppId = p.get("rpcAppId", ""),
         rpcDetails = p.get("rpcDetails", "{title}"), rpcState = p.get("rpcState", "{artist}"), rpcButton = p.getBoolean("rpcButton", false),
+        seekStyle = p.getInt("seekStyle", if (p.getBoolean("wavy", true)) 1 else 0).coerceIn(0, 6),
     )
     fun update(f: (Values) -> Values) {
         val v = f(values.value); values.value = v
         p.putInt("theme", v.theme); p.putInt("accent", v.accent); p.putBoolean("hw", v.hwDecoding); p.putBoolean("autoUpdate", v.autoUpdate)
-        p.putBoolean("resume", v.resume); p.putBoolean("wavy", v.wavy); p.putInt("volume", v.volume); p.putInt("netQuality", v.netQuality)
+        p.putBoolean("resume", v.resume); p.putBoolean("wavy", v.wavy); p.putInt("seekStyle", v.seekStyle); p.putInt("volume", v.volume); p.putInt("netQuality", v.netQuality)
         p.put("folders", v.folders.joinToString("\n"))
         p.putBoolean("onboarded", v.onboarded); p.putBoolean("assoc", v.assoc)
         p.putBoolean("macButtons", v.macButtons); p.putInt("eq", v.eq); p.putBoolean("mediaKeys", v.mediaKeys)

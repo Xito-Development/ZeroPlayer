@@ -12,6 +12,7 @@ data class AppSettings(
     val seed: Int = 0xFF19C37D.toInt(),
     val paletteStyle: Int = 1,
     val wavy: Boolean = true,
+    val seekStyle: Int = 1,           // barra de progreso: 0 lisa · 1 ondas · 2 latido · 3 barras · 4 osciloscopio · 5 puntos
     val artColors: Boolean = true,    // el reproductor de música toma los colores de la carátula
     val hwAccel: Boolean = true,
     val seekStep: Int = 10,
@@ -129,6 +130,7 @@ object Prefs {
             seed = sp.getInt("seed", d.seed),
             paletteStyle = sp.getInt("paletteStyle", d.paletteStyle),
             wavy = sp.getBoolean("wavy", d.wavy),
+            seekStyle = sp.getInt("seekStyle", if (sp.getBoolean("wavy", d.wavy)) 1 else 0).coerceIn(0, 6),
             artColors = sp.getBoolean("artColors", d.artColors),
             hwAccel = sp.getBoolean("hwAccel", d.hwAccel),
             seekStep = sp.getInt("seekStep", d.seekStep),
@@ -210,7 +212,7 @@ object Prefs {
         sp.edit()
             .putInt("themeMode", s.themeMode).putBoolean("amoled", s.amoled)
             .putBoolean("dynamicColor", s.dynamicColor).putInt("seed", s.seed)
-            .putInt("paletteStyle", s.paletteStyle).putBoolean("wavy", s.wavy)
+            .putInt("paletteStyle", s.paletteStyle).putBoolean("wavy", s.wavy).putInt("seekStyle", s.seekStyle)
             .putBoolean("artColors", s.artColors).putBoolean("hwAccel", s.hwAccel)
             .putInt("seekStep", s.seekStep).putBoolean("resume", s.resume)
             .putBoolean("videoGrid", s.videoGrid).putInt("videoSort", s.videoSort)

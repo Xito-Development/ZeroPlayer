@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
@@ -687,6 +688,14 @@ private fun PageView(o: Open, bottomPad: Dp, onBack: () -> Unit, onMenu: (YtMusi
                         Gap(w = 6.dp)
                     }
                     if (local != null) ExpressiveIconButton(Icons.Rounded.Delete, { MusicLists.delete(local.id); onBack() }, description = I18n.L("Eliminar lista"))
+                    // 2.22 · Acceso directo a esta lista, álbum o artista.
+                    (o as? Open.Remote)?.c?.let { c ->
+                        var pin by remember { mutableStateOf(false) }
+                        ExpressiveIconButton(Icons.Rounded.PushPin, { pin = true }, description = I18n.L("Acceso directo"))
+                        if (pin) dev.xito.player.ui.components.ShortcutSheet(
+                            dev.xito.player.data.Shortcuts.Item("ytm", "${c.kind}|${c.browseId}", title.ifBlank { c.title }, c.subtitle, (thumb as? String) ?: c.thumb),
+                        ) { pin = false }
+                    }
                 }
                 Gap(16.dp)
                 Row(verticalAlignment = Alignment.CenterVertically) {

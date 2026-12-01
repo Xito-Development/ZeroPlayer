@@ -110,10 +110,30 @@ object YtMusic {
         if (url.contains("googleusercontent.com") || url.contains("ggpht.com")) url.replace(Regex("=w\\d+-h\\d+[^&]*$"), "=w544-h544-l90-rj").replace(Regex("=s\\d+[^&]*$"), "=s544")
         else url
 
+    // Palabras que YouTube Music pone delante («Canción • Artista • …») en los idiomas de la app.
     private val labels = setOf(
         "canción", "song", "vídeo", "video", "álbum", "album", "sencillo", "single", "ep", "lista", "playlist", "artista", "artist",
-        "episodio", "episode", "pódcast", "podcast", "perfil", "profile", "música", "music",
+        "episodio", "episode", "pódcast", "podcast", "perfil", "profile", "música", "music", "titre", "chanson", "vidéo", "artiste",
+        "liste de lecture", "épisode", "profil", "titel", "lied", "künstler", "künstlerin", "folge", "brano", "canzone", "profilo",
+        "faixa", "emisora", "station", "audiolibro", "audiobook", "livre audio", "hörbuch", "audiolivro",
     )
+    // Lo que une a varios artistas en un mismo trozo («A, B y C», «A & B», «A x B»…).
+    private val joiners = setOf(",", "&", "y", "and", "e", "et", "und", "x", "con", "with", "feat.", "ft.", "·")
+
+    /** «Artista - Topic» (canales automáticos de YouTube) → «Artista». */
+    private fun cleanName(s: String) = s.trim().removeSuffix(" - Topic").removeSuffix(" – Topic").trim()
+
+    private val statWords = listOf(
+        "visualiza", "view", "reproduc", "play", "vue", "aufruf", "wiedergab", "visualizza", "riproduz", "visualiza", "suscript",
+        "subscri", "abonn", "abonnent", "iscritt", "inscrit", "oyente", "listener", "usuario", "user", "utilisateur", "nutzer", "utent", "ouvinte", "auditeur", "hörer", "ascoltator",
+    )
+
+    /** ¿Es un trozo de estadísticas («1,2 M de visualizaciones», «3 K plays», «2024»…)? */
+    private fun isStat(t: String): Boolean {
+        val s = t.trim().lowercase()
+        if (Regex("^(19|20)\\d{2}$").matches(s)) return true
+        return s.firstOrNull()?.isDigit() == true && statWords.any { s.contains(it) }
+    }
 
     private fun parseDuration(s: String): Long? {
         if (!Regex("^\\d{1,2}(:\\d{2}){1,2}$").matches(s.trim())) return null
@@ -122,27 +142,79 @@ object YtMusic {
 
     private fun videoType(o: JSONObject): String? = find(o, "watchEndpointMusicConfig").firstOrNull()?.optString("musicVideoType")
 
-    /** Artistas, álbum y duración a partir de los trozos de texto de una fila. */
+    /**
+     * Artistas, álbum y duración a partir de los trozos de texto de una fila. YouTube Music los separa con « • »:
+     * «Canción • A, B y C • Álbum • 3:12». Del trozo de los artistas se cogen todos los nombres, también los que no
+     * llevan enlace (antes se perdían: «longleggss y redbull» salía solo como «longleggss»).
+     */
     private fun splitMeta(allRuns: List<JSONObject>): Triple<String, String, Long> {
-        val artists = ArrayList<String>()
+        val segs = ArrayList<MutableList<JSONObject>>().apply { add(ArrayList()) }
+        for (r in allRuns) {
+            val t = r.optString("text")
+            if (t.trim() == "•" || t.trim() == "·" && pageType(r) == null && t.length <= 3) add(segs, ArrayList()) else segs.last() += r
+        }
         var album = ""
         var dur = 0L
-        for (r in allRuns) {
-            val t = r.optString("text").trim()
-            val pt = pageType(r)
+        var artistSeg: List<JSONObject>? = null
+        for (seg in segs) {
+            if (seg.isEmpty()) continue
+            val joined = seg.joinToString("") { it.optString("text") }.trim()
+            val types = seg.mapNotNull { pageType(it) }
             when {
-                pt == "MUSIC_PAGE_TYPE_ARTIST" || pt == "MUSIC_PAGE_TYPE_USER_CHANNEL" -> artists += t
-                pt == "MUSIC_PAGE_TYPE_ALBUM" -> album = t
-                parseDuration(t) != null -> dur = parseDuration(t)!!
+                "MUSIC_PAGE_TYPE_ALBUM" in types -> album = seg.first { pageType(it) == "MUSIC_PAGE_TYPE_ALBUM" }.optString("text").trim()
+                parseDuration(joined) != null -> dur = parseDuration(joined)!!
+                types.any { it == "MUSIC_PAGE_TYPE_ARTIST" || it == "MUSIC_PAGE_TYPE_USER_CHANNEL" } -> if (artistSeg == null || artistSeg.none { pageType(it) != null }) artistSeg = seg
+                artistSeg == null && joined.lowercase() !in labels && !isStat(joined) -> artistSeg = seg
             }
         }
-        if (artists.isEmpty()) {
-            // Sin enlaces: el texto antes del primer "•", sin la palabra "Canción"/"Vídeo".
-            val plain = allRuns.joinToString("") { it.optString("text") }.split(" • ", " · ").map { it.trim() }
-                .filter { it.isNotBlank() && it.lowercase() !in labels && parseDuration(it) == null && !it.contains("visualizaciones") && !it.contains("views") && !it.contains("reproducciones") && !it.contains("plays") }
-            plain.firstOrNull()?.let { artists += it }
+        val names = ArrayList<String>()
+        val seg = artistSeg
+        if (seg != null && seg.none { pageType(it) != null }) names += cleanName(seg.joinToString("") { it.optString("text") })
+        else seg?.forEach { r ->
+            val t = r.optString("text")
+            val ty = pageType(r)
+            if (ty == "MUSIC_PAGE_TYPE_ALBUM") return@forEach
+            if (ty != null) { names += cleanName(t); return@forEach }
+            // Un trozo sin enlace puede ser «, » o « y » (separador) o un nombre (o varios: «A, B»).
+            t.split(Regex("\\s*,\\s*|\\s+&\\s+|\\s+(?:y|and|e|et|und|x|con|with|feat\\.|ft\\.)\\s+"))
+                .map { it.trim() }.filter { it.isNotBlank() && it.lowercase() !in joiners }.forEach { names += cleanName(it) }
         }
-        return Triple(artists.distinct().joinToString(", "), album, dur)
+        return Triple(names.filter { it.isNotBlank() }.distinct().joinToString(", "), album, dur)
+    }
+
+    private fun <T> add(l: MutableList<T>, v: T) { l += v }
+
+    private val junk = Regex(
+        "\\s*[(\\[](?:[^)\\]]*\\b(?:official|oficial|offizielles|officiel|ufficiale|video|vídeo|vidéo|videoclip|clip|audio|lyrics?|letra|paroles|testo|visuali[sz]er|mv|m/v|hd|hq|4k)\\b[^)\\]]*)[)\\]]",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /**
+     * Vídeos musicales subidos como «Artista - Canción (Official Video)»: se separa el artista del título y se quita la
+     * coletilla, sobre todo cuando el canal no es el del artista (Trap Nation, VEVO, discográficas…).
+     */
+    private fun cleanVideo(t: Track, channelOnly: Boolean): Track {
+        var title = junk.replace(t.title, "").trim().ifBlank { t.title }
+        var artists = t.artists
+        val m = Regex("^(.{1,80}?)\\s+[-–—]\\s+(.+)$").find(title)
+        if (m != null) {
+            val (left, right) = m.destructured
+            fun norm(s: String) = s.lowercase().replace(Regex("vevo$|official$|music$|records$"), "").replace(Regex("[^\\p{L}\\p{N}]+"), "")
+            val a = norm(artists); val l = norm(left)
+            if (channelOnly || a.isEmpty() || (l.isNotEmpty() && (a.contains(l) || l.contains(a)))) {
+                artists = if (channelOnly || a.isEmpty() || l.contains(a)) left.trim() else artists
+                title = right.trim()
+            }
+        }
+        artists = artists.removeSuffix("VEVO").trim().ifBlank { t.artists }
+        return if (title == t.title && artists == t.artists) t else t.copy(title = title, artists = artists)
+    }
+
+    /** Pule los datos de un vídeo musical (los de canciones «de verdad» ya vienen bien). */
+    private fun polish(t: Track, runs: List<JSONObject>): Track {
+        if (!t.video) return t
+        val channelOnly = runs.none { pageType(it) == "MUSIC_PAGE_TYPE_ARTIST" }
+        return cleanVideo(t, channelOnly)
     }
 
     private fun parseListItem(r: JSONObject, fallbackThumb: String? = null, fallbackAlbum: String = ""): Any? {
@@ -151,9 +223,11 @@ object YtMusic {
         if (cols.isEmpty()) return null
         val title = text(cols[0]).trim()
         val metaRuns = ArrayList<JSONObject>()
-        cols.drop(1).forEach { c -> runs(c)?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let(metaRuns::add) } }
+        // Cada columna (artistas, álbum, duración) es un trozo aparte: se separan como hace YouTube Music con « • ».
+        val sep = { JSONObject().put("text", " • ") }
+        cols.drop(1).forEach { c -> metaRuns += sep(); runs(c)?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let(metaRuns::add) } }
         r.optJSONArray("fixedColumns")?.let { fx ->
-            for (i in 0 until fx.length()) runs(fx.optJSONObject(i)?.optJSONObject("musicResponsiveListItemFixedColumnRenderer")?.optJSONObject("text"))?.let { a -> for (j in 0 until a.length()) a.optJSONObject(j)?.let(metaRuns::add) }
+            for (i in 0 until fx.length()) { metaRuns += sep(); runs(fx.optJSONObject(i)?.optJSONObject("musicResponsiveListItemFixedColumnRenderer")?.optJSONObject("text"))?.let { a -> for (j in 0 until a.length()) a.optJSONObject(j)?.let(metaRuns::add) } }
         }
         val videoId = r.optJSONObject("playlistItemData")?.optString("videoId")?.takeIf { it.isNotBlank() }
             ?: find(r.optJSONObject("overlay"), "watchEndpoint").firstOrNull()?.optString("videoId")?.takeIf { it.isNotBlank() }
@@ -162,10 +236,10 @@ object YtMusic {
         if (videoId != null) {
             val (artists, album, dur) = splitMeta(metaRuns)
             val vt = videoType(r)
-            return Track(videoId, title, artists, album.ifBlank { fallbackAlbum }, dur, thumb, video = vt != null && vt != "MUSIC_VIDEO_TYPE_ATV")
+            return polish(Track(videoId, title, artists, album.ifBlank { fallbackAlbum }, dur, thumb, video = vt != null && vt != "MUSIC_VIDEO_TYPE_ATV"), metaRuns)
         }
         val be = r.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint") ?: return null
-        return collectionOf(be, title, metaRuns.joinToString("") { it.optString("text") }, thumb)
+        return collectionOf(be, title, metaRuns.joinToString("") { it.optString("text") }.split("•").map { it.trim() }.filter { it.isNotBlank() }.joinToString(" • "), thumb)
     }
 
     private fun collectionOf(be: JSONObject, title: String, subtitle: String, thumb: String?): Collection? {
@@ -191,7 +265,7 @@ object YtMusic {
         nav?.optJSONObject("watchEndpoint")?.optString("videoId")?.takeIf { it.isNotBlank() }?.let { id ->
             val (artists, album, dur) = splitMeta(sub)
             val vt = videoType(r)
-            return Track(id, title, artists, album, dur, thumb, video = vt != null && vt != "MUSIC_VIDEO_TYPE_ATV")
+            return polish(Track(id, title, artists, album, dur, thumb, video = vt != null && vt != "MUSIC_VIDEO_TYPE_ATV"), sub)
         }
         val be = nav?.optJSONObject("browseEndpoint") ?: return null
         return collectionOf(be, title, sub.joinToString("") { it.optString("text") }, thumb)
@@ -203,7 +277,7 @@ object YtMusic {
         val (artists, album, _) = splitMeta(by)
         val dur = parseDuration(text(r.optJSONObject("lengthText"))) ?: 0
         val vt = videoType(r)
-        return Track(id, text(r.optJSONObject("title")).trim(), artists, album, dur, bestThumb(r), video = vt != null && vt != "MUSIC_VIDEO_TYPE_ATV")
+        return polish(Track(id, text(r.optJSONObject("title")).trim(), artists, album, dur, bestThumb(r), video = vt != null && vt != "MUSIC_VIDEO_TYPE_ATV"), by)
     }
 
     /** Episodio de pódcast (fila de varias líneas). */
@@ -371,7 +445,11 @@ object YtMusic {
             token = nextToken(o)
             pages++
         }
-        Page(title, subtitle, thumb, tracks.distinctBy { it.id })
+        // En los álbumes las filas no suelen traer el artista: se pone el del disco.
+        val albumArtist = if (id.startsWith("MPRE")) (header?.optJSONObject("straplineTextOne")?.let { h -> splitMeta(ArrayList<JSONObject>().also { l -> runs(h)?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let(l::add) } }).first }.orEmpty()
+            .ifBlank { splitMeta(ArrayList<JSONObject>().also { l -> runs(header?.optJSONObject("subtitle"))?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let(l::add) } }).first }) else ""
+        val fixed = if (albumArtist.isBlank()) tracks else tracks.map { if (it.artists.isBlank()) it.copy(artists = albumArtist) else it }
+        Page(title, subtitle, thumb, fixed.distinctBy { it.id })
     }
 
     /** Artista: sus canciones más escuchadas y sus discos. */

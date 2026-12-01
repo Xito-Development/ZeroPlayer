@@ -108,6 +108,28 @@ fun rememberWide(): Boolean {
     }
 }
 
+/** Secciones en las que se puede abrir la app (Ajustes → Al abrir la app, valores 4…7). */
+private val startSections = listOf(Sub.Music, Sub.YouTube, Sub.Tv, Sub.Files)
+
+/** Vuelve a montar una colección del móvil (carpeta, álbum, artista, lista) a partir de su acceso directo. */
+private fun localDetail(sc: dev.xito.player.data.Shortcuts.Item): Detail? {
+    val parts = sc.target.split('|')
+    val type = parts.getOrNull(0) ?: return null
+    val key = parts.getOrNull(1) ?: return null
+    val audios = dev.xito.player.data.MediaRepo.audios.value
+    return when (type) {
+        "folder" -> {
+            val video = parts.getOrNull(2) == "v"
+            val items = (if (video) dev.xito.player.data.MediaRepo.videos.value else audios).filter { it.folderPath == key }
+            if (items.isEmpty()) null else Detail(sc.label, key, items, video, folder = key)
+        }
+        "album" -> audios.filter { it.album == key }.takeIf { it.isNotEmpty() }?.let { Detail(sc.label, sc.sub.ifBlank { I18n.L("Álbum") }, it, false, art = it.first().art) }
+        "artist" -> audios.filter { it.artist == key }.takeIf { it.isNotEmpty() }?.let { Detail(sc.label, I18n.L("Artista"), it, false, art = it.first().art) }
+        "playlist" -> Detail(sc.label, sc.sub.ifBlank { I18n.L("Lista") }, emptyList(), false, playlist = key)
+        else -> null
+    }
+}
+
 /** Pantallas que se abren por encima de las pestañas. */
 sealed interface Sub {
     data class Collection(val detail: Detail) : Sub
@@ -140,8 +162,10 @@ fun HomeScreen(
 ) {
     // Al abrir: la pestaña elegida en Ajustes o, por defecto, la sección donde lo dejaste.
     val startTab = Prefs.settings.value.startTab
-    var tab by rememberSaveable { mutableIntStateOf(if (initialTab != 0) initialTab else if (startTab == 3) (Prefs.getString("lastTab")?.toIntOrNull() ?: 0).coerceIn(0, 3) else startTab) }
-    var sub by remember { mutableStateOf<Sub?>(if (initialTab == 0 && startTab == 3) Sub.fromName(Prefs.getString("lastSub")) else null) }
+    // 2.22 · También se puede abrir directamente en una sección (YouTube Music, YouTube, TV, Almacenamiento).
+    val startSub = startSections.getOrNull(startTab - 4)
+    var tab by rememberSaveable { mutableIntStateOf(if (initialTab != 0) initialTab else if (startTab == 3) (Prefs.getString("lastTab")?.toIntOrNull() ?: 0).coerceIn(0, 3) else if (startSub != null) 2 else startTab.coerceIn(0, 3)) }
+    var sub by remember { mutableStateOf<Sub?>(if (initialTab != 0) null else if (startTab == 3) Sub.fromName(Prefs.getString("lastSub")) else startSub) }
     // 2.19 · «Donde lo dejaste»: se guarda solo al ir HACIA un sitio (tocar una pestaña, abrir una sección). Antes
     // también al ir hacia atrás para salir, y como Atrás pasa por la pestaña de Vídeos, siempre se abría ahí.
     fun savePlace() { Prefs.putString("lastTab", tab.toString()); Prefs.putString("lastSub", sub?.name.orEmpty()) }
@@ -172,7 +196,31 @@ fun HomeScreen(
     LaunchedEffect(navChannel) { if (navChannel != null) { sub = Sub.YouTube; navScope.launch { progress.animateTo(0f, spring(0.9f, 380f)) } } }
     // Atrás desde otra pestaña vuelve a la de inicio antes de salir de la app. Va primero para
     // que las pantallas de dentro (una sección de Ajustes, el reproductor abierto…) tengan prioridad.
-    val homeTab = Prefs.settings.collectAsState().value.startTab.let { if (it == 3) 0 else it }
+    val homeTab = Prefs.settings.collectAsState().value.startTab.let { if (it == 3) 0 else if (it >= 4) 2 else it }
+    // Accesos directos (pantalla de inicio del móvil, atajos del icono o los de Explorar).
+    val shortcut by dev.xito.player.data.Shortcuts.request.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(shortcut) {
+        val sc = shortcut ?: return@LaunchedEffect
+        dev.xito.player.data.Shortcuts.request.value = null
+        navScope.launch { progress.animateTo(0f, spring(0.9f, 380f)) }
+        when (sc.kind) {
+            "sec" -> when (sc.target) {
+                "videos" -> { tab = 0; sub = null }
+                "music" -> { tab = 1; sub = null }
+                "explore" -> { tab = 2; sub = null }
+                else -> Sub.fromName(if (sc.target == "ytmusic") "ytmusic" else sc.target)?.let { sub = it }
+            }
+            "ytm" -> {
+                val kind = runCatching { dev.xito.player.features.YtMusic.Kind.valueOf(sc.target.substringBefore('|')) }.getOrDefault(dev.xito.player.features.YtMusic.Kind.PLAYLIST)
+                dev.xito.player.features.YtNav.openMusic(dev.xito.player.features.YtMusic.Collection(sc.target.substringAfter('|'), sc.label, sc.sub, sc.thumb, kind))
+            }
+            "local" -> {
+                if (!dev.xito.player.data.MediaRepo.loadedOnce.value) runCatching { dev.xito.player.data.MediaRepo.refresh(context) }
+                localDetail(sc)?.let { sub = Sub.Collection(it) } ?: Player.notices.tryEmit(I18n.L("Ya no está en el móvil"))
+            }
+        }
+    }
     BackHandler(enabled = sub == null && tab != homeTab && progress.targetValue < 0.5f) { tab = homeTab }
 
     val wide = rememberWide()

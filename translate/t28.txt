@@ -1,0 +1,35 @@
+Acceso directo|Shortcut|Atalho|Raccourci|Verknüpfung|Scorciatoia
+Arriba del todo, dentro de ZeroPlayer|At the very top, inside ZeroPlayer|No topo, dentro do ZeroPlayer|Tout en haut, dans ZeroPlayer|Ganz oben, in ZeroPlayer|In cima, dentro ZeroPlayer
+Añadido a Explorar|Added to Explore|Adicionado a Explorar|Ajouté à Explorer|Zu Entdecken hinzugefügt|Aggiunto a Esplora
+Añadir acceso directo|Add shortcut|Adicionar atalho|Ajouter un raccourci|Verknüpfung hinzufügen|Aggiungi scorciatoia
+Cómo se mueve la barra de progreso mientras suena. Latido, Barras y Osciloscopio siguen el ritmo de la música (usan el permiso del micrófono solo para escuchar lo que suena; no se graba nada)|How the progress bar moves while playing. Pulse, Bars and Oscilloscope follow the beat of the music (they use the microphone permission only to listen to what is playing; nothing is recorded)|Como a barra de progresso se move enquanto toca. Pulsação, Barras e Osciloscópio seguem o ritmo da música (usam a permissão do microfone só para ouvir o que está a tocar; nada é gravado)|Comment la barre de progression bouge pendant la lecture. Pulsation, Barres et Oscilloscope suivent le rythme de la musique (ils utilisent l'autorisation du micro uniquement pour écouter ce qui joue ; rien n'est enregistré)|Wie sich die Fortschrittsleiste beim Abspielen bewegt. Puls, Balken und Oszilloskop folgen dem Takt der Musik (sie nutzen die Mikrofonberechtigung nur, um zu hören, was läuft; es wird nichts aufgenommen)|Come si muove la barra di avanzamento durante la riproduzione. Battito, Barre e Oscilloscopio seguono il ritmo della musica (usano il permesso del microfono solo per ascoltare ciò che suona; non viene registrato nulla)
+Elige una sección. También puedes crear accesos a listas, álbumes, artistas y carpetas con el botón de chincheta de cada una.|Choose a section. You can also create shortcuts to playlists, albums, artists and folders with the pin button on each one.|Escolhe uma secção. Também podes criar atalhos para listas, álbuns, artistas e pastas com o botão de pionés de cada uma.|Choisis une section. Tu peux aussi créer des raccourcis vers des playlists, albums, artistes et dossiers avec le bouton punaise de chacun.|Wähle einen Bereich. Mit der Pinnnadel-Taste kannst du auch Verknüpfungen zu Playlists, Alben, Künstlern und Ordnern erstellen.|Scegli una sezione. Puoi anche creare scorciatoie a playlist, album, artisti e cartelle con il pulsante puntina di ognuno.
+En Explorar|In Explore|Em Explorar|Dans Explorer|In Entdecken|In Esplora
+En la pantalla de inicio del móvil|On the phone's home screen|No ecrã inicial do telemóvel|Sur l'écran d'accueil du téléphone|Auf dem Startbildschirm des Handys|Nella schermata Home del telefono
+Estilo de la barra|Progress bar style|Estilo da barra|Style de la barre|Stil der Leiste|Stile della barra
+La pantalla que sale nada más abrir ZeroPlayer|The screen you see as soon as you open ZeroPlayer|O ecrã que aparece ao abrir o ZeroPlayer|L'écran qui s'affiche dès l'ouverture de ZeroPlayer|Der Bildschirm, der beim Öffnen von ZeroPlayer erscheint|La schermata che appare appena apri ZeroPlayer
+Mover a la derecha|Move right|Mover para a direita|Déplacer à droite|Nach rechts verschieben|Sposta a destra
+Mover a la izquierda|Move left|Mover para a esquerda|Déplacer à gauche|Nach links verschieben|Sposta a sinistra
+Quitar de Explorar|Remove from Explore|Remover de Explorar|Retirer d'Explorer|Aus Entdecken entfernen|Rimuovi da Esplora
+Tu pantalla de inicio no permite añadir accesos directos|Your home screen doesn't allow adding shortcuts|O teu ecrã inicial não permite adicionar atalhos|Ton écran d'accueil ne permet pas d'ajouter des raccourcis|Dein Startbildschirm erlaubt keine Verknüpfungen|La tua schermata Home non permette di aggiungere scorciatoie
+Un icono que lo abre directamente|An icon that opens it directly|Um ícone que o abre diretamente|Une icône qui l'ouvre directement|Ein Symbol, das es direkt öffnet|Un'icona che lo apre direttamente
+Ya no está en el móvil|It's no longer on the phone|Já não está no telemóvel|Ce n'est plus sur le téléphone|Ist nicht mehr auf dem Handy|Non è più sul telefono
+Lisa|Flat|Lisa|Lisse|Glatt|Liscia
+Ondas|Waves|Ondas|Vagues|Wellen|Onde
+Latido|Pulse|Pulsação|Pulsation|Puls|Battito
+Barras|Bars|Barras|Barres|Balken|Barre
+Osciloscopio|Oscilloscope|Osciloscópio|Oscilloscope|Oszilloskop|Oscilloscopio
+Puntos|Dots|Pontos|Points|Punkte|Punti
+Donde lo dejaste|Where you left off|Onde paraste|Là où tu t'étais arrêté|Wo du aufgehört hast|Dove avevi lasciato
+TV y radio|TV and radio|TV e rádio|TV et radio|TV und Radio|TV e radio
+Almacenamiento|Storage|Armazenamento|Stockage|Speicher|Archiviazione
+Añadir|Add|Adicionar|Ajouter|Hinzufügen|Aggiungi
+Vídeos|Videos|Vídeos|Vidéos|Videos|Video
+Música|Music|Música|Musique|Musik|Musica
+Explorar|Explore|Explorar|Explorer|Entdecken|Esplora
+YouTube Music|YouTube Music|YouTube Music|YouTube Music|YouTube Music|YouTube Music
+YouTube|YouTube|YouTube|YouTube|YouTube|YouTube
+Enviar archivos|Send files|Enviar ficheiros|Envoyer des fichiers|Dateien senden|Invia file
+Red local|Local network|Rede local|Réseau local|Lokales Netzwerk|Rete locale
+TV y radio en directo|Live TV and radio|TV e rádio em direto|TV et radio en direct|Live-TV und Radio|TV e radio in diretta
+Mar|Sea|Mar|Mer|Meer|Mare

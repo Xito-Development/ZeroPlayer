@@ -185,3 +185,15 @@ Cancelar|Cancelar|Annuler|Abbrechen|Annulla
 Acepta este navegador en tu móvil ({0}). Te ha llegado un aviso de ZeroPlayer.|Aceita este navegador no teu telemóvel ({0}). O ZeroPlayer enviou-te um aviso.|Accepte ce navigateur sur ton téléphone ({0}). ZeroPlayer t’a envoyé une notification.|Akzeptiere diesen Browser auf deinem Handy ({0}). ZeroPlayer hat dir eine Benachrichtigung geschickt.|Accetta questo browser sul tuo telefono ({0}). ZeroPlayer ti ha inviato un avviso.
 El móvil no ha aceptado este navegador|O telemóvel não aceitou este navegador|Le téléphone n’a pas accepté ce navigateur|Das Handy hat diesen Browser nicht akzeptiert|Il telefono non ha accettato questo browser
 Se acabó el tiempo para aceptar. Inténtalo otra vez|O tempo para aceitar acabou. Tenta outra vez|Le délai pour accepter est écoulé. Réessaie|Die Zeit zum Akzeptieren ist abgelaufen. Versuch es noch einmal|Il tempo per accettare è scaduto. Riprova
+Me gusta|Gosto|J'aime|Gefällt mir|Mi piace
+Abrir en YouTube Music|Abrir no YouTube Music|Ouvrir dans YouTube Music|In YouTube Music öffnen|Apri in YouTube Music
+Estilo de la barra|Estilo da barra|Style de la barre|Stil der Leiste|Stile della barra
+Anterior|Anterior|Précédent|Zurück|Precedente
+Repetir|Repetir|Répéter|Wiederholen|Ripeti
+Lisa|Lisa|Lisse|Glatt|Liscia
+Ondas|Ondas|Vagues|Wellen|Onde
+Latido|Pulsação|Pulsation|Puls|Battito
+Barras|Barras|Barres|Balken|Barre
+Puntos|Pontos|Points|Punkte|Punti
+Barra: |Barra: |Barre : |Leiste: |Barra: 
+Mar|Mar|Mer|Meer|Mare

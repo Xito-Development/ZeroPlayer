@@ -1,5 +1,43 @@
 [
  {
+  "version": "2.22.0",
+  "date": "2026-12-01",
+  "title": {
+   "es": "Barras de progreso nuevas, accesos directos y nombres bien puestos",
+   "en": "New progress bars, shortcuts and properly named songs"
+  },
+  "items": [
+   {
+    "es": "Elige cómo es la barra de reproducción: Lisa, Ondas, Mar (olas de mar como en One UI), Latido, Barras, Osciloscopio o Puntos. Latido, Barras y Osciloscopio siguen la música: el latido detecta cada golpe de bombo y salta, brilla y suelta un aro (Ajustes › Apariencia).",
+    "en": "Choose your progress bar: Flat, Waves, Sea (ocean waves like One UI), Pulse, Bars, Oscilloscope or Dots. Pulse, Bars and Oscilloscope follow the music: Pulse detects every kick drum and jumps, glows and sends out a ring (Settings › Appearance)."
+   },
+   {
+    "es": "Accesos directos: pon en la pantalla de inicio del móvil (o arriba en Explorar) YouTube Music, la TV, una lista, un álbum, un artista o una carpeta. Botón de la chincheta en cada uno.",
+    "en": "Shortcuts: put YouTube Music, TV, a playlist, an album, an artist or a folder on your phone's home screen (or at the top of Explore). Pin button on each one."
+   },
+   {
+    "es": "Mantén pulsado el icono de ZeroPlayer para ir directo a YouTube Music, YouTube, la TV o «¿Qué suena?».",
+    "en": "Long-press the ZeroPlayer icon to jump straight to YouTube Music, YouTube, TV or “What's playing?”."
+   },
+   {
+    "es": "Elige la pantalla al abrir la app: también YouTube Music, YouTube, TV y radio o Almacenamiento, además de «Donde lo dejaste».",
+    "en": "Choose the screen the app opens on: now also YouTube Music, YouTube, TV and radio or Storage, as well as “Where you left off”."
+   },
+   {
+    "es": "YouTube Music: ya salen todos los artistas de una canción, el artista en las canciones de los álbumes y los vídeos sin «(Official Video)» ni el nombre del canal en lugar del artista.",
+    "en": "YouTube Music: all the artists of a song now show up, album songs show their artist, and videos no longer show “(Official Video)” or the channel name instead of the artist."
+   },
+   {
+    "es": "Web Player más bonito: barra con estilos, títulos largos que se deslizan, la canción que suena marcada con barritas animadas y botones traducidos.",
+    "en": "Nicer Web Player: styled progress bar, long titles that scroll, the playing song marked with animated bars, and translated buttons."
+   },
+   {
+    "es": "Windows: también puedes elegir el estilo de la barra (con Mar y Latido).",
+    "en": "Windows: you can also choose the progress bar style (including Sea and Pulse)."
+   }
+  ]
+ },
+ {
   "version": "2.21.0",
   "date": "2026-12-01",
   "title": {

@@ -130,6 +130,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -174,6 +176,8 @@ fun ExploreTab(bottomPad: Dp, onOpenFile: () -> Unit, onOpenUrl: (String) -> Uni
     val downloads by dev.xito.player.features.Resolver.downloads.collectAsState()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomPad)) {
         item { ScreenHeader(I18n.L("Explorar"), Modifier.padding(horizontal = 16.dp)) }
+        // 2.22 · Tus accesos directos (secciones, listas, álbumes, artistas, carpetas).
+        item { dev.xito.player.ui.components.ShortcutRow(Modifier.padding(bottom = 8.dp)) }
         item {
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ActionCard(Icons.Rounded.FolderOpen, I18n.L("Abrir archivo"), I18n.L("Vídeo o audio de cualquier app o carpeta"), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, Modifier.weight(1f), onOpenFile)
@@ -568,9 +572,18 @@ private fun SettingsPage(sec: Section, bottomPad: Dp, showBack: Boolean = true, 
                         if (s.liquidGlass) SwitchItem(I18n.L("Brillo que sigue al móvil"), I18n.L("El reflejo del cristal se mueve un poco al inclinar el teléfono"), s.glassTilt) { v -> Prefs.update { it.copy(glassTilt = v) } }
                         ChoiceItem(I18n.L("Fondo del reproductor"), null, listOf(I18n.L("Degradado"), I18n.L("Carátula viva")), s.playerBg) { v -> Prefs.update { it.copy(playerBg = v) } }
                         SwitchItem(I18n.L("Colores vivos"), I18n.L("Tonos más intensos y botones que resaltan más"), s.vivid) { v -> Prefs.update { it.copy(vivid = v) } }
-                        SwitchItem(I18n.L("Barra ondulada"), I18n.L("La barra de progreso ondula mientras suena"), s.wavy) { v -> Prefs.update { it.copy(wavy = v) } }
+                        SeekStylePicker(s.seekStyle)
                         SwitchItem(I18n.L("Colores de la carátula"), I18n.L("El reproductor de música toma los colores del disco"), s.artColors) { v -> Prefs.update { it.copy(artColors = v) } }
-                        ChoiceItem(I18n.L("Al abrir la app"), null, listOf(I18n.L("Vídeos"), I18n.L("Música"), I18n.L("Explorar"), I18n.L("Donde lo dejaste")), s.startTab) { v -> Prefs.update { it.copy(startTab = v) } }
+                        GroupItem(modifier = Modifier.settingFocus("Al abrir la app")) {
+                            Text(I18n.L("Al abrir la app"), style = MaterialTheme.typography.titleSmall)
+                            Text(I18n.L("La pantalla que sale nada más abrir ZeroPlayer"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Gap(10.dp)
+                            // Mismo orden que los valores guardados: 0 vídeos · 1 música · 2 explorar · 3 donde lo dejaste · 4… secciones.
+                            val starts = listOf(3 to "Donde lo dejaste", 0 to "Vídeos", 1 to "Música", 2 to "Explorar", 4 to "YouTube Music", 5 to "YouTube", 6 to "TV y radio", 7 to "Almacenamiento")
+                            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                starts.forEach { (v, name) -> FilterChip(selected = s.startTab == v, onClick = { Prefs.update { it.copy(startTab = v) } }, label = { Text(I18n.L(name)) }) }
+                            }
+                        }
                     }
                     Section.VIDEO -> {
                         ChoiceItem(I18n.L("Al salir del vídeo"), I18n.L("Qué pasa si vas al inicio o cambias de app mientras se reproduce"), listOf(I18n.L("Flotante"), I18n.L("Solo sonido"), I18n.L("Pausar")), s.onLeave) { v -> Prefs.update { it.copy(onLeave = v) } }
@@ -892,6 +905,39 @@ private fun UpdateItem(auto: Boolean) {
     if (Updater.configured) {
         SwitchItem(I18n.L("Buscar al abrir la app"), I18n.L("Avisa cuando haya una versión nueva"), auto) { v -> Prefs.update { it.copy(autoUpdate = v) } }
         val s by Prefs.settings.collectAsState()
+    }
+}
+
+/** Estilo de la barra de progreso, con una muestra animada de cada uno. */
+@Composable
+private fun SeekStylePicker(selected: Int) {
+    val context = LocalContext.current
+    var pending by remember { mutableStateOf(-1) }
+    val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ -> if (pending >= 0) Prefs.update { it.copy(seekStyle = pending, wavy = pending != 0) }; pending = -1 }
+    GroupItem(modifier = Modifier.settingFocus("Estilo de la barra")) {
+        Text(I18n.L("Estilo de la barra"), style = MaterialTheme.typography.titleSmall)
+        Text(I18n.L("Cómo se mueve la barra de progreso mientras suena. Latido, Barras y Osciloscopio siguen el ritmo de la música (usan el permiso del micrófono solo para escuchar lo que suena; no se graba nada)"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Gap(12.dp)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            dev.xito.player.ui.components.SeekStyleNames.forEachIndexed { i, name ->
+                val on = i == selected
+                Column(
+                    Modifier.width(116.dp).clip(RoundedCornerShape(16.dp))
+                        .background(if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .border(2.dp, if (on) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(16.dp))
+                        .clickable {
+                            val needMic = dev.xito.player.ui.components.seekStyleNeedsAudio(i) &&
+                                ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+                            if (needMic) { pending = i; mic.launch(Manifest.permission.RECORD_AUDIO) } else Prefs.update { it.copy(seekStyle = i, wavy = i != 0) }
+                        }
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                ) {
+                    dev.xito.player.ui.components.SeekStylePreview(i, Modifier.fillMaxWidth())
+                    Gap(8.dp)
+                    Text(I18n.L(name), style = MaterialTheme.typography.labelLarge, color = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+                }
+            }
+        }
     }
 }
 

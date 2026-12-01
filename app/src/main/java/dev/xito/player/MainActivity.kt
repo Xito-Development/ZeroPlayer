@@ -236,6 +236,7 @@ class MainActivity : ComponentActivity() {
         }
         if (savedInstanceState == null) handleIntent(intent)
         dev.xito.player.features.Notifier.schedule(this)
+        dev.xito.player.data.Shortcuts.publishAppShortcuts(this)
         followVoiceBrightness()
     }
 
@@ -285,6 +286,8 @@ class MainActivity : ComponentActivity() {
 
     /** Archivos o enlaces abiertos desde otra app ("Abrir con…"). */
     private fun handleIntent(intent: Intent?) {
+        // Acceso directo de la pantalla de inicio (o de los atajos del icono).
+        dev.xito.player.data.Shortcuts.from(intent)?.let { dev.xito.player.data.Shortcuts.request.value = it; return }
         // Toque en una notificación de ZeroPlayer.
         when (intent?.getStringExtra("zp.open")) {
             "update" -> { lifecycleScope.launch { if (Updater.state.value !is Updater.State.Ready) Updater.check(manual = true, context = this@MainActivity) } }

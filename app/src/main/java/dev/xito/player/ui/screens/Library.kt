@@ -46,6 +46,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
@@ -691,6 +692,22 @@ fun CollectionScreen(detail: Detail, bottomPad: Dp, onBack: () -> Unit) {
                         ExpressiveIconButton(if (searching) Icons.Rounded.Close else Icons.Rounded.Search, { searching = !searching; if (!searching) query = "" }, selected = searching, description = I18n.L("Buscar"))
                         Gap(w = 8.dp)
                         ExpressiveIconButton(Icons.AutoMirrored.Rounded.Sort, { sorting = true }, selected = sortMode != 0, description = I18n.L("Ordenar"))
+                    }
+                    // 2.22 · Acceso directo a esta carpeta, álbum, artista o lista.
+                    var pin by remember { mutableStateOf(false) }
+                    val pinItem = remember(detail) {
+                        val target = when {
+                            detail.folder != null -> "folder|${detail.folder}|${if (detail.isVideo) "v" else "a"}"
+                            detail.playlist != null -> if (detail.playlist == Library.HISTORY) null else "playlist|${detail.playlist}"
+                            detail.subtitle == I18n.L("Artista") -> detail.items.firstOrNull()?.artist?.let { "artist|$it" }
+                            else -> detail.items.firstOrNull()?.album?.takeIf { it.isNotBlank() }?.let { "album|$it" }
+                        }
+                        target?.let { dev.xito.player.data.Shortcuts.Item("local", it, detail.title, detail.subtitle.takeIf { detail.folder == null }.orEmpty()) }
+                    }
+                    if (pinItem != null) {
+                        ExpressiveIconButton(Icons.Rounded.PushPin, { pin = true }, description = I18n.L("Acceso directo"))
+                        Gap(w = 8.dp)
+                        if (pin) dev.xito.player.ui.components.ShortcutSheet(pinItem, detail.art ?: detail.items.firstOrNull()?.art) { pin = false }
                     }
                     if (userPlaylist || (detail.playlist == Library.HISTORY && items.isNotEmpty())) {
                         ExpressiveIconButton(Icons.Rounded.Delete, { confirm = true }, description = if (userPlaylist) I18n.L("Eliminar lista") else I18n.L("Borrar historial"))

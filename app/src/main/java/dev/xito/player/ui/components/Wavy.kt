@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -85,9 +87,209 @@ private fun DrawScope.drawWave(
     drawPath(path, color, style = Stroke(width = stroke, cap = StrokeCap.Round))
 }
 
+/** Estilos de la barra de progreso (Ajustes → Apariencia). Los de [needsAudio] siguen la música que suena. */
+val SeekStyleNames = listOf("Lisa", "Ondas", "Latido", "Barras", "Osciloscopio", "Puntos", "Mar")
+fun seekStyleNeedsAudio(style: Int) = style in 2..4
+
+/** Golpes de la música: [beat] 0‥1 (−1 si no se escucha el audio) y cuándo fueron los últimos golpes (ns). */
+@androidx.compose.runtime.Stable
+private class AudioPulse {
+    var beat by mutableFloatStateOf(-1f)
+    var frame by androidx.compose.runtime.mutableLongStateOf(0L)
+    val kicks = LongArray(3)
+    /** Segundos desde el golpe [i] (0 = el último), o −1 si no hay. */
+    fun kickAge(i: Int): Float = if (kicks[i] == 0L) -1f else (frame - kicks[i]) / 1e9f
+}
+
 /**
- * Barra de progreso ondulada estilo Material 3 Expressive: la parte reproducida ondula
- * mientras suena y se aplana al pausar o al arrastrar.
+ * Escucha lo que suena (solo mientras [on] y con permiso) y detecta los golpes de graves: cuando la energía sube de
+ * golpe por encima de su media reciente es un «bombo». Así el latido va al ritmo de cada canción, no a un nivel fijo.
+ */
+@Composable
+private fun rememberAudioPulse(on: Boolean): Triple<AudioPulse, () -> FloatArray, () -> FloatArray> {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val allowed = remember(on) {
+        androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+    val live = on && allowed
+    androidx.compose.runtime.DisposableEffect(live) {
+        if (live) dev.xito.player.features.AudioViz.acquire()
+        onDispose { if (live) dev.xito.player.features.AudioViz.release() }
+    }
+    val bands by dev.xito.player.features.AudioViz.bands.collectAsState()
+    val wave by dev.xito.player.features.AudioViz.wave.collectAsState()
+    val pulse = remember { AudioPulse() }
+    LaunchedEffect(live) {
+        if (!live) { pulse.beat = -1f; pulse.kicks.fill(0L); return@LaunchedEffect }
+        var last = withFrameNanos { it }
+        var avg = 0.3f; var prev = 0f; var env = 0f
+        while (true) {
+            val now = withFrameNanos { it }
+            val dt = ((now - last) / 1e9f).coerceIn(0f, 0.1f); last = now
+            val b = dev.xito.player.features.AudioViz.bands.value
+            val w = floatArrayOf(1.3f, 1.3f, 1.1f, 1f, 0.8f, 0.6f)
+            var lvl = 0f; var ws = 0f
+            for (i in 0 until min(w.size, b.size)) { lvl += b[i] * w[i]; ws += w[i] }
+            if (ws > 0f) lvl /= ws
+            avg += (lvl - avg) * min(1f, dt * 1.4f)
+            val rise = lvl - prev; prev = lvl
+            if (lvl > avg * 1.16f + 0.025f && rise > 0.012f && now - pulse.kicks[0] > 180_000_000L) {
+                env = 1f
+                pulse.kicks[2] = pulse.kicks[1]; pulse.kicks[1] = pulse.kicks[0]; pulse.kicks[0] = now
+            }
+            env *= kotlin.math.exp(-dt * 6.5f)
+            val body = ((lvl - avg * 0.8f) / 0.3f).coerceIn(0f, 1f)
+            pulse.beat = kotlin.math.max(env, body * 0.35f)
+            pulse.frame = now
+        }
+    }
+    return Triple(pulse, { bands }, { wave })
+}
+
+/** Sin escuchar el audio: golpes simulados (dos por vuelta de la fase, unos 96 por minuto), con subida seca y caída. */
+private fun simKick(phase: Float): Pair<Float, Float> {
+    val beats = phase / TWO_PI * 2f
+    val since = (beats - kotlin.math.floor(beats)) * 0.625f // segundos desde el último golpe
+    return kotlin.math.exp(-since * 7f) to since
+}
+
+/** Aros que salen del mango con cada golpe (como una gota). */
+private fun DrawScope.drawRipples(center: Offset, color: Color, ages: List<Float>, maxR: Float, base: Float) {
+    for (a in ages) {
+        if (a < 0f || a > 0.7f) continue
+        val t = a / 0.7f
+        drawCircle(color.copy(alpha = 0.55f * (1f - t) * (1f - t)), base + (maxR - base) * (1f - (1f - t) * (1f - t)), center, style = Stroke(width = 2.dp.toPx() * (1f - t * 0.6f)))
+    }
+}
+
+/**
+ * Mar (estilo One UI): la parte reproducida es agua con dos capas de olas que se mueven a distinta velocidad; lo que
+ * falta, el mismo mar muy suave. [h] es el grosor de la franja.
+ */
+private fun DrawScope.drawSea(x0: Float, ax: Float, bx: Float, x1: Float, cy: Float, h: Float, active: Color, inactive: Color, amp: Float, wavelength: Float, phase: Float) {
+    fun water(from: Float, to: Float, color: Color, a: Float, wl: Float, ph: Float, lift: Float, brush: androidx.compose.ui.graphics.Brush? = null) {
+        if (to - from < 1f) return
+        val top = cy - h / 2 + lift
+        val bottom = cy + h / 2
+        val path = Path()
+        path.moveTo(from, bottom)
+        var x = from
+        while (x <= to) {
+            path.lineTo(x, top + a * (0.5f + 0.5f * sin((x - x0) / wl * TWO_PI - ph)))
+            x += 2f
+        }
+        path.lineTo(to, top + a * (0.5f + 0.5f * sin((to - x0) / wl * TWO_PI - ph)))
+        path.lineTo(to, bottom)
+        path.close()
+        val clip = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(from, cy - h / 2 - a, to, bottom, CornerRadius(h / 2))) }
+        clipPath(clip) {
+            if (brush != null) drawPath(path, brush) else drawPath(path, color)
+        }
+    }
+    val a = h * 0.75f * amp
+    // Lo que falta: mar en calma, apenas se mueve.
+    water(bx, x1, inactive, a * 0.35f, wavelength * 1.4f, phase * 0.5f, a * 0.2f)
+    // Lo reproducido: ola de fondo (más clara y lenta) y ola de delante, con brillo arriba.
+    water(x0, ax, active.copy(alpha = 0.45f), a, wavelength * 1.35f, -phase * 0.75f + 1.9f, -a * 0.15f)
+    val brush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(lerpWhite(active, 0.35f), active), startY = cy - h / 2 - a, endY = cy + h / 2)
+    water(x0, ax, active, a * 0.85f, wavelength, phase, a * 0.25f, brush)
+}
+
+private fun lerpWhite(c: Color, t: Float) = Color(c.red + (1f - c.red) * t, c.green + (1f - c.green) * t, c.blue + (1f - c.blue) * t, c.alpha)
+
+/** Alturas fijas de las barras (cada canción tiene su «dibujo», como en SoundCloud). */
+private fun barProfile(seed: Int, n: Int): FloatArray {
+    val r = java.util.Random(seed.toLong() * 31 + 7)
+    val out = FloatArray(n)
+    var v = 0.5f
+    for (i in 0 until n) { v = (v * 0.45f + r.nextFloat() * 0.55f).coerceIn(0.08f, 1f); out[i] = (0.12f + 0.88f * v * v * 1.3f).coerceAtMost(1f) }
+    return out
+}
+
+/**
+ * Dibuja la pista en el estilo elegido: la parte ya reproducida (de [x0] a [ax]) con [active] y la que falta (de [bx]
+ * a [x1]) con [inactive].
+ */
+private fun DrawScope.drawSeekTrack(
+    style: Int, x0: Float, ax: Float, bx: Float, x1: Float, cy: Float, active: Color, inactive: Color, stroke: Float,
+    amp: Float, ampMax: Float, wavelength: Float, phase: Float, beat: Float, bands: FloatArray, wave: FloatArray, seed: Int, playedX: Float,
+    kicks: List<Float> = emptyList(),
+) {
+    fun inactiveLine() { if (bx < x1) drawLine(inactive, Offset(bx, cy), Offset(x1, cy), stroke, StrokeCap.Round) }
+    when (style) {
+        0 -> { if (ax > x0) drawLine(active, Offset(x0, cy), Offset(ax, cy), stroke, StrokeCap.Round); inactiveLine() }
+        2 -> {
+            // Latido: con cada golpe de graves la onda salta, engorda y brilla, y del mango sale un aro (sin permiso
+            // para escuchar, golpes simulados a ritmo).
+            val sim = beat < 0f
+            val (k, since) = if (sim) simKick(phase) else beat to (kicks.firstOrNull() ?: -1f)
+            val ka = k * amp
+            val a = ampMax * amp * (0.25f + 1.35f * k)
+            val wl = wavelength * (1f - 0.3f * k)
+            val sw = stroke * (1f + 0.45f * ka)
+            // Resplandor detrás de la onda en cada golpe.
+            if (ka > 0.05f) drawWave(x0, ax, cy, active.copy(alpha = 0.14f * ka), sw * 2.4f, a, wl, phase * 1.6f)
+            drawWave(x0, ax, cy, active, sw, a, wl, phase * 1.6f)
+            inactiveLine()
+            if (amp > 0.05f) {
+                val ages = if (sim) listOf(since, since + 0.625f) else kicks
+                drawRipples(Offset(playedX, cy), active, ages, stroke * 5.5f, stroke * 0.9f)
+            }
+        }
+        6 -> drawSea(x0, ax, bx, x1, cy, stroke * 2.6f, active, inactive, amp, wavelength * 1.7f, phase)
+        3 -> {
+            // Barras verticales a lo largo de toda la pista; con música, se mueven con el espectro.
+            val bw = stroke * 0.7f
+            val step = bw + stroke * 0.75f
+            val n = ((x1 - x0) / step).toInt().coerceAtLeast(2)
+            val prof = barProfile(seed, n)
+            val maxH = ampMax * 3.4f
+            for (i in 0 until n) {
+                val x = x0 + i * step + bw / 2
+                if (x > ax && x < bx) continue
+                val live = if (bands.isNotEmpty() && beat >= 0f) bands[(i * bands.size / n).coerceIn(0, bands.size - 1)] else 0f
+                val h = (stroke * 0.8f + maxH * (prof[i] * (0.45f + 0.55f * amp) * (if (beat >= 0f) 0.55f else 1f) + live * 0.75f * amp)).coerceAtMost(maxH * 1.15f)
+                drawLine(if (x <= ax) active else inactive, Offset(x, cy - h / 2), Offset(x, cy + h / 2), bw, StrokeCap.Round)
+            }
+        }
+        4 -> {
+            // Osciloscopio: la parte reproducida es la forma de onda real de lo que suena.
+            if (beat < 0f || wave.isEmpty() || amp < 0.05f) drawWave(x0, ax, cy, active, stroke, ampMax * amp, wavelength, phase)
+            else if (ax > x0) {
+                val path = Path()
+                val len = ax - x0
+                var x = x0
+                path.moveTo(x, cy)
+                while (x < ax) {
+                    x = min(x + 2f, ax)
+                    val t = (x - x0) / len
+                    val fade = min(1f, (x - x0) / (wavelength * 0.45f)) * min(1f, (ax - x) / (wavelength * 0.3f))
+                    val v = wave[((t * (wave.size - 1)).toInt()).coerceIn(0, wave.size - 1)]
+                    path.lineTo(x, cy + v * ampMax * 2.2f * fade * amp)
+                }
+                drawPath(path, active, style = Stroke(width = stroke * 0.75f, cap = StrokeCap.Round))
+            }
+            inactiveLine()
+        }
+        5 -> {
+            // Puntos: los ya reproducidos, grandes y de color; una ola suave los recorre mientras suena.
+            val step = stroke * 2.1f
+            val n = ((x1 - x0) / step).toInt().coerceAtLeast(2)
+            for (i in 0..n) {
+                val x = x0 + i * step
+                if (x > ax && x < bx) continue
+                val played = x <= ax
+                val lift = if (played) ampMax * 0.8f * amp * sin(i * 0.55f - phase * 1.3f) else 0f
+                drawCircle(if (played) active else inactive, if (played) stroke * 0.55f else stroke * 0.32f, Offset(x, cy + lift))
+            }
+        }
+        else -> { drawWave(x0, ax, cy, active, stroke, ampMax * amp, wavelength, phase); inactiveLine() }
+    }
+}
+
+/**
+ * Barra de progreso estilo Material 3 Expressive. Por defecto usa el estilo de Ajustes (ondas, latido, barras…); la
+ * parte reproducida se anima mientras suena y se aplana al pausar o al arrastrar.
  */
 @Composable
 fun WavySlider(
@@ -103,18 +305,24 @@ fun WavySlider(
     thumbColor: Color = activeColor,
     trackWidth: Dp = 6.dp,
     height: Dp = 44.dp,
+    style: Int = -1,
+    seed: Int = 0,
+    live: Boolean = true,
 ) {
+    val st = if (style >= 0) style else dev.xito.player.data.Prefs.settings.collectAsState().value.seekStyle.let { if (!wavy && it == 1) 0 else it }
     var dragValue by remember { mutableStateOf<Float?>(null) }
     val dragging = dragValue != null
     val target = (dragValue ?: value).coerceIn(0f, 1f)
     val shown by animateFloatAsState(target, if (dragging) snap() else tween(280, easing = LinearEasing), label = "pos")
+    val animated = st != 0
     val amp by animateFloatAsState(
-        if (wavy && playing && !dragging) 1f else 0f,
+        if (animated && playing && !dragging) 1f else 0f,
         spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow), label = "amp",
     )
     val thumbW by animateDpAsState(if (dragging) 3.dp else 5.dp, spring(0.5f, Spring.StiffnessMedium), label = "tw")
     val thumbH by animateDpAsState(if (dragging) 34.dp else 24.dp, spring(0.5f, Spring.StiffnessMedium), label = "th")
-    val phase = rememberWavePhase(wavy && playing)
+    val phase = rememberWavePhase(animated && playing)
+    val (pulse, bands, wave) = rememberAudioPulse(live && playing && seekStyleNeedsAudio(st))
     val seek by rememberUpdatedState(onSeek)
     val scrub by rememberUpdatedState(onScrub)
 
@@ -150,19 +358,28 @@ fun WavySlider(
         val thumbX = x0 + (x1 - x0) * shown
         val stroke = trackWidth.toPx()
         val gap = 7.dp.toPx()
-        drawWave(x0, thumbX - gap, cy, activeColor, stroke, 4.5.dp.toPx() * amp, 34.dp.toPx(), phase())
-        val startInactive = thumbX + gap
-        if (startInactive < x1) {
-            drawLine(inactiveColor, Offset(startInactive, cy), Offset(x1, cy), stroke, StrokeCap.Round)
-            if (x1 - startInactive > stroke) drawCircle(activeColor, stroke * 0.3f, Offset(x1, cy))
+        val b = pulse.beat
+        val kicks = if (b >= 0f) listOf(pulse.kickAge(0), pulse.kickAge(1), pulse.kickAge(2)) else emptyList()
+        val sea = st == 6
+        val g = if (sea) 0f else gap
+        drawSeekTrack(st, x0, thumbX - g, thumbX + g, x1, cy, activeColor, inactiveColor, stroke, amp, 4.5.dp.toPx(), 34.dp.toPx(), phase(), b, bands(), wave(), seed, thumbX, kicks)
+        if (st != 3 && st != 5 && !sea && thumbX + gap < x1 && x1 - thumbX - gap > stroke) drawCircle(activeColor, stroke * 0.3f, Offset(x1, cy))
+        if (sea) {
+            // Mango redondo con borde claro (como One UI).
+            val r = (if (dragging) 13.dp else 10.dp).toPx()
+            drawCircle(Color.Black.copy(alpha = 0.18f), r + 1.5.dp.toPx(), Offset(thumbX, cy + 1.dp.toPx()))
+            drawCircle(Color.White, r, Offset(thumbX, cy))
+            drawCircle(thumbColor, r - 3.dp.toPx(), Offset(thumbX, cy))
+        } else {
+            val k = if (st == 2) 1f + 0.35f * (if (b >= 0f) b else simKick(phase()).first) * amp else 1f
+            val tw = thumbW.toPx() * (1f + (k - 1f) * 0.6f)
+            val th = thumbH.toPx() * k
+            drawRoundRect(thumbColor, Offset(thumbX - tw / 2, cy - th / 2), Size(tw, th), CornerRadius(tw / 2))
         }
-        val tw = thumbW.toPx()
-        val th = thumbH.toPx()
-        drawRoundRect(thumbColor, Offset(thumbX - tw / 2, cy - th / 2), Size(tw, th), CornerRadius(tw / 2))
     }
 }
 
-/** Indicador ondulado sin interacción (reproductor en miniatura, tarjetas...). */
+/** Indicador sin interacción (reproductor en miniatura, tarjetas...). No escucha el audio: ahorra batería. */
 @Composable
 fun WavyProgress(
     progress: Float,
@@ -172,20 +389,28 @@ fun WavyProgress(
     activeColor: Color = MaterialTheme.colorScheme.primary,
     inactiveColor: Color = MaterialTheme.colorScheme.outlineVariant,
     trackWidth: Dp = 3.dp,
+    style: Int = -1,
+    seed: Int = 0,
 ) {
+    val st = if (style >= 0) style else dev.xito.player.data.Prefs.settings.collectAsState().value.seekStyle.let { if (!wavy && it == 1) 0 else it }
     val shown by animateFloatAsState(progress.coerceIn(0f, 1f), tween(300, easing = LinearEasing), label = "p")
-    val amp by animateFloatAsState(if (wavy && playing) 1f else 0f, spring(0.55f, Spring.StiffnessLow), label = "a")
-    val phase = rememberWavePhase(wavy && playing)
-    Canvas(modifier.fillMaxWidth().height(10.dp)) {
+    val amp by animateFloatAsState(if (st != 0 && playing) 1f else 0f, spring(0.55f, Spring.StiffnessLow), label = "a")
+    val phase = rememberWavePhase(st != 0 && playing)
+    Canvas(modifier.fillMaxWidth().height(if (st == 3 || st == 6) 14.dp else 10.dp)) {
         val stroke = trackWidth.toPx()
         val x0 = stroke
         val x1 = size.width - stroke
         val cy = size.height / 2
         val px = x0 + (x1 - x0) * shown
         val gap = 4.dp.toPx()
-        if (px + gap < x1) drawLine(inactiveColor, Offset(px + gap, cy), Offset(x1, cy), stroke, StrokeCap.Round)
-        drawWave(x0, px, cy, activeColor, stroke, 2.4.dp.toPx() * amp, 22.dp.toPx(), phase())
+        drawSeekTrack(st, x0, px, px + gap, x1, cy, activeColor, inactiveColor, stroke, amp, 2.4.dp.toPx(), 22.dp.toPx(), phase(), -1f, FloatArray(0), FloatArray(0), seed, px)
     }
+}
+
+/** Muestra pequeña de un estilo (para elegirlo en Ajustes). */
+@Composable
+fun SeekStylePreview(style: Int, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, inactive: Color = MaterialTheme.colorScheme.outlineVariant) {
+    WavyProgress(0.62f, modifier, playing = true, activeColor = color, inactiveColor = inactive, trackWidth = 3.dp, style = style, seed = 5)
 }
 
 /** Línea ondulada decorativa para separar cabeceras. */

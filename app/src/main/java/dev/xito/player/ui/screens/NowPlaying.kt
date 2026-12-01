@@ -305,7 +305,7 @@ private fun MiniPlayer(state: Player.State, current: MediaEntry, wavy: Boolean, 
         WavyProgress(
             if (state.duration > 0) position / state.duration.toFloat() else 0f,
             Modifier.align(Alignment.BottomCenter).padding(start = 40.dp, end = 40.dp, bottom = 3.dp),
-            playing = state.playing, wavy = wavy,
+            playing = state.playing, wavy = wavy, seed = current.title.hashCode(),
             inactiveColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.16f),
         )
     }
@@ -501,7 +501,7 @@ private fun SeekSection(state: Player.State, wavy: Boolean) {
         value = if (duration > 0) position / duration.toFloat() else 0f,
         onSeek = { Player.seekTo((it * duration).toLong()) },
         playing = state.playing, wavy = wavy, enabled = duration > 0 && state.seekable,
-        onScrub = { scrub = it },
+        onScrub = { scrub = it }, seed = (state.current?.title ?: "").hashCode(),
     )
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         val shown = scrub?.let { (it * duration).toLong() } ?: position

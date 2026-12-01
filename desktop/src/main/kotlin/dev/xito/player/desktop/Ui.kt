@@ -1,5 +1,6 @@
 package dev.xito.player.desktop
 
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
@@ -194,12 +195,102 @@ private fun Light(color: Color, hover: Boolean, kind: Int, onClick: () -> Unit) 
     }
 }
 
-/** Barra de progreso ondulada (como Pixel / Android 13+): ondula mientras suena y se puede arrastrar. */
+/** Estilos de la barra de progreso (igual que en el móvil; el osciloscopio solo está en Android). */
+val SeekStyles = listOf(0 to ("Lisa" to "Flat"), 1 to ("Ondas" to "Waves"), 6 to ("Mar" to "Sea"), 2 to ("Latido" to "Pulse"), 3 to ("Barras" to "Bars"), 5 to ("Puntos" to "Dots"))
+
+/** Golpes simulados del latido: tres por vuelta de la fase (unos 112 por minuto). Devuelve (fuerza, segundos desde el golpe). */
+private fun simKick(phase: Float): Pair<Float, Float> {
+    val beats = phase / (2 * PI.toFloat()) * 3f
+    val since = (beats - kotlin.math.floor(beats)) * 0.533f
+    return kotlin.math.exp(-since * 7f) to since
+}
+
+private fun lerpWhite(c: Color, t: Float) = Color(c.red + (1f - c.red) * t, c.green + (1f - c.green) * t, c.blue + (1f - c.blue) * t, c.alpha)
+
+/** Mar (estilo One UI): agua con dos capas de olas en lo reproducido; lo que falta, mar en calma. */
+fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSea(ax: Float, bx: Float, mid: Float, h: Float, color: Color, track: Color, amp: Float, wl: Float, phase: Float) {
+    val w = size.width
+    fun water(from: Float, to: Float, c: Color, a: Float, l: Float, ph: Float, lift: Float, brush: androidx.compose.ui.graphics.Brush? = null) {
+        if (to - from < 1f) return
+        val top = mid - h / 2 + lift; val bottom = mid + h / 2
+        val path = Path(); path.moveTo(from, bottom)
+        var x = from
+        while (x <= to) { path.lineTo(x, top + a * (0.5f + 0.5f * sin(x / l * 2 * PI.toFloat() - ph))); x += 2f }
+        path.lineTo(to, top + a * (0.5f + 0.5f * sin(to / l * 2 * PI.toFloat() - ph))); path.lineTo(to, bottom); path.close()
+        val clip = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(from, mid - h / 2 - a, to, bottom, androidx.compose.ui.geometry.CornerRadius(h / 2))) }
+        clipPath(clip) { if (brush != null) drawPath(path, brush) else drawPath(path, c) }
+    }
+    val a = h * 0.75f * amp
+    water(bx, w, track, a * 0.35f, wl * 1.4f, phase * 0.5f, a * 0.2f)
+    water(0f, ax, color.copy(alpha = 0.45f), a, wl * 1.35f, -phase * 0.75f + 1.9f, -a * 0.15f)
+    water(0f, ax, color, a * 0.85f, wl, phase, a * 0.25f, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(lerpWhite(color, 0.35f), color), startY = mid - h / 2 - a, endY = mid + h / 2))
+}
+
+private fun barProfile(seed: Int, n: Int): FloatArray {
+    val r = java.util.Random(seed.toLong() * 31 + 7)
+    val out = FloatArray(n); var v = 0.5f
+    for (i in 0 until n) { v = (v * 0.45f + r.nextFloat() * 0.55f).coerceIn(0.08f, 1f); out[i] = (0.12f + 0.88f * v * v * 1.3f).coerceAtMost(1f) }
+    return out
+}
+
+/** Dibuja la pista en el estilo elegido: reproducido de 0 a [ax] con [color]; lo que falta desde [bx] con [track]. */
+fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSeekTrack(style: Int, ax: Float, bx: Float, mid: Float, color: Color, track: Color, sw: Float, amp: Float, ampMax: Float, wl: Float, phase: Float, seed: Int) {
+    val w = size.width
+    fun rest() { if (bx < w) drawLine(track, Offset(bx, mid), Offset(w, mid), sw, StrokeCap.Round) }
+    fun wave(a: Float, l: Float, ph: Float, stroke: Float, c: Color = color) {
+        if (ax <= 0f) return
+        val p = Path(); var px = 0f; p.moveTo(0f, mid)
+        while (px <= ax) { val fade = kotlin.math.min(1f, px / (l * 0.45f)) * kotlin.math.min(1f, (ax - px) / (l * 0.3f)); p.lineTo(px, mid + a * fade * sin(px / l * 2 * PI.toFloat() - ph)); px += 2f }
+        drawPath(p, c, style = Stroke(stroke, cap = StrokeCap.Round))
+    }
+    when (style) {
+        0 -> { if (ax > 0f) drawLine(color, Offset(0f, mid), Offset(ax, mid), sw, StrokeCap.Round); rest() }
+        2 -> {
+            // Latido: golpes a ritmo; con cada uno la onda salta, engorda y brilla, y del mango sale un aro.
+            val (k, since) = simKick(phase)
+            val ka = k * amp
+            val a = ampMax * amp * (0.25f + 1.35f * k); val l = wl * (1f - 0.3f * k); val s2 = sw * (1f + 0.45f * ka)
+            if (ka > 0.05f) wave(a, l, phase * 1.6f, s2 * 2.4f, color.copy(alpha = 0.14f * ka))
+            wave(a, l, phase * 1.6f, s2); rest()
+            if (amp > 0.05f) for (age in listOf(since, since + 0.533f)) {
+                if (age > 0.7f) continue
+                val t = age / 0.7f
+                drawCircle(color.copy(alpha = 0.55f * (1f - t) * (1f - t)), sw * 0.9f + sw * 4.6f * (1f - (1f - t) * (1f - t)), Offset(ax, mid), style = Stroke(2.dp.toPx() * (1f - t * 0.6f)))
+            }
+        }
+        6 -> drawSea(ax, bx, mid, sw * 2.6f, color, track, amp, wl * 1.7f, phase)
+        3 -> {
+            val bw = sw * 0.7f; val step = bw + sw * 0.75f
+            val n = (w / step).toInt().coerceAtLeast(2); val prof = barProfile(seed, n); val maxH = ampMax * 3.4f
+            for (i in 0 until n) {
+                val x = i * step + bw / 2
+                if (x > ax && x < bx) continue
+                val wob = if (x <= ax) 0.85f + 0.15f * amp * sin(i * 0.7f - phase * 2f) else 1f
+                val h = sw * 0.8f + maxH * prof[i] * wob
+                drawLine(if (x <= ax) color else track, Offset(x, mid - h / 2), Offset(x, mid + h / 2), bw, StrokeCap.Round)
+            }
+        }
+        5 -> {
+            val step = sw * 2.1f; val n = (w / step).toInt().coerceAtLeast(2)
+            for (i in 0..n) {
+                val x = i * step
+                if (x > ax && x < bx) continue
+                val played = x <= ax
+                drawCircle(if (played) color else track, if (played) sw * 0.55f else sw * 0.32f, Offset(x, mid + if (played) ampMax * 0.8f * amp * sin(i * 0.55f - phase * 1.3f) else 0f))
+            }
+        }
+        else -> { wave(ampMax * amp, wl, phase, sw); rest() }
+    }
+}
+
+/** Barra de progreso (como Pixel / Android 13+): se anima mientras suena, en el estilo de Ajustes, y se puede arrastrar. */
 @Composable
-fun WavyBar(progress: () -> Float, playing: Boolean, onSeek: (Float) -> Unit, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, track: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)) {
-    val wavy by Settings.values.collectAsState()
+fun WavyBar(progress: () -> Float, playing: Boolean, onSeek: (Float) -> Unit, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, track: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f), styleOverride: Int = -1) {
+    val set by Settings.values.collectAsState()
+    val style = if (styleOverride >= 0) styleOverride else set.seekStyle
+    val seed = Engine.state.collectAsState().value.title.hashCode()
     var drag by remember { mutableStateOf<Float?>(null) }
-    val amp by animateFloatAsState(if (playing && drag == null && wavy.wavy) 1f else 0f, tween(500))
+    val amp by animateFloatAsState(if (playing && drag == null && style != 0) 1f else 0f, tween(500))
     // Reloj por fotograma: la barra avanza suave aunque VLC solo avise del tiempo unas pocas veces por segundo.
     var clock by remember { mutableStateOf(0L) }
     LaunchedEffect(playing) { while (playing) androidx.compose.runtime.withFrameNanos { clock = it } }
@@ -217,16 +308,30 @@ fun WavyBar(progress: () -> Float, playing: Boolean, onSeek: (Float) -> Unit, mo
     ) {
         clock
         val shown = (drag ?: progress()).coerceIn(0f, 1f)
-        val mid = size.height / 2; val x = size.width * shown; val sw = 4.dp.toPx(); val a = 3.dp.toPx() * amp
-        val wave = Path()
-        var px = 0f
-        wave.moveTo(0f, mid)
-        val wl = 26.dp.toPx()
-        while (px <= x - 6.dp.toPx()) { wave.lineTo(px, mid + a * sin(px / wl * 2 * PI.toFloat() - phase)); px += 2f }
-        drawPath(wave, color, style = Stroke(sw, cap = StrokeCap.Round))
-        if (x + 8.dp.toPx() < size.width) drawLine(track, Offset(x + 8.dp.toPx(), mid), Offset(size.width, mid), sw, StrokeCap.Round)
-        val th = thumbH.toPx()
-        drawLine(color, Offset(x, mid - th / 2), Offset(x, mid + th / 2), 5.dp.toPx(), StrokeCap.Round)
+        val mid = size.height / 2; val x = size.width * shown; val sw = 4.dp.toPx()
+        if (style == 6) {
+            drawSeekTrack(style, x, x, mid, color, track, sw, amp, 3.dp.toPx(), 26.dp.toPx(), phase, seed)
+            // Mango redondo con borde claro (como One UI).
+            val r = (if (drag != null) 10.dp else 8.dp).toPx()
+            drawCircle(Color.Black.copy(alpha = 0.2f), r + 1.5.dp.toPx(), Offset(x, mid + 1.dp.toPx()))
+            drawCircle(Color.White, r, Offset(x, mid)); drawCircle(color, r - 2.5.dp.toPx(), Offset(x, mid))
+        } else {
+            drawSeekTrack(style, x - 6.dp.toPx(), x + 8.dp.toPx(), mid, color, track, sw, amp, 3.dp.toPx(), 26.dp.toPx(), phase, seed)
+            val k = if (style == 2) 1f + 0.35f * simKick(phase).first * amp else 1f
+            val th = thumbH.toPx() * k
+            drawLine(color, Offset(x, mid - th / 2), Offset(x, mid + th / 2), 5.dp.toPx() * (1f + (k - 1f) * 0.6f), StrokeCap.Round)
+        }
+    }
+}
+
+/** Muestra animada de un estilo de barra (Ajustes). */
+@Composable
+fun SeekStylePreview(style: Int, modifier: Modifier = Modifier) {
+    val phase by rememberInfiniteTransition().animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart))
+    val c = MaterialTheme.colorScheme.primary; val tr = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)
+    Canvas(modifier.fillMaxWidth().height(18.dp)) {
+        val x = size.width * 0.62f
+        drawSeekTrack(style, x - 4.dp.toPx(), x + 5.dp.toPx(), size.height / 2, c, tr, 3.dp.toPx(), 1f, 2.4.dp.toPx(), 20.dp.toPx(), phase, 5)
     }
 }
 
