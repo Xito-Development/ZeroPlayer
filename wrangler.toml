@@ -7,3 +7,9 @@ compatibility_date = "2025-09-01"
 binding = "DB"
 database_name = "zeroplayer-relay"
 database_id = "2c54f416-f6f3-43a4-b9b3-cf0ff66a7f66"
+
+# Conexión directa del mando (cloudflare/relay-do)
+[[durable_objects.bindings]]
+name = "SESSION"
+class_name = "Session"
+script_name = "zeroplayer-relay"
