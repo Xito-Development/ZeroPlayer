@@ -1,5 +1,27 @@
 [
  {
+  "version": "2.24.0",
+  "date": "2026-12-03",
+  "title": {
+   "es": "Web Player sin móvil y barras más fluidas",
+   "en": "Web Player without a phone and smoother progress bars"
+  },
+  "items": [
+   {
+    "es": "Web Player sin móvil: «Usar sin móvil» y pega enlaces de YouTube o YouTube Music (canciones, vídeos o listas); suenan en ese navegador y al acabar sigue con canciones parecidas.",
+    "en": "Web Player without a phone: “Use without a phone” and paste YouTube or YouTube Music links (songs, videos or playlists); they play in that browser and then keep going with similar songs."
+   },
+   {
+    "es": "Con el móvil conectado, también puedes pegar un enlace de YouTube o YouTube Music en el Web Player para que suene en el móvil (o en el navegador, según el modo).",
+    "en": "With the phone connected, you can also paste a YouTube or YouTube Music link in the Web Player to play it on the phone (or in the browser, depending on the mode)."
+   },
+   {
+    "es": "Barras de reproducción sin el salto que hacían cada segundo (parecía un GIF), más fluidas con la música y mejoradas: espuma en Mar, barras con brillo, osciloscopio con resplandor y puntos que siguen el ritmo.",
+    "en": "Progress bars no longer jump every second (it looked like a GIF), they follow the music more smoothly and look better: foam on Sea, glowing bars, a glowing oscilloscope and dots that follow the beat."
+   }
+  ]
+ },
+ {
   "version": "2.23.0",
   "date": "2026-12-01",
   "title": {

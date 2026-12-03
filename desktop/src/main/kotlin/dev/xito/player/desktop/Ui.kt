@@ -259,7 +259,16 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSea(ax: Float, bx: Floa
         while (x <= to) { path.lineTo(x, top + a * (0.5f + 0.5f * sin(x / l * 2 * PI.toFloat() - ph))); x += 2f }
         path.lineTo(to, top + a * (0.5f + 0.5f * sin(to / l * 2 * PI.toFloat() - ph))); path.lineTo(to, bottom); path.close()
         val clip = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(from, mid - h / 2 - a, to, bottom, androidx.compose.ui.geometry.CornerRadius(h / 2))) }
-        clipPath(clip) { if (brush != null) drawPath(path, brush) else drawPath(path, c) }
+        clipPath(clip) {
+            if (brush != null) drawPath(path, brush) else drawPath(path, c)
+            // Espuma: línea clara en la cresta de la ola de delante.
+            if (brush != null && a > 0.5f) {
+                val crest = Path(); var cx = from
+                crest.moveTo(cx, top + a * (0.5f + 0.5f * sin(cx / l * 2 * PI.toFloat() - ph)))
+                while (cx <= to) { crest.lineTo(cx, top + a * (0.5f + 0.5f * sin(cx / l * 2 * PI.toFloat() - ph))); cx += 2f }
+                drawPath(crest, Color.White.copy(alpha = 0.45f), style = Stroke(h * 0.09f, cap = StrokeCap.Round))
+            }
+        }
     }
     val a = h * 0.75f * amp
     water(bx, w, track, a * 0.35f, wl * 1.4f, phase * 0.5f, a * 0.2f)
@@ -310,7 +319,8 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSeekTrack(style: Int, a
                 val wob = if (x <= ax) 0.85f + 0.15f * amp * sin(i * 0.7f - phase * 2f) else 1f
                 val live = if (bands != null && x <= ax) bands[(i * bands.size / n).coerceIn(0, bands.size - 1)] * amp else 0f
                 val h = (sw * 0.8f + maxH * (prof[i] * wob * (if (bands != null) 0.55f else 1f) + live * 0.8f)).coerceAtMost(maxH * 1.2f)
-                drawLine(if (x <= ax) color else track, Offset(x, mid - h / 2), Offset(x, mid + h / 2), bw, StrokeCap.Round)
+                if (x <= ax) drawLine(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(lerpWhite(color, 0.4f), color, lerpWhite(color, 0.4f)), startY = mid - h / 2, endY = mid + h / 2), Offset(x, mid - h / 2), Offset(x, mid + h / 2), bw, StrokeCap.Round)
+                else drawLine(track, Offset(x, mid - h / 2), Offset(x, mid + h / 2), bw, StrokeCap.Round)
             }
         }
         5 -> {
@@ -348,7 +358,7 @@ fun WavyBar(progress: () -> Float, playing: Boolean, onSeek: (Float) -> Unit, mo
     // Reloj por fotograma: la barra avanza suave aunque VLC solo avise del tiempo unas pocas veces por segundo.
     var clock by remember { mutableStateOf(0L) }
     LaunchedEffect(playing) { while (playing) androidx.compose.runtime.withFrameNanos { clock = it } }
-    val phase by rememberInfiniteTransition().animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart))
+    val phase by rememberInfiniteTransition().animateFloat(0f, (2 * PI).toFloat() * 20f, infiniteRepeatable(tween(32_000, easing = LinearEasing), RepeatMode.Restart))
     val thumbH by animateDpAsState(if (drag != null) 22.dp else 16.dp)
     Canvas(
         modifier.fillMaxWidth().height(28.dp).pointerHoverIcon(Hand)
@@ -391,7 +401,7 @@ fun WavyBar(progress: () -> Float, playing: Boolean, onSeek: (Float) -> Unit, mo
 /** Muestra animada de un estilo de barra (Ajustes). */
 @Composable
 fun SeekStylePreview(style: Int, modifier: Modifier = Modifier) {
-    val phase by rememberInfiniteTransition().animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart))
+    val phase by rememberInfiniteTransition().animateFloat(0f, (2 * PI).toFloat() * 20f, infiniteRepeatable(tween(32_000, easing = LinearEasing), RepeatMode.Restart))
     val c = MaterialTheme.colorScheme.primary; val tr = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)
     Canvas(modifier.fillMaxWidth().height(18.dp)) {
         val x = size.width * 0.62f

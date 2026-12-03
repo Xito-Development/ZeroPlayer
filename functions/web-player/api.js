@@ -472,9 +472,37 @@ const actions = {
   },
 };
 
+/**
+ * 2.24 · Título y artista de un vídeo de YouTube (para los enlaces pegados en el web player): se pregunta al oEmbed
+ * oficial de YouTube y se guarda en la caché de Cloudflare una semana. No toca la base de datos.
+ */
+async function oembed(request, url) {
+  const id = url.searchParams.get('id') || '';
+  if (!/^[\w-]{11}$/.test(id)) return json({ error: 'id' }, 400);
+  // Solo desde la propia página (los navegadores mandan Sec-Fetch-Site).
+  const site = request.headers.get('Sec-Fetch-Site');
+  if (site && site !== 'same-origin') return json({ error: 'origin' }, 403);
+  const cache = caches.default;
+  const key = new Request(`https://zp-oembed.invalid/${id}`);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let out = { t: '', a: '' };
+  try {
+    const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`, { cf: { cacheTtl: 604800 } });
+    if (r.ok) {
+      const j = await r.json();
+      out = { t: String(j.title || '').slice(0, 300), a: String(j.author_name || '').replace(/\s+-\s+Topic$/, '').slice(0, 200) };
+    } else if (r.status === 401 || r.status === 403 || r.status === 404) out.blocked = true;
+  } catch {}
+  const res = new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=604800' } });
+  if (out.t || out.blocked) await cache.put(key, res.clone());
+  return res;
+}
+
 export async function onRequest({ request, env }) {
   const url = new URL(request.url);
   const a = url.searchParams.get('a') || '';
+  if (a === 'oembed' && request.method === 'GET') return oembed(request, url);
   const fn = Object.prototype.hasOwnProperty.call(actions, a) ? actions[a] : null;
   if (!fn) return json({ error: 'unknown' }, 404);
   if (!env.DB) return json({ error: 'no_db' }, 500);

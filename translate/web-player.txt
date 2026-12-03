@@ -197,3 +197,18 @@ Barras|Barras|Barres|Balken|Barre
 Puntos|Pontos|Points|Punkte|Punti
 Barra: |Barra: |Barre : |Leiste: |Barra: 
 Mar|Mar|Mer|Meer|Mare
+Abriendo el enlace…|Abrindo o link…|Ouverture du lien…|Link wird geöffnet…|Apertura del link…
+Conectar el móvil|Ligar o telemóvel|Connecter le téléphone|Handy verbinden|Collega il telefono
+Eso no es un enlace de YouTube|Isso não é um link do YouTube|Ce n'est pas un lien YouTube|Das ist kein YouTube-Link|Questo non è un link di YouTube
+Esto necesita conectar el móvil|Isto precisa de ligar o telemóvel|Cela nécessite de connecter le téléphone|Dafür muss das Handy verbunden sein|Serve collegare il telefono
+La cola está vacía. Pega un enlace de YouTube o YouTube Music.|A fila está vazia. Cola um link do YouTube ou YouTube Music.|La file est vide. Colle un lien YouTube ou YouTube Music.|Die Warteschlange ist leer. Füge einen YouTube- oder YouTube-Music-Link ein.|La coda è vuota. Incolla un link di YouTube o YouTube Music.
+Los álbumes de YouTube Music necesitan el móvil. Comparte una canción o la lista del álbum.|Os álbuns do YouTube Music precisam do telemóvel. Partilha uma música ou a lista do álbum.|Les albums YouTube Music ont besoin du téléphone. Partage un titre ou la playlist de l'album.|YouTube-Music-Alben brauchen das Handy. Teile einen Song oder die Album-Playlist.|Gli album di YouTube Music richiedono il telefono. Condividi un brano o la playlist dell'album.
+No he podido abrir ese enlace|Não consegui abrir esse link|Impossible d'ouvrir ce lien|Der Link konnte nicht geöffnet werden|Non sono riuscito ad aprire quel link
+Pega el enlace de una canción, un vídeo o una lista (botón «Compartir» de YouTube o YouTube Music). Al acabar sigue sola con canciones parecidas. Para buscar y usar tu biblioteca, conecta el móvil (arriba).|Cola o link de uma música, vídeo ou lista (botão «Partilhar» do YouTube ou YouTube Music). No fim continua sozinha com músicas parecidas. Para pesquisar e usar a tua biblioteca, liga o telemóvel (em cima).|Colle le lien d'un titre, d'une vidéo ou d'une playlist (bouton « Partager » de YouTube ou YouTube Music). À la fin, ça continue avec des titres similaires. Pour chercher et utiliser ta bibliothèque, connecte ton téléphone (en haut).|Füge den Link eines Songs, Videos oder einer Playlist ein („Teilen“ in YouTube oder YouTube Music). Am Ende geht es mit ähnlichen Songs weiter. Zum Suchen und für deine Mediathek verbinde dein Handy (oben).|Incolla il link di un brano, un video o una playlist (pulsante «Condividi» di YouTube o YouTube Music). Alla fine continua con brani simili. Per cercare e usare la tua libreria, collega il telefono (in alto).
+Pega enlaces de YouTube y YouTube Music y suenan aquí|Cola links do YouTube e YouTube Music e tocam aqui|Colle des liens YouTube et YouTube Music et ils jouent ici|Füge YouTube- und YouTube-Music-Links ein, sie laufen hier|Incolla link di YouTube e YouTube Music e suonano qui
+Pega un enlace de YouTube o YouTube Music|Cola um link do YouTube ou YouTube Music|Colle un lien YouTube ou YouTube Music|Füge einen YouTube- oder YouTube-Music-Link ein|Incolla un link di YouTube o YouTube Music
+Solo en este navegador|Só neste navegador|Uniquement dans ce navigateur|Nur in diesem Browser|Solo in questo browser
+Suena en este navegador|Toca neste navegador|Joue dans ce navigateur|Läuft in diesem Browser|Suona in questo browser
+Tus favoritas|As tuas favoritas|Tes favoris|Deine Favoriten|I tuoi preferiti
+Usar sin móvil|Usar sem telemóvel|Utiliser sans téléphone|Ohne Handy nutzen|Usa senza telefono
+{0} canciones en la cola|{0} músicas na fila|{0} titres dans la file|{0} Songs in der Warteschlange|{0} brani in coda

@@ -55,7 +55,9 @@ private fun rememberWavePhase(running: Boolean): () -> Float {
         var last = withFrameNanos { it }
         while (true) {
             val now = withFrameNanos { it }
-            phase = (phase + (now - last) / 1_000_000_000f * TWO_PI * 0.8f) % TWO_PI
+            // Se da la vuelta cada 20 ciclos (no cada uno): los estilos mueven capas a 1,6×, 1,3×, 0,75×… de esta fase y,
+            // si volviera a 0 en cada ciclo, darían un salto (parecía un GIF repitiéndose).
+            phase = (phase + (now - last) / 1_000_000_000f * TWO_PI * 0.8f) % (TWO_PI * 20f)
             last = now
         }
     }
@@ -99,6 +101,8 @@ private class AudioPulse {
     val kicks = LongArray(3)
     val mapBands = FloatArray(dev.xito.player.features.BeatMap.BANDS)
     val mapWave = FloatArray(128)
+    var sBands = FloatArray(0)
+    var sWave = FloatArray(0)
     /** Segundos desde el golpe [i] (0 = el último), o −1 si no hay. */
     fun kickAge(i: Int): Float = if (kicks[i] == 0L) -1f else (frame - kicks[i]) / 1e9f
 }
@@ -175,7 +179,24 @@ private fun rememberAudioPulse(on: Boolean): Triple<AudioPulse, () -> FloatArray
             pulse.frame = now
         }
     }
-    return Triple(pulse, { if (map != null) pulse.mapBands else bands }, { if (map != null) pulse.mapWave else wave })
+    // Suavizado: el audio llega a saltos (20–50 veces por segundo); cada fotograma se acerca un poco al valor nuevo,
+    // así las barras y la onda se mueven fluidas en vez de a golpes.
+    LaunchedEffect(on) {
+        if (!on) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (true) {
+            val now = withFrameNanos { it }
+            val k = min(1f, (now - last) / 1e9f * 16f); last = now
+            val b = if (map != null) pulse.mapBands else dev.xito.player.features.AudioViz.bands.value
+            val w = if (map != null) pulse.mapWave else dev.xito.player.features.AudioViz.wave.value
+            if (pulse.sBands.size != b.size) pulse.sBands = b.copyOf()
+            if (pulse.sWave.size != w.size) pulse.sWave = w.copyOf()
+            for (i in b.indices) pulse.sBands[i] += (b[i] - pulse.sBands[i]) * k
+            for (i in w.indices) pulse.sWave[i] += (w[i] - pulse.sWave[i]) * min(1f, k * 1.6f)
+            pulse.frame = now
+        }
+    }
+    return Triple(pulse, { if (pulse.sBands.isNotEmpty()) pulse.sBands else if (map != null) pulse.mapBands else bands }, { if (pulse.sWave.isNotEmpty()) pulse.sWave else if (map != null) pulse.mapWave else wave })
 }
 
 /** Sin escuchar el audio: golpes simulados (dos por vuelta de la fase, unos 96 por minuto), con subida seca y caída. */
@@ -199,7 +220,7 @@ private fun DrawScope.drawRipples(center: Offset, color: Color, ages: List<Float
  * falta, el mismo mar muy suave. [h] es el grosor de la franja.
  */
 private fun DrawScope.drawSea(x0: Float, ax: Float, bx: Float, x1: Float, cy: Float, h: Float, active: Color, inactive: Color, amp: Float, wavelength: Float, phase: Float) {
-    fun water(from: Float, to: Float, color: Color, a: Float, wl: Float, ph: Float, lift: Float, brush: androidx.compose.ui.graphics.Brush? = null) {
+    fun water(from: Float, to: Float, color: Color, a: Float, wl: Float, ph: Float, lift: Float, brush: androidx.compose.ui.graphics.Brush? = null, foam: Boolean = false) {
         if (to - from < 1f) return
         val top = cy - h / 2 + lift
         val bottom = cy + h / 2
@@ -216,6 +237,14 @@ private fun DrawScope.drawSea(x0: Float, ax: Float, bx: Float, x1: Float, cy: Fl
         val clip = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(from, cy - h / 2 - a, to, bottom, CornerRadius(h / 2))) }
         clipPath(clip) {
             if (brush != null) drawPath(path, brush) else drawPath(path, color)
+            // Espuma: una línea clara siguiendo la cresta de la ola.
+            if (foam && a > 0.5f) {
+                val crest = Path()
+                var cx = from
+                crest.moveTo(cx, top + a * (0.5f + 0.5f * sin((cx - x0) / wl * TWO_PI - ph)))
+                while (cx <= to) { crest.lineTo(cx, top + a * (0.5f + 0.5f * sin((cx - x0) / wl * TWO_PI - ph))); cx += 2f }
+                drawPath(crest, Color.White.copy(alpha = 0.45f), style = Stroke(width = h * 0.09f, cap = StrokeCap.Round))
+            }
         }
     }
     val a = h * 0.75f * amp
@@ -224,7 +253,7 @@ private fun DrawScope.drawSea(x0: Float, ax: Float, bx: Float, x1: Float, cy: Fl
     // Lo reproducido: ola de fondo (más clara y lenta) y ola de delante, con brillo arriba.
     water(x0, ax, active.copy(alpha = 0.45f), a, wavelength * 1.35f, -phase * 0.75f + 1.9f, -a * 0.15f)
     val brush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(lerpWhite(active, 0.35f), active), startY = cy - h / 2 - a, endY = cy + h / 2)
-    water(x0, ax, active, a * 0.85f, wavelength, phase, a * 0.25f, brush)
+    water(x0, ax, active, a * 0.85f, wavelength, phase, a * 0.25f, brush, foam = true)
 }
 
 private fun lerpWhite(c: Color, t: Float) = Color(c.red + (1f - c.red) * t, c.green + (1f - c.green) * t, c.blue + (1f - c.blue) * t, c.alpha)
@@ -281,7 +310,8 @@ private fun DrawScope.drawSeekTrack(
                 if (x > ax && x < bx) continue
                 val live = if (bands.isNotEmpty() && beat >= 0f) bands[(i * bands.size / n).coerceIn(0, bands.size - 1)] else 0f
                 val h = (stroke * 0.8f + maxH * (prof[i] * (0.45f + 0.55f * amp) * (if (beat >= 0f) 0.55f else 1f) + live * 0.75f * amp)).coerceAtMost(maxH * 1.15f)
-                drawLine(if (x <= ax) active else inactive, Offset(x, cy - h / 2), Offset(x, cy + h / 2), bw, StrokeCap.Round)
+                if (x <= ax) drawLine(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(lerpWhite(active, 0.4f), active, lerpWhite(active, 0.4f)), startY = cy - h / 2, endY = cy + h / 2), Offset(x, cy - h / 2), Offset(x, cy + h / 2), bw, StrokeCap.Round)
+                else drawLine(inactive, Offset(x, cy - h / 2), Offset(x, cy + h / 2), bw, StrokeCap.Round)
             }
         }
         4 -> {
@@ -299,7 +329,8 @@ private fun DrawScope.drawSeekTrack(
                     val v = wave[((t * (wave.size - 1)).toInt()).coerceIn(0, wave.size - 1)]
                     path.lineTo(x, cy + v * ampMax * 2.2f * fade * amp)
                 }
-                drawPath(path, active, style = Stroke(width = stroke * 0.75f, cap = StrokeCap.Round))
+                drawPath(path, active.copy(alpha = 0.14f), style = Stroke(width = stroke * 1.7f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                drawPath(path, active, style = Stroke(width = stroke * 0.75f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
             }
             inactiveLine()
         }
@@ -312,7 +343,8 @@ private fun DrawScope.drawSeekTrack(
                 if (x > ax && x < bx) continue
                 val played = x <= ax
                 val lift = if (played) ampMax * 0.8f * amp * sin(i * 0.55f - phase * 1.3f) else 0f
-                drawCircle(if (played) active else inactive, if (played) stroke * 0.55f else stroke * 0.32f, Offset(x, cy + lift))
+                val live = if (played && bands.isNotEmpty() && beat >= 0f) bands[(i * bands.size / (n + 1)).coerceIn(0, bands.size - 1)] * amp else 0f
+                drawCircle(if (played) active else inactive, if (played) stroke * (0.5f + 0.35f * live) else stroke * 0.32f, Offset(x, cy + lift))
             }
         }
         else -> { drawWave(x0, ax, cy, active, stroke, ampMax * amp, wavelength, phase); inactiveLine() }
