@@ -251,3 +251,7 @@ final|final|fin|Abspann|finale
 parte sin música|parte sem música|passage sans musique|Teil ohne Musik|parte senza musica
 patrocinio|patrocínio|sponsor|Sponsor|sponsor
 petición de suscribirse|pedido de subscrição|demande d'abonnement|Abo-Aufforderung|richiesta di iscrizione
+Hay una nueva versión del Web Player|Há uma nova versão do Web Player|Une nouvelle version du Web Player est disponible|Es gibt eine neue Version des Web Players|C'è una nuova versione del Web Player
+Recarga para verla.|Recarrega para a ver.|Actualise pour la voir.|Lade neu, um sie zu sehen.|Ricarica per vederla.
+Recargar|Recarregar|Actualiser|Neu laden|Ricarica
+Cerrar|Fechar|Fermer|Schließen|Chiudi
