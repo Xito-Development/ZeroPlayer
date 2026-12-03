@@ -1,5 +1,47 @@
 [
  {
+  "version": "2.25.1",
+  "date": "2026-12-03",
+  "title": {
+   "es": "Web Player con funciones de YouTube",
+   "en": "Web Player with YouTube features"
+  },
+  "items": [
+   {
+    "es": "Nueva opción «Girar los vídeos solos» (Ajustes › Vídeo): el vídeo gira al girar el móvil, aunque tengas el giro automático desactivado.",
+    "en": "New “Rotate videos automatically” option (Settings › Video): the video rotates when you turn the phone, even if auto-rotate is off."
+   },
+   {
+    "es": "Botón «Más» (⋯) en el Web Player: velocidad (0,5× a 2×), estilo de la barra, vídeo en grande (modo cine), vídeo a pantalla completa, solo audio, copiar el enlace en el minuto exacto y abrir la cola en YouTube.",
+    "en": "“More” (⋯) button in the Web Player: speed (0.5× to 2×), progress bar style, big video (theater mode), full-screen video, audio only, copy the link at the exact minute and open the queue on YouTube."
+   },
+   {
+    "es": "Salta solo las partes sin música, patrocinios e intros de los vídeos (datos de SponsorBlock) cuando suena en el navegador.",
+    "en": "Automatically skips non-music parts, sponsors and intros in videos (SponsorBlock data) when playing in the browser."
+   },
+   {
+    "es": "Atajos de teclado como en YouTube (K, J, L, M, F, 0–9, < >, Mayús+N/P) y la tecla ? para verlos.",
+    "en": "YouTube-style keyboard shortcuts (K, J, L, M, F, 0–9, < >, Shift+N/P) and the ? key to see them."
+   },
+   {
+    "es": "Web Player: los controles del sistema y la pantalla de bloqueo muestran la barra y dejan adelantar; en el móvil, «Copiar enlace» abre el menú de compartir.",
+    "en": "Web Player: system controls and the lock screen show the progress bar and allow seeking; on phones, “Copy link” opens the share menu."
+   },
+   {
+    "es": "Mini reproductor flotante siempre encima (Chrome y Edge en el ordenador).",
+    "en": "Floating always-on-top mini player (Chrome and Edge on desktop)."
+   },
+   {
+    "es": "Más bonito: el contenido entra suave al cambiar de pestaña y el menú se abre como hoja en el móvil.",
+    "en": "Nicer: content slides in when switching tabs and the menu opens as a sheet on phones."
+   },
+   {
+    "es": "Arreglos: el ritmo de las canciones de YouTube no se analizaba nunca; los enlaces de directos (.m3u8) no se podían abrir con ZeroPlayer; la vibración al entender una orden de voz no funcionaba; la animación al cambiar de sesión mostraba la nueva antes de tiempo; un enlace para emparejar ahora gana al modo sin móvil.",
+    "en": "Fixes: the beat of YouTube songs was never analyzed; live-stream links (.m3u8) could not be opened with ZeroPlayer; the vibration when a voice command is understood didn't work; the session-switch animation showed the new one too early; a pairing link now takes priority over the no-phone mode."
+   }
+  ]
+ },
+ {
   "version": "2.24.0",
   "date": "2026-12-03",
   "title": {

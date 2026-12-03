@@ -212,3 +212,42 @@ Suena en este navegador|Toca neste navegador|Joue dans ce navigateur|Läuft in d
 Tus favoritas|As tuas favoritas|Tes favoris|Deine Favoriten|I tuoi preferiti
 Usar sin móvil|Usar sem telemóvel|Utiliser sans téléphone|Ohne Handy nutzen|Usa senza telefono
 {0} canciones en la cola|{0} músicas na fila|{0} titres dans la file|{0} Songs in der Warteschlange|{0} brani in coda
+10 s atrás / adelante|10 s atrás / à frente|10 s en arrière / en avant|10 s zurück / vor|10 s indietro / avanti
+Abrir la cola en YouTube|Abrir a fila no YouTube|Ouvrir la file sur YouTube|Warteschlange auf YouTube öffnen|Apri la coda su YouTube
+Atajos de teclado|Atalhos de teclado|Raccourcis clavier|Tastenkürzel|Scorciatoie da tastiera
+Barra de progreso|Barra de progresso|Barre de progression|Fortschrittsleiste|Barra di avanzamento
+Como el modo cine de YouTube|Como o modo cinema do YouTube|Comme le mode cinéma de YouTube|Wie der Kinomodus von YouTube|Come la modalità cinema di YouTube
+Como en YouTube · tecla ?|Como no YouTube · tecla ?|Comme sur YouTube · touche ?|Wie bei YouTube · Taste ?|Come su YouTube · tasto ?
+Con sonido|Com som|Son activé|Ton an|Audio attivo
+Copia el enlace|Copia o link|Copie le lien|Kopiere den Link|Copia il link
+Copiar enlace en este minuto|Copiar link neste minuto|Copier le lien à ce moment|Link zu dieser Stelle kopieren|Copia link a questo minuto
+Enlace copiado (empieza en |Link copiado (começa em |Lien copié (commence à |Link kopiert (beginnt bei |Link copiato (inizia a 
+Esconde el vídeo y deja la carátula|Esconde o vídeo e deixa a capa|Cache la vidéo et garde la pochette|Blendet das Video aus und zeigt das Cover|Nasconde il video e lascia la copertina
+Esta ayuda|Esta ajuda|Cette aide|Diese Hilfe|Questo aiuto
+Hablar (órdenes de voz)|Falar (comandos de voz)|Parler (commandes vocales)|Sprechen (Sprachbefehle)|Parla (comandi vocali)
+Hasta 50 canciones, como lista temporal|Até 50 músicas, como lista temporária|Jusqu'à 50 titres, en playlist temporaire|Bis zu 50 Songs als temporäre Playlist|Fino a 50 brani, come playlist temporanea
+Intros, patrocinios y charlas, con datos de SponsorBlock|Intros, patrocínios e conversa, com dados do SponsorBlock|Intros, sponsors et bavardages, avec les données de SponsorBlock|Intros, Sponsoren und Gerede, mit Daten von SponsorBlock|Intro, sponsor e chiacchiere, con i dati di SponsorBlock
+Ir al 0 %, 10 %… 90 %|Ir para 0 %, 10 %… 90 %|Aller à 0 %, 10 %… 90 %|Zu 0 %, 10 %… 90 % springen|Vai a 0 %, 10 %… 90 %
+Mini reproductor flotante|Mini leitor flutuante|Mini lecteur flottant|Schwebender Mini-Player|Mini lettore fluttuante
+Más|Mais|Plus|Mehr|Altro
+Más lento / más rápido|Mais lento / mais rápido|Plus lent / plus rapide|Langsamer / schneller|Più lento / più veloce
+No se pudo abrir el mini reproductor|Não foi possível abrir o mini leitor|Impossible d'ouvrir le mini lecteur|Mini-Player konnte nicht geöffnet werden|Impossibile aprire il mini lettore
+Reproducir / pausar|Reproduzir / pausar|Lecture / pause|Abspielen / Pause|Riproduci / pausa
+Saltado: |Saltado: |Ignoré : |Übersprungen: |Saltato: 
+Saltar lo que no es música|Saltar o que não é música|Passer ce qui n'est pas de la musique|Nicht-Musik überspringen|Salta ciò che non è musica
+Se saltarán {0} trozo{1} sin música · datos de |Serão saltadas {0} parte{1} sem música · dados do |{0} passage{1} sans musique sera ignoré · données de |{0} Teil(e) ohne Musik wird übersprungen · Daten von |Verranno saltate {0} parte{1} senza musica · dati di 
+Siguiente / anterior|Seguinte / anterior|Suivant / précédent|Weiter / zurück|Successivo / precedente
+Silenciado|Sem som|Muet|Stumm|Silenziato
+Silenciar|Silenciar|Couper le son|Stummschalten|Silenzia
+Solo audio|Só áudio|Audio seul|Nur Audio|Solo audio
+Una ventanita siempre encima|Uma janelinha sempre por cima|Une petite fenêtre toujours au-dessus|Ein kleines Fenster immer im Vordergrund|Una finestrella sempre in primo piano
+Volumen|Volume|Volume|Lautstärke|Volume
+Volumen |Volume |Volume |Lautstärke |Volume 
+Vídeo a pantalla completa|Vídeo em ecrã inteiro|Vidéo en plein écran|Video im Vollbild|Video a schermo intero
+Vídeo en grande|Vídeo em grande|Vidéo en grand|Großes Video|Video grande
+autopromoción|autopromoção|autopromotion|Eigenwerbung|autopromozione
+avance|antevisão|aperçu|Vorschau|anteprima
+final|final|fin|Abspann|finale
+parte sin música|parte sem música|passage sans musique|Teil ohne Musik|parte senza musica
+patrocinio|patrocínio|sponsor|Sponsor|sponsor
+petición de suscribirse|pedido de subscrição|demande d'abonnement|Abo-Aufforderung|richiesta di iscrizione

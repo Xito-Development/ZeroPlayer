@@ -587,7 +587,8 @@ private fun SettingsPage(sec: Section, bottomPad: Dp, showBack: Boolean = true, 
                     }
                     Section.VIDEO -> {
                         ChoiceItem(I18n.L("Al salir del vídeo"), I18n.L("Qué pasa si vas al inicio o cambias de app mientras se reproduce"), listOf(I18n.L("Flotante"), I18n.L("Solo sonido"), I18n.L("Pausar")), s.onLeave) { v -> Prefs.update { it.copy(onLeave = v) } }
-                        ChoiceItem(I18n.L("Giro de pantalla"), null, listOf(I18n.L("Según el vídeo"), I18n.L("Libre"), I18n.L("Horizontal")), s.orientation) { v -> Prefs.update { it.copy(orientation = v) } }
+                        SwitchItem(I18n.L("Girar los vídeos solos"), I18n.L("El vídeo gira al girar el móvil, aunque tengas el giro automático desactivado"), s.autoRotate) { v -> Prefs.update { it.copy(autoRotate = v) } }
+                        if (!s.autoRotate) ChoiceItem(I18n.L("Giro de pantalla"), null, listOf(I18n.L("Según el vídeo"), I18n.L("Libre"), I18n.L("Horizontal")), s.orientation) { v -> Prefs.update { it.copy(orientation = v) } }
                         ChoiceItem(I18n.L("Imagen al abrir un vídeo"), null, listOf(I18n.L("Ajustar"), I18n.L("Recortar"), I18n.L("Estirar")), s.defaultScale.coerceIn(0, 2)) { v -> Prefs.update { it.copy(defaultScale = v) } }
                         GroupItem {
                             Text(I18n.L("Velocidad predeterminada"), style = MaterialTheme.typography.titleSmall)

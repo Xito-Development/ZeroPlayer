@@ -16,6 +16,7 @@ internal val SETTINGS_INDEX: List<Triple<String, String, String>> = listOf(
     Triple("Color de la app", "", "LOOK"),
     Triple("Al abrir la app", "", "LOOK"),
     Triple("Al salir del vídeo", "Qué pasa si vas al inicio o cambias de app mientras se reproduce", "VIDEO"),
+    Triple("Girar los vídeos solos", "El vídeo gira al girar el móvil, aunque tengas el giro automático desactivado", "VIDEO"),
     Triple("Giro de pantalla", "", "VIDEO"),
     Triple("Imagen al abrir un vídeo", "", "VIDEO"),
     Triple("Ocultar los controles", "Tiempo sin tocar la pantalla", "VIDEO"),

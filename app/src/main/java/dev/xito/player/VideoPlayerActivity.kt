@@ -64,6 +64,7 @@ class VideoPlayerActivity : ComponentActivity() {
         Prefs.init(this)
         Library.init(this)
         Player.init(this)
+        if (Prefs.settings.value.autoRotate) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
         if (Build.VERSION.SDK_INT >= 28) {
             window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
         }
@@ -110,6 +111,12 @@ class VideoPlayerActivity : ComponentActivity() {
                     },
                     onPickSubtitle = { runCatching { subtitlePicker.launch(arrayOf("*/*")) } },
                     onVideoSize = { w, h ->
+                        // Girar solo: sigue al sensor del móvil (también tumbado o boca abajo), aunque el giro automático
+                        // del sistema esté apagado. Si giras tú con el botón, manda tu elección.
+                        if (Prefs.settings.value.autoRotate) {
+                            if (!userRotated) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+                            return@VideoPlayerScreen
+                        }
                         when (Prefs.settings.value.orientation) {
                             1 -> requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
                             2 -> requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE

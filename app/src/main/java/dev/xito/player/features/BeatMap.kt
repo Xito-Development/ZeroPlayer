@@ -62,16 +62,22 @@ object BeatMap {
         if (current.value?.key != key) current.value = null
         if (jobKey == key && job?.isActive == true) return
         if (key in failed || e.live) return
+        var headers: kotlin.collections.Map<String, String> = emptyMap()
         val url: String? = if (e.isNetwork) {
             if (DataSaver.active()) return
-            val s = dev.xito.player.playback.Player.currentStream
-            (s?.audioUrl ?: s?.videoUrl ?: e.uri.toString()).takeUnless { Hls.looksLike(it) } ?: return
+            // Hay que esperar a que la canción esté resuelta (la dirección del audio de ESTA canción, no de la anterior);
+            // antes se probaba con el enlace de la página, fallaba y no se volvía a intentar nunca.
+            val s = dev.xito.player.playback.Player.currentStream ?: return
+            if (dev.xito.player.playback.Player.state.value.current?.key != key) return
+            if (s.youtubeId != null && e.remoteId != null && s.youtubeId != e.remoteId) return
+            headers = s.headers
+            (s.audioUrl ?: s.videoUrl)?.takeUnless { Hls.looksLike(it) } ?: return
         } else null
         job?.cancel()
         jobKey = key
         val app = context.applicationContext
         job = scope.launch {
-            val m = runCatching { analyze(app, e, url) }.getOrNull()
+            val m = runCatching { analyze(app, e, url, headers) }.getOrNull()
             synchronized(this@BeatMap) {
                 if (m == null) { failed += key; return@launch }
                 cache[key] = m
@@ -81,11 +87,11 @@ object BeatMap {
         }
     }
 
-    private suspend fun analyze(context: Context, e: MediaEntry, url: String?): Map? {
+    private suspend fun analyze(context: Context, e: MediaEntry, url: String?, headers: kotlin.collections.Map<String, String>): Map? {
         val ex = MediaExtractor()
         try {
             when {
-                url != null -> ex.setDataSource(url)
+                url != null -> ex.setDataSource(url, headers)
                 e.path != null && java.io.File(e.path).canRead() -> ex.setDataSource(e.path)
                 else -> ex.setDataSource(context, e.uri, null)
             }

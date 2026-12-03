@@ -129,7 +129,10 @@ fun BoxScope.ParkedSessionTab(bottom: Dp, show: Boolean) {
         exit = slideOutHorizontally(spring(0.9f, 420f)) { it } + fadeOut(),
     ) {
         val cur = p?.current ?: return@AnimatedVisibility
-        AnimatedContent(cur.key, transitionSpec = { (scaleIn(initialScale = 0.7f) + fadeIn()) togetherWith fadeOut() }, label = "tab") { _ ->
+        // Cada lado de la animación dibuja SU sesión (antes la que se iba ya mostraba la nueva).
+        AnimatedContent(p, contentKey = { it?.current?.key }, transitionSpec = { (scaleIn(initialScale = 0.7f) + fadeIn()) togetherWith fadeOut() }, label = "tab") { shown ->
+            @Suppress("NAME_SHADOWING") val p = shown ?: return@AnimatedContent
+            @Suppress("NAME_SHADOWING") val cur = p.current ?: return@AnimatedContent
             Row(
                 Modifier.offset { IntOffset(drag.value.roundToInt(), 0) }
                     .graphicsLayer { val k = (-drag.value / 300f).coerceIn(0f, 0.12f); scaleX = 1f + k; scaleY = 1f + k }

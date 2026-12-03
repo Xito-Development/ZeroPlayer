@@ -61,6 +61,7 @@ data class AppSettings(
     val showRemaining: Boolean = false,
     val defaultSpeed: Int = 2,        // índice en SPEEDS (2 = 1×)
     val orientation: Int = 0,         // vídeo: 0 según el vídeo · 1 libre · 2 siempre horizontal
+    val autoRotate: Boolean = false,  // 2.25.1 · el vídeo gira al girar el móvil aunque el giro automático del sistema esté apagado
     val pinchZoom: Boolean = true,
     val sponsorBlock: Boolean = true,
     val sbCategories: Int = 0b000111, // patrocinio · autopromoción · recordatorios (ver SponsorBlock.CATEGORIES)
@@ -176,6 +177,7 @@ object Prefs {
             showRemaining = sp.getBoolean("showRemaining", d.showRemaining),
             defaultSpeed = sp.getInt("defaultSpeed", d.defaultSpeed),
             orientation = sp.getInt("orientation", d.orientation),
+            autoRotate = sp.getBoolean("autoRotate", d.autoRotate),
             pinchZoom = sp.getBoolean("pinchZoom", d.pinchZoom),
             sponsorBlock = sp.getBoolean("sponsorBlock", d.sponsorBlock),
             sbCategories = sp.getInt("sbCategories", d.sbCategories),
@@ -235,7 +237,7 @@ object Prefs {
             .putInt("voiceSensitivity", s.voiceSensitivity).putBoolean("voiceEcho", s.voiceEcho).putBoolean("voiceDuck", s.voiceDuck).putBoolean("voiceOnlyMine", s.voiceOnlyMine).putBoolean("voiceAlways", s.voiceAlways)
             .putBoolean("onboarded", s.onboarded)
             .putInt("startTab2", s.startTab).putBoolean("showRemaining", s.showRemaining)
-            .putInt("defaultSpeed", s.defaultSpeed).putInt("orientation", s.orientation)
+            .putInt("defaultSpeed", s.defaultSpeed).putInt("orientation", s.orientation).putBoolean("autoRotate", s.autoRotate)
             .putBoolean("pinchZoom", s.pinchZoom).putBoolean("sponsorBlock", s.sponsorBlock)
             .putInt("sbCategories", s.sbCategories).putBoolean("skipSilence", s.skipSilence)
             .putBoolean("hideShort", s.hideShort).putInt("lyricsSize", s.lyricsSize)

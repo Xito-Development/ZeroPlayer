@@ -116,8 +116,10 @@ private fun rememberAudioPulse(on: Boolean): Triple<AudioPulse, () -> FloatArray
     val context = androidx.compose.ui.platform.LocalContext.current
     // 2.23 · Primero, el ritmo sacado de la propia canción (sin micrófono). Mientras se analiza (o si no se puede),
     // se escucha lo que suena con el permiso del micrófono; si tampoco hay, golpes simulados.
-    val cur = dev.xito.player.playback.Player.state.collectAsState().value.current
-    LaunchedEffect(on, cur?.key) { if (on && cur != null) dev.xito.player.features.BeatMap.request(context, cur) }
+    val pst = dev.xito.player.playback.Player.state.collectAsState().value
+    val cur = pst.current
+    // También cuando termina de resolverse (las de internet necesitan la dirección real del audio).
+    LaunchedEffect(on, cur?.key, pst.resolving) { if (on && cur != null && !pst.resolving) dev.xito.player.features.BeatMap.request(context, cur) }
     val map = dev.xito.player.features.BeatMap.current.collectAsState().value?.takeIf { on && it.key == cur?.key }
     val allowed = remember(on) {
         androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
