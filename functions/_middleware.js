@@ -9,7 +9,15 @@ const COOKIE = 'zp_ok';
 const HOURS = 24;
 const VERIFY = '/__zp/verify';
 // Buscadores y vistas previas de enlaces (WhatsApp, Telegram…) pasan sin comprobación: si no, no verían la página.
-const CRAWLERS = /Googlebot|bingbot|DuckDuckBot|YandexBot|Applebot|Baiduspider|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|TelegramBot|Discordbot|Slackbot|Pinterestbot|redditbot/i;
+const CRAWLERS = new RegExp([
+  // Google: buscador, herramienta de inspección de Search Console, verificación del sitio, IA y otros
+  'Googlebot', 'Google-InspectionTool', 'Google-Site-Verification', 'GoogleOther', 'Google-Extended', 'Google-CloudVertexBot', 'Storebot-Google', 'AdsBot-Google', 'Mediapartners-Google', 'APIs-Google', 'FeedFetcher-Google', 'Google-Read-Aloud',
+  // Otros buscadores y asistentes de IA (para que puedan hablar de ZeroPlayer)
+  'bingbot', 'BingPreview', 'msnbot', 'DuckDuckBot', 'YandexBot', 'Applebot', 'Baiduspider', 'Qwantbot', 'Ecosia', 'Brave',
+  'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Perplexity-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'CCBot', 'Amazonbot', 'meta-externalagent',
+  // Vistas previas de enlaces
+  'facebookexternalhit', 'Facebot', 'Twitterbot', 'LinkedInBot', 'WhatsApp', 'TelegramBot', 'Discordbot', 'Slackbot', 'Pinterestbot', 'redditbot', 'SkypeUriPreview', 'Embedly',
+].join('|'), 'i');
 
 const enc = new TextEncoder();
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
