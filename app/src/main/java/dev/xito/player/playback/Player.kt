@@ -457,6 +457,38 @@ object Player {
         saveSession()
     }
 
+    /** «Deshacer» al quitar de la cola: vuelve a su sitio exacto (también si estaba antes de la que suena). */
+    fun restoreAt(index: Int, item: MediaEntry) {
+        val s = state.value
+        if (s.queue.isEmpty()) { playQueue(listOf(item), 0); return }
+        val at = index.coerceIn(0, s.queue.size)
+        original = original + item
+        state.update { it.copy(queue = it.queue.toMutableList().apply { add(at, item) }, index = if (at <= it.index) it.index + 1 else it.index) }
+        saveSession()
+    }
+
+    /** Pone la canción [index] justo después de la que suena (2.26). */
+    fun moveNext(index: Int) {
+        val s = state.value
+        if (index !in s.queue.indices || index == s.index || index == s.index + 1) return
+        val q = s.queue.toMutableList()
+        val item = q.removeAt(index)
+        val cur = if (index < s.index) s.index - 1 else s.index
+        q.add(cur + 1, item)
+        state.update { it.copy(queue = q, index = cur) }
+        saveSession()
+    }
+
+    /** Quita todo lo que viene después de la que suena (2.26). */
+    fun clearUpcoming() {
+        val s = state.value
+        if (s.index + 1 >= s.queue.size) return
+        val keep = s.queue.subList(0, s.index + 1).toList()
+        original = original.filter { o -> keep.any { it === o } }
+        state.update { it.copy(queue = keep) }
+        saveSession()
+    }
+
     /** Mueve una pista de la cola una posición arriba o abajo. */
     fun moveInQueue(index: Int, delta: Int) {
         val s = state.value
@@ -1011,30 +1043,31 @@ object Player {
      * Cola de un artista: si pones algo desde la página de un artista, al acabarse sigue SOLO con canciones suyas
      * (antes seguía con la radio, que mete a otros artistas). [pool] son todas sus canciones conocidas.
      */
-    private class ArtistMode(val name: String, val pool: List<MediaEntry>)
+    private class ArtistMode(val name: String, val pool: List<MediaEntry>, val id: String? = null)
     @Volatile private var artistMode: ArtistMode? = null
 
     private fun setArtistMode(m: ArtistMode?) {
         artistMode = m
         Prefs.putString("queueArtist", m?.name.orEmpty())
+        Prefs.putString("queueArtistId", m?.id.orEmpty())
     }
 
-    fun playArtist(name: String, songs: List<MediaEntry>, index: Int, shuffle: Boolean = false) {
+    fun playArtist(name: String, songs: List<MediaEntry>, index: Int, shuffle: Boolean = false, id: String? = null) {
         if (songs.isEmpty()) return
         if (shuffle) playShuffled(songs) else playQueue(songs, index)
-        setArtistMode(ArtistMode(name, songs))
+        setArtistMode(ArtistMode(name, songs, id))
     }
 
     /** Han llegado más canciones del artista (su lista completa tarda un poco más que su página). */
     fun artistSongsLoaded(name: String, songs: List<MediaEntry>) {
         val m = artistMode ?: return
-        if (m.name == name) artistMode = ArtistMode(name, (m.pool + songs).distinctBy { it.remoteId })
+        if (m.name == name) artistMode = ArtistMode(name, (m.pool + songs).distinctBy { it.remoteId }, m.id)
     }
 
     /** Al abrir la app con la cola de la última vez: si era de un artista, sigue siéndolo. */
     private fun restoreArtistMode() {
         val name = Prefs.getString("queueArtist").orEmpty()
-        if (name.isNotBlank() && artistMode == null) artistMode = ArtistMode(name, emptyList())
+        if (name.isNotBlank() && artistMode == null) artistMode = ArtistMode(name, emptyList(), Prefs.getString("queueArtistId")?.ifBlank { null })
     }
 
     private suspend fun artistBatch(m: ArtistMode, limit: Int): List<MediaEntry> {
@@ -1044,9 +1077,9 @@ object Player {
         var fresh = pool.filter { it.remoteId !in inQueue }
         if (fresh.size < limit) {
             // Se buscan más canciones suyas (solo suyas: las de otros artistas se descartan).
-            val more = runCatching { dev.xito.player.features.YtMusic.artistSearch(m.name) }.getOrDefault(emptyList()).map { it.entry() }
+            val more = runCatching { dev.xito.player.features.YtMusic.artistSearch(m.name, id = m.id) }.getOrDefault(emptyList()).map { it.entry() }
             pool = (pool + more).distinctBy { it.remoteId }
-            if (artistMode === m) artistMode = ArtistMode(m.name, pool)
+            if (artistMode === m) artistMode = ArtistMode(m.name, pool, m.id)
             fresh = pool.filter { it.remoteId !in inQueue }
         }
         if (fresh.isEmpty()) {

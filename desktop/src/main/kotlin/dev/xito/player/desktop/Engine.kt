@@ -154,7 +154,17 @@ object Engine {
     }
 
     private val events = object : MediaPlayerEventAdapter() {
-        override fun playing(mediaPlayer: MediaPlayer) { liveStartedAt = System.currentTimeMillis(); skips = 0; restored = false; state.value = state.value.copy(playing = true, buffering = false, error = null) ; readMeta(mediaPlayer) }
+        override fun playing(mediaPlayer: MediaPlayer) { liveStartedAt = System.currentTimeMillis(); skips = 0; restored = false; state.value = state.value.copy(playing = true, buffering = false, error = null) ; readMeta(mediaPlayer); reapplyVolume(); scope.launch { kotlinx.coroutines.delay(600); reapplyVolume() } }
+        // El volumen se vuelve a poner al empezar a sonar: VLC no lo aplica hasta que hay salida de audio, y a veces
+        // arrancaba en silencio hasta tocar la barra del volumen (2.26).
+        override fun audioDeviceChanged(mediaPlayer: MediaPlayer, audioDevice: String?) { reapplyVolume() }
+        override fun muted(mediaPlayer: MediaPlayer, muted: Boolean) { if (muted != state.value.muted) reapplyVolume() }
+        override fun volumeChanged(mediaPlayer: MediaPlayer, volume: Float) {
+            if (volume < 0f || kotlin.math.abs(volume * 100f - state.value.volume) <= 2f || System.currentTimeMillis() - volumeFixAt < 400) return
+            // Al arrancar (los primeros segundos) manda la barra; después, si lo cambias desde el mezclador de Windows, la barra lo sigue.
+            if (System.currentTimeMillis() - liveStartedAt < 4000) reapplyVolume()
+            else state.value = state.value.copy(volume = (volume * 100f).toInt().coerceIn(0, 150))
+        }
         override fun paused(mediaPlayer: MediaPlayer) { state.value = state.value.copy(playing = false); savePosition() }
         override fun stopped(mediaPlayer: MediaPlayer) { state.value = state.value.copy(playing = false) }
         override fun timeChanged(mediaPlayer: MediaPlayer, newTime: Long) {
@@ -214,7 +224,8 @@ object Engine {
             val art = m.get(Meta.ARTWORK_URL)?.takeIf { it.isNotBlank() }
             // En los canales en directo se quedan el nombre y el logo del canal (la radio a veces manda la canción: va como artista).
             state.value = if (state.value.current?.live == true) state.value.copy(artist = (title ?: artist) ?: state.value.artist)
-                else state.value.copy(title = title ?: state.value.title, artist = artist ?: state.value.artist, art = art)
+                // Sin carátula en el archivo (las canciones de YouTube no la llevan) se queda la que ya había.
+                else state.value.copy(title = title ?: state.value.title, artist = artist ?: state.value.artist, art = art ?: state.value.art)
         }
     }
 
@@ -260,12 +271,13 @@ object Engine {
      * (la radio mete a otros artistas).
      */
     @Volatile private var artistName: String? = null
+    @Volatile private var artistId: String? = null
     @Volatile private var artistPool: List<YtMusic.Track> = emptyList()
 
-    fun playArtist(name: String, songs: List<YtMusic.Track>, start: Int) {
+    fun playArtist(name: String, songs: List<YtMusic.Track>, start: Int, id: String? = null) {
         if (songs.isEmpty()) return
         playQueue(songs.map { it.item() }, start)
-        artistName = name; artistPool = songs
+        artistName = name; artistId = id; artistPool = songs
     }
 
     /** Han llegado más canciones del artista (la lista completa tarda un poco más que su página). */
@@ -278,7 +290,7 @@ object Engine {
         val inQueue = q.mapNotNullTo(HashSet()) { YtMusic.idOf(it) }
         var fresh = artistPool.filter { it.id !in inQueue }
         if (fresh.size < limit) {
-            val more = runCatching { YtMusic.artistSearch(name) }.getOrDefault(emptyList())
+            val more = runCatching { YtMusic.artistSearch(name, id = artistId) }.getOrDefault(emptyList())
             if (artistName == name) artistPool = (artistPool + more).distinctBy { it.id }
             fresh = artistPool.filter { it.id !in inQueue }
         }
@@ -316,6 +328,54 @@ object Engine {
     fun enqueue(items: List<Item>) {
         val have = queue.value.map { it.location }.toSet()
         queue.value = queue.value + items.filter { it.location !in have }
+    }
+
+    // ---------------------------------------------------------------- Editar la cola (2.26)
+
+    /** Quita la canción [i] de la cola (la que suena no se quita). Devuelve la quitada (para «Deshacer»). */
+    fun removeAt(i: Int): Item? {
+        val q = queue.value
+        if (i !in q.indices || i == index) return null
+        val it = q[i]
+        queue.value = q.toMutableList().apply { removeAt(i) }
+        if (i < index) index--
+        saveSession()
+        return it
+    }
+
+    /** Vuelve a poner una canción quitada en su sitio. */
+    fun restoreAt(i: Int, item: Item) {
+        val q = queue.value.toMutableList()
+        val at = i.coerceIn(0, q.size)
+        q.add(at, item); queue.value = q
+        if (at <= index) index++
+        saveSession()
+    }
+
+    /** Mueve la canción [from] a la posición [to] (la que suena sigue sonando). */
+    fun move(from: Int, to: Int) {
+        val q = queue.value.toMutableList()
+        if (from !in q.indices || to !in q.indices || from == to) return
+        val cur = q.getOrNull(index)
+        val it = q.removeAt(from); q.add(to, it)
+        queue.value = q
+        index = when {
+            from == index -> to
+            cur != null -> q.indexOf(cur).takeIf { i -> i >= 0 } ?: index
+            else -> index
+        }
+        saveSession()
+    }
+
+    /** Pone la canción [i] justo después de la que suena. */
+    fun moveNext(i: Int) { if (i > index) move(i, index + 1) else if (i < index) move(i, index) }
+
+    /** Quita todo lo que viene después de la que suena. */
+    fun clearUpcoming() {
+        val q = queue.value
+        if (index + 1 >= q.size) return
+        queue.value = q.subList(0, index + 1).toList()
+        saveSession()
     }
 
     /** Pone una canción justo después de la que suena. */
@@ -470,6 +530,14 @@ object Engine {
         if (state.value.time > 4000 || index == 0) seekTo(0) else load(index - 1)
     }
     fun jumpTo(i: Int) = load(i)
+    @Volatile private var volumeFixAt = 0L
+    /** Pone en VLC el volumen y el silencio que se ven en la barra (si VLC se ha quedado con otros). */
+    private fun reapplyVolume() {
+        val p = player ?: return
+        volumeFixAt = System.currentTimeMillis()
+        p.submit { runCatching { p.audio().setVolume(state.value.volume); p.audio().isMute = state.value.muted } }
+    }
+
     private var volumeSave: kotlinx.coroutines.Job? = null
     fun setVolume(v: Int) {
         val vol = v.coerceIn(0, 150); state.value = state.value.copy(volume = vol, muted = false); player?.audio()?.setVolume(vol)

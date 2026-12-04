@@ -194,7 +194,8 @@ object Jam {
     private fun applyFollow() {
         val u = ui.value ?: return
         if (!u.follow || u.host) return
-        val e = Rooms.unwire(u.now)
+        // Escuchando el Jam: siempre como audio.
+        val e = Rooms.unwire(u.now)?.let { if (it.video && it.location.contains("youtube.com/watch")) it.copy(video = false, location = it.location.replace("www.youtube.com", "music.youtube.com")) else it }
         val s = Engine.state.value
         if (e == null) { if (s.playing) Engine.toggle(); return }
         val target = u.position()

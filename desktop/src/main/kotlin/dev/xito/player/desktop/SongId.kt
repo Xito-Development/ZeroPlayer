@@ -18,7 +18,8 @@ object SongId {
     sealed interface Outcome {
         data class Found(val match: Match) : Outcome
         data object NoMatch : Outcome
-        data class Failed(val reason: String) : Outcome
+        /** [mic]: el micrófono no da sonido (lo más normal: Windows no deja usarlo a las apps de escritorio). */
+        data class Failed(val reason: String, val mic: Boolean = false) : Outcome
     }
 
     /** Graba [seconds] segundos del micrófono a 16 kHz, mono. */
@@ -35,8 +36,11 @@ object SongId {
     }
 
     suspend fun listen(seconds: Int = 10): Outcome = withContext(Dispatchers.IO) {
-        val pcm = record(seconds) ?: return@withContext Outcome.Failed(t("No se encontró ningún micrófono", "No microphone found"))
-        if (pcm.maxOfOrNull { kotlin.math.abs(it.toInt()) } ?: 0 < 300) return@withContext Outcome.Failed(t("No se oye nada. Acerca el micrófono a la música", "Can't hear anything. Move the microphone closer to the music"))
+        val pcm = record(seconds) ?: return@withContext Outcome.Failed(t("No se encontró ningún micrófono. Comprueba que está conectado y que Windows deja usarlo a las apps.", "No microphone found. Check it's connected and that Windows lets apps use it."), mic = true)
+        val peak = pcm.maxOfOrNull { kotlin.math.abs(it.toInt()) } ?: 0
+        // Silencio total (todo ceros): Windows está bloqueando el micrófono para las apps de escritorio.
+        if (peak == 0) return@withContext Outcome.Failed(t("Windows no deja a ZeroPlayer usar el micrófono. Actívalo en Privacidad › Micrófono («Permitir que las aplicaciones de escritorio accedan al micrófono»).", "Windows isn't letting ZeroPlayer use the microphone. Turn it on in Privacy › Microphone (“Let desktop apps access your microphone”)."), mic = true)
+        if (peak < 300) return@withContext Outcome.Failed(t("No se oye nada. Acerca el micrófono a la música", "Can't hear anything. Move the microphone closer to the music"), mic = true)
         shazam(pcm)
     }
 

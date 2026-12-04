@@ -1,0 +1,7 @@
+Añadir al final|Add to the end|Adicionar ao fim|Ajouter à la fin|Ans Ende hinzufügen|Aggiungi alla fine
+Añadir canciones|Add songs|Adicionar músicas|Ajouter des titres|Songs hinzufügen|Aggiungi brani
+Borrar lo que viene|Clear up next|Limpar o que vem a seguir|Vider la suite|Als Nächstes leeren|Svuota i prossimi
+Buscar canciones para añadir|Search songs to add|Procurar músicas para adicionar|Chercher des titres à ajouter|Songs zum Hinzufügen suchen|Cerca brani da aggiungere
+Deshacer|Undo|Desfazer|Annuler|Rückgängig|Annulla
+Poner la siguiente|Play next|Tocar a seguir|Lire ensuite|Als Nächstes abspielen|Riproduci dopo
+Quitada: {0}|Removed: {0}|Removida: {0}|Retiré : {0}|Entfernt: {0}|Rimosso: {0}

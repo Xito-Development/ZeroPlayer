@@ -84,6 +84,9 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import androidx.compose.ui.input.pointer.onPointerEvent
+import androidx.compose.foundation.gestures.animateScrollBy
+import kotlinx.coroutines.launch
 import java.net.URI
 import kotlin.math.PI
 import kotlin.math.sin
@@ -437,21 +440,45 @@ fun tintFor(key: String): Color = Color(Accents[(key.hashCode() and 0x7fffffff) 
 
 @Composable
 fun rememberArt(url: String?): ImageBitmap? {
-    var img by remember(url) { mutableStateOf<ImageBitmap?>(null) }
+    var img by remember(url) { mutableStateOf(url?.let { ArtCache.get(it) }) }
     LaunchedEffect(url) {
-        if (url == null) return@LaunchedEffect
-        img = withContext(Dispatchers.IO) {
-            runCatching {
-                val bytes = if (url.startsWith("file:")) File(URI(url)).readBytes() else (URI(url).toURL().openConnection() as java.net.HttpURLConnection).run {
-                    // Algunos servidores (Wikimedia) rechazan las peticiones sin un nombre de app.
-                    setRequestProperty("User-Agent", "ZeroPlayer (https://github.com/Xito-Development/ZeroPlayer)"); connectTimeout = 15_000; readTimeout = 20_000
-                    try { inputStream.use { it.readBytes() } } finally { disconnect() }
-                }
-                org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap()
-            }.getOrNull()
-        }
+        if (url == null || img != null) return@LaunchedEffect
+        img = withContext(Dispatchers.IO) { ArtCache.load(url) }
     }
     return img
+}
+
+/**
+ * Carátulas: se guardan las últimas en memoria (al volver a una lista salen al momento), se reintenta una vez y, si
+ * la de YouTube no existe en grande (pasa con «maxresdefault»), se usa la normal.
+ */
+object ArtCache {
+    private val mem = object : java.util.LinkedHashMap<String, ImageBitmap>(64, 0.75f, true) {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<String, ImageBitmap>?) = size > 160
+    }
+    fun get(url: String): ImageBitmap? = synchronized(mem) { mem[url] }
+
+    private fun fetch(url: String): ImageBitmap? = runCatching {
+        val bytes = if (url.startsWith("file:")) File(URI(url)).readBytes() else (URI(url).toURL().openConnection() as java.net.HttpURLConnection).run {
+            // Algunos servidores (Wikimedia) rechazan las peticiones sin un nombre de app.
+            setRequestProperty("User-Agent", "ZeroPlayer (https://github.com/Xito-Development/ZeroPlayer)"); connectTimeout = 15_000; readTimeout = 20_000
+            instanceFollowRedirects = true
+            try { if (responseCode !in 200..299) error("HTTP $responseCode"); inputStream.use { it.readBytes() } } finally { disconnect() }
+        }
+        org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap()
+    }.getOrNull()
+
+    fun load(url: String): ImageBitmap? {
+        get(url)?.let { return it }
+        val yt = Regex("""i\.ytimg\.com/vi(?:_webp)?/([\w-]{11})/""").find(url)?.groupValues?.get(1)
+        // 1.º la carátula tal cual; si falla: la normal de YouTube (si es de YouTube) o la misma otra vez al rato.
+        val tries = if (yt != null) listOf(url, "https://i.ytimg.com/vi/$yt/hqdefault.jpg", "https://i.ytimg.com/vi/$yt/mqdefault.jpg").distinct() else listOf(url, url)
+        tries.forEachIndexed { n, u ->
+            if (n == 1 && yt == null) Thread.sleep(1200)
+            fetch(u)?.let { b -> synchronized(mem) { mem[url] = b }; return b }
+        }
+        return null
+    }
 }
 
 @Composable
@@ -612,3 +639,18 @@ fun Modifier.liquidGlass(shape: androidx.compose.ui.graphics.Shape, tint: Color 
             glassDetails(shape, dark, light.value, origin, window)
         }
 }
+
+/**
+ * Filas horizontales (estanterías de YouTube Music…): la rueda normal del ratón las mueve de lado. Cuando la fila
+ * llega al final, la rueda vuelve a mover la página hacia abajo.
+ */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+fun Modifier.wheelRow(state: androidx.compose.foundation.lazy.LazyListState, scope: kotlinx.coroutines.CoroutineScope): Modifier =
+    this.then(Modifier.onPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Scroll) { e ->
+        val d = e.changes.firstOrNull()?.scrollDelta ?: return@onPointerEvent
+        val amount = if (d.x != 0f) d.x else d.y
+        if (amount == 0f) return@onPointerEvent
+        if ((amount > 0 && !state.canScrollForward) || (amount < 0 && !state.canScrollBackward)) return@onPointerEvent
+        scope.launch { state.animateScrollBy(amount * 120f, androidx.compose.animation.core.tween(160)) }
+        e.changes.forEach { it.consume() }
+    })

@@ -1,8 +1,13 @@
 package dev.xito.player.desktop
 
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.automirrored.rounded.List
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -171,19 +176,7 @@ fun NowPlaying(onClose: () -> Unit) {
                 }
                 if (tab == 1) { LyricsPanel(s); return@Column }
                 if (tab == 2) { StatsPanel(); return@Column }
-                LazyColumn(Modifier.fillMaxSize().glassSurface(RoundedCornerShape(20.dp)).padding(6.dp)) {
-                    itemsIndexed(queue, key = { i, it -> "$i" + it.key }) { i, it ->
-                        val cur = it.key == s.current?.key
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (cur) Color(0x33FFFFFF) else Color.Transparent).pointerHoverIcon(Hand).clickable { Engine.jumpTo(i) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            ItemArt(it, Modifier.size(40.dp), 8.dp, 16.dp)
-                            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                                Text(it.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = if (cur) FontWeight.Bold else FontWeight.Normal)
-                                Text(it.artist ?: it.folder, color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall, maxLines = 1)
-                            }
-                            if (cur) PlayingBars(s.playing, Color.White)
-                        }
-                    }
-                }
+                QueueEditor(queue, s)
             }
         }
         RoundIcon(Icons.Rounded.KeyboardArrowDown, t("Cerrar", "Close"), onClose, Modifier.align(Alignment.TopStart).padding(16.dp), size = 40.dp, tint = Color.White)
@@ -848,5 +841,112 @@ private fun TopRow(i: Int, x: PlayLog.Top, round: Boolean = false) {
             if (x.sub.isNotBlank()) Text(x.sub, color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(if (x.plays == 1) t("1 vez", "1 play") else t("{0} veces", "{0} plays").replace("{0}", x.plays.toString()), color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+
+/**
+ * «A continuación» que se puede editar (2.26): arrastrar del asa para cambiar el orden, y al pasar el ratón: subir,
+ * bajar, «poner la siguiente» y quitar (con «Deshacer»). Arriba: añadir canciones buscándolas y borrar lo que viene.
+ */
+@Composable
+private fun QueueEditor(queue: List<Item>, s: Engine.State) {
+    val scope = rememberCoroutineScope()
+    var undo by remember { mutableStateOf<Pair<Int, Item>?>(null) }
+    LaunchedEffect(undo) { if (undo != null) { delay(5000); undo = null } }
+    var adding by remember { mutableStateOf(false) }
+    val curIndex = queue.indexOfFirst { it.key == s.current?.key }
+    val list = androidx.compose.foundation.lazy.rememberLazyListState((curIndex - 1).coerceAtLeast(0))
+    Column(Modifier.fillMaxSize().glassSurface(RoundedCornerShape(20.dp)).padding(6.dp)) {
+        Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(t("{0} canciones", "{0} songs").replace("{0}", queue.size.toString()), Modifier.weight(1f), color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.labelLarge)
+            RoundIcon(Icons.Rounded.Add, t("Añadir canciones", "Add songs"), { adding = !adding }, size = 34.dp, tint = Color.White, active = adding)
+            if (curIndex in 0 until queue.lastIndex) RoundIcon(Icons.Rounded.ClearAll, t("Borrar lo que viene", "Clear up next"), { Engine.clearUpcoming() }, size = 34.dp, tint = Color.White)
+        }
+        if (adding) QueueAdd { adding = false }
+        undo?.let { (i, it) ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x33FFFFFF)).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(t("Quitada: {0}", "Removed: {0}").replace("{0}", it.title), Modifier.weight(1f), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
+                TextButton({ Engine.restoreAt(i, it); undo = null }) { Text(t("Deshacer", "Undo"), color = Color.White, fontWeight = FontWeight.Bold) }
+            }
+        }
+        val rowPx = with(androidx.compose.ui.platform.LocalDensity.current) { 60.dp.toPx() }
+        var dragging by remember { mutableStateOf(-1) }
+        var dragAcc by remember { mutableStateOf(0f) }
+        // Claves que no cambian al mover una canción (si no, el arrastre se corta al primer paso).
+        val keys = remember(queue) { val seen = HashMap<String, Int>(); queue.map { e -> val n = (seen[e.key] ?: 0) + 1; seen[e.key] = n; "${e.key}#$n" } }
+        LazyColumn(Modifier.fillMaxSize(), list) {
+            itemsIndexed(queue, key = { i, _ -> keys[i] }) { i, it ->
+                val cur = i == curIndex
+                val idx by rememberUpdatedState(i)
+                val source = remember { MutableInteractionSource() }
+                val hover by source.collectIsHoveredAsState()
+                Row(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(12.dp))
+                    .background(when { dragging == i -> Color(0x55FFFFFF); cur -> Color(0x33FFFFFF); hover -> Color(0x14FFFFFF); else -> Color.Transparent })
+                    .hoverable(source).pointerHoverIcon(Hand).clickable { Engine.jumpTo(i) }.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // Asa para arrastrar.
+                    Icon(Icons.Rounded.DragIndicator, t("Arrastra para mover", "Drag to move"), Modifier.size(22.dp).pointerHoverIcon(androidx.compose.ui.input.pointer.PointerIcon(java.awt.Cursor(java.awt.Cursor.MOVE_CURSOR)))
+                        .pointerInput(Unit) {
+                            detectDragGestures(onDragStart = { dragging = idx; dragAcc = 0f }, onDragEnd = { dragging = -1 }, onDragCancel = { dragging = -1 }) { ch, d ->
+                                ch.consume()
+                                dragAcc += d.y
+                                val from = dragging
+                                if (from < 0) return@detectDragGestures
+                                val last = Engine.queue.value.lastIndex
+                                if (dragAcc > rowPx / 2 && from < last) { Engine.move(from, from + 1); dragging = from + 1; dragAcc -= rowPx }
+                                else if (dragAcc < -rowPx / 2 && from > 0) { Engine.move(from, from - 1); dragging = from - 1; dragAcc += rowPx }
+                            }
+                        }, tint = Color.White.copy(alpha = if (hover || dragging == i) 0.8f else 0.25f))
+                    ItemArt(it, Modifier.padding(start = 4.dp).size(40.dp), 8.dp, 16.dp)
+                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                        Text(it.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = if (cur) FontWeight.Bold else FontWeight.Normal)
+                        Text(it.artist ?: it.folder, color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                    }
+                    if (cur) PlayingBars(s.playing, Color.White)
+                    else if (hover) {
+                        if (i != curIndex + 1) RoundIcon(Icons.AutoMirrored.Rounded.QueueMusic, t("Poner la siguiente", "Play next"), { Engine.moveNext(i) }, size = 32.dp, tint = Color.White)
+                        RoundIcon(Icons.Rounded.KeyboardArrowUp, t("Subir", "Move up"), { Engine.move(i, i - 1) }, size = 32.dp, tint = Color.White)
+                        RoundIcon(Icons.Rounded.KeyboardArrowDown, t("Bajar", "Move down"), { Engine.move(i, i + 1) }, size = 32.dp, tint = Color.White)
+                        RoundIcon(Icons.Rounded.Close, t("Quitar de la cola", "Remove from queue"), { Engine.removeAt(i)?.let { r -> undo = i to r } }, size = 32.dp, tint = Color.White)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Buscar en YouTube Music y añadir a la cola (al final o como siguiente). */
+@Composable
+private fun QueueAdd(onClose: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var q by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<YtMusic.Track>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var added by remember { mutableStateOf(setOf<String>()) }
+    fun go() { if (q.isBlank()) return; loading = true; scope.launch { results = runCatching { YtMusic.search(q.trim()).tracks.take(10) }.getOrDefault(emptyList()); loading = false } }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(Color(0x22FFFFFF)).padding(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(Color(0x33000000)).padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
+                if (q.isEmpty()) Text(t("Buscar canciones para añadir", "Search songs to add"), color = Color.White.copy(alpha = 0.5f))
+                androidx.compose.foundation.text.BasicTextField(q, { q = it }, singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+                    modifier = Modifier.fillMaxWidth().onPreviewKeyEvent { e -> if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.key == androidx.compose.ui.input.key.Key.Enter) { go(); true } else false })
+            }
+            if (loading) CircularProgressIndicator(Modifier.padding(horizontal = 8.dp).size(20.dp), strokeWidth = 2.dp, color = Color.White)
+            else RoundIcon(Icons.Rounded.Search, t("Buscar", "Search"), { go() }, size = 36.dp, tint = Color.White)
+            RoundIcon(Icons.Rounded.Close, t("Cerrar", "Close"), onClose, size = 36.dp, tint = Color.White)
+        }
+        results.forEach { tr ->
+            val done = tr.id in added
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                ArtBox(tr.thumb ?: "https://i.ytimg.com/vi/${tr.id}/hqdefault.jpg", tr.id, Modifier.size(36.dp), 8.dp, 16.dp)
+                Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                    Text(tr.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                    Text(tr.artists, color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
+                }
+                RoundIcon(Icons.AutoMirrored.Rounded.QueueMusic, t("Poner la siguiente", "Play next"), { Engine.playNext(tr.item()); added = added + tr.id }, size = 32.dp, tint = Color.White)
+                RoundIcon(if (done) Icons.Rounded.Check else Icons.Rounded.Add, t("Añadir al final", "Add to the end"), { if (!done) { Engine.enqueue(listOf(tr.item())); added = added + tr.id } }, size = 32.dp, tint = Color.White, active = done)
+            }
+        }
     }
 }

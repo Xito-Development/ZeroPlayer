@@ -20,6 +20,8 @@ object YtMusic {
     data class Track(
         val id: String, val title: String, val artists: String, val album: String = "",
         val durationSec: Long = 0, val thumb: String? = null, val video: Boolean = false,
+        /** Id (canal) de cada artista con enlace: para no confundir artistas que se llaman igual. */
+        val artistIds: List<String> = emptyList(),
     ) {
         fun entry(): MediaEntry = MediaEntry(
             id = ("ytm:$id").hashCode().toLong(), uri = Uri.parse("https://music.youtube.com/watch?v=$id"), path = null,
@@ -236,6 +238,11 @@ object YtMusic {
 
     private fun <T> add(l: MutableList<T>, v: T) { l += v }
 
+    /** Ids de los artistas con enlace de una fila (2.26: dos artistas con el mismo nombre ya no se mezclan). */
+    private fun artistIdsOf(runs: List<JSONObject>): List<String> = runs.filter { pageType(it) == "MUSIC_PAGE_TYPE_ARTIST" || pageType(it) == "MUSIC_PAGE_TYPE_USER_CHANNEL" }
+        .mapNotNull { it.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")?.optString("browseId")?.takeIf { id -> id.isNotBlank() } }.distinct()
+
+
     private val junk = Regex(
         "\\s*[(\\[](?:[^)\\]]*\\b(?:official|oficial|offizielles|officiel|ufficiale|video|vídeo|vidéo|videoclip|clip|audio|lyrics?|letra|paroles|testo|visuali[sz]er|mv|m/v|hd|hq|4k)\\b[^)\\]]*)[)\\]]",
         RegexOption.IGNORE_CASE,
@@ -288,7 +295,7 @@ object YtMusic {
         if (videoId != null) {
             val (artists, album, dur) = splitMeta(metaRuns)
             val vt = videoType(r)
-            return polish(Track(videoId, title, artists, album.ifBlank { fallbackAlbum }, dur, thumb, video = vt != null && vt != "MUSIC_VIDEO_TYPE_ATV"), metaRuns)
+            return polish(Track(videoId, title, artists, album.ifBlank { fallbackAlbum }, dur, thumb, video = vt != null && vt != "MUSIC_VIDEO_TYPE_ATV"), metaRuns).copy(artistIds = artistIdsOf(metaRuns))
         }
         val be = r.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint") ?: return null
         return collectionOf(be, title, metaRuns.joinToString("") { it.optString("text") }.split("•").map { it.trim() }.filter { it.isNotBlank() }.joinToString(" • "), thumb)
@@ -318,7 +325,7 @@ object YtMusic {
         nav?.optJSONObject("watchEndpoint")?.optString("videoId")?.takeIf { it.isNotBlank() }?.let { id ->
             val (artists, album, dur) = splitMeta(sub)
             val vt = videoType(r)
-            return polish(Track(id, title, artists, album, dur, thumb, video = vt != null && vt != "MUSIC_VIDEO_TYPE_ATV"), sub)
+            return polish(Track(id, title, artists, album, dur, thumb, video = vt != null && vt != "MUSIC_VIDEO_TYPE_ATV"), sub).copy(artistIds = artistIdsOf(sub))
         }
         val be = nav?.optJSONObject("browseEndpoint") ?: return null
         return collectionOf(be, title, sub.joinToString("") { it.optString("text") }, thumb)
@@ -330,7 +337,7 @@ object YtMusic {
         val (artists, album, _) = splitMeta(by)
         val dur = parseDuration(text(r.optJSONObject("lengthText"))) ?: 0
         val vt = videoType(r)
-        return polish(Track(id, text(r.optJSONObject("title")).trim(), artists, album, dur, bestThumb(r), video = vt != null && vt != "MUSIC_VIDEO_TYPE_ATV"), by)
+        return polish(Track(id, text(r.optJSONObject("title")).trim(), artists, album, dur, bestThumb(r), video = vt != null && vt != "MUSIC_VIDEO_TYPE_ATV"), by).copy(artistIds = artistIdsOf(by))
     }
 
     /** Episodio de pódcast (fila de varias líneas). */
@@ -574,12 +581,23 @@ object YtMusic {
         if (songsListOf[browseId] == null) runCatching { artist(browseId) }
         val all = ArrayList(top)
         songsListOf[browseId]?.let { id -> runCatching { page(id, 400).tracks }.getOrNull()?.let { all += it } }
-        if (all.size < 40) all += runCatching { artistSearch(name) }.getOrDefault(emptyList())
-        all.filter(::visible).distinctBy { it.id }.distinctBy { QueueBrain.songKey(it.title, it.artists) }
+        if (all.size < 40) all += runCatching { artistSearch(name, id = browseId) }.getOrDefault(emptyList())
+        ownedBy(all, browseId).filter(::visible).distinctBy { it.id }.distinctBy { QueueBrain.songKey(it.title, it.artists) }
     }
 
     /** Canciones de [name] buscándolas (filtro «Canciones»), quitando las que son de otros artistas. */
-    suspend fun artistSearch(name: String, pages: Int = 3): List<Track> = withContext(Dispatchers.IO) {
+    /**
+     * Quita las canciones que YouTube pone en la lista de un artista pero son de OTRO con el mismo nombre (pasa con
+     * nombres cortos: «KOPA» y un «Kopa» turco). Si casi ninguna lleva el id del artista (YouTube a veces usa otro
+     * canal para el mismo artista), no se quita nada.
+     */
+    fun ownedBy(list: List<Track>, artistId: String?): List<Track> {
+        if (artistId.isNullOrBlank()) return list
+        val ok = list.filter { it.artistIds.isEmpty() || artistId in it.artistIds }
+        return if (ok.size >= 10 || ok.size * 10 >= list.size * 3) ok else list
+    }
+
+    suspend fun artistSearch(name: String, pages: Int = 3, id: String? = null): List<Track> = withContext(Dispatchers.IO) {
         if (name.isBlank()) return@withContext emptyList()
         val out = ArrayList<Track>()
         var o = post("search", JSONObject().put("query", name).put("params", "EgWKAQIIAWoMEA4QChADEAQQCRAF"), auth = signedIn)
@@ -592,7 +610,8 @@ object YtMusic {
             if (more.isEmpty()) break
             out += more; token = nextToken(o); n++
         }
-        out.filter { !it.video && QueueBrain.byArtist(it.artists, name) }.distinctBy { it.id }
+        // Con el id del artista se queda solo con las suyas (no con las de otro que se llama igual).
+        out.filter { !it.video && if (id != null && it.artistIds.isNotEmpty()) id in it.artistIds else QueueBrain.byArtist(it.artists, name) }.distinctBy { it.id }
     }
 
     // ------------------------------------------------------------------ Biblioteca (con cuenta)

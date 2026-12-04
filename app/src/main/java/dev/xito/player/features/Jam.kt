@@ -213,7 +213,8 @@ object Jam {
         val u = ui.value ?: return
         if (!u.follow || u.host) return
         val now = u.now
-        val e = Rooms.unwire(now)
+        // Escuchando el Jam: siempre como audio (un vídeo musical no abre el reproductor de vídeo).
+        val e = Rooms.unwire(now)?.let { if (it.remoteId != null && it.isVideo) it.copy(isVideo = false, uri = android.net.Uri.parse("https://music.youtube.com/watch?v=${it.remoteId}")) else it }
         if (now == null || e == null) { if (Player.state.value.playing) Player.pause(); return }
         val target = u.position()
         val cur = Player.state.value.current

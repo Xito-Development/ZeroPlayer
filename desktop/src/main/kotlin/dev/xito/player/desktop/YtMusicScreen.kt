@@ -132,7 +132,7 @@ fun YtMusicScreen(onPlay: (List<Item>, Int) -> Unit) {
             when (d) {
                 null -> when (tb) { 0 -> HomeFeed(actions, { stack.add(YtmDest.Feed(it)) }); 1 -> ExploreFeed(actions) { stack.add(YtmDest.Feed(it)) }; else -> YourMusic(actions) }
                 is YtmDest.Search -> SearchResults(d, actions, { p -> stack[stack.lastIndex] = d.copy(params = p) })
-                is YtmDest.Open -> if (d.c.kind == YtMusic.Kind.ARTIST || d.c.browseId.startsWith("UC")) ArtistPage(d.c, actions) else CollectionPage(d.c, actions)
+                is YtmDest.Open -> if (d.c.kind == YtMusic.Kind.ARTIST || d.c.browseId.startsWith("UC")) ArtistPage(d.c, actions) { stack.add(YtmDest.Feed(it)) } else CollectionPage(d.c, actions)
                 is YtmDest.Feed -> FeedPage(d.nav, actions) { stack.add(YtmDest.Feed(it)) }
             }
         }
@@ -180,6 +180,10 @@ private fun RecognizeDialog(onClose: () -> Unit, onPlay: (SongId.Match) -> Unit)
                     Text(if (o is SongId.Outcome.Failed) o.reason else t("No se ha reconocido la canción", "Couldn't recognize the song"), Modifier.padding(top = 14.dp), style = MaterialTheme.typography.titleMedium)
                     Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         PillButton(t("Reintentar", "Retry"), Icons.Rounded.Refresh, { attempt++ })
+                        // Abre los permisos del micrófono de Windows (las apps de escritorio no pueden pedirlo con un aviso).
+                        if (o is SongId.Outcome.Failed && o.mic && System.getProperty("os.name").orEmpty().startsWith("Windows")) PillButton(t("Permisos del micrófono", "Microphone permissions"), Icons.Rounded.Mic, {
+                            runCatching { ProcessBuilder("cmd", "/c", "start", "", "ms-settings:privacy-microphone").start() }
+                        }, primary = false)
                         PillButton(t("Cerrar", "Close"), null, onClose, primary = false)
                     }
                 }
@@ -309,10 +313,10 @@ private fun ShelfView(sh: YtMusic.Shelf, a: TrackActions, onNav: (YtMusic.Nav) -
         if (sh.buttons.isNotEmpty()) FlowRow(Modifier.padding(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             sh.buttons.forEach { b -> MoodChip(b) { onNav(b) } }
         }
-        if (sh.tracks.isNotEmpty()) LazyRow(contentPadding = PaddingValues(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (sh.tracks.isNotEmpty()) WRow(Modifier, contentPadding = PaddingValues(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             itemsIndexed(sh.tracks) { i, tr -> Card(tr.thumb, tr.title, tr.artists, if (tr.video) 16f / 9f else 1f, round = false, onClick = { a.play(sh.tracks, i) }, onRadio = { a.radio(tr) }, onNext = { Engine.playNext(tr.item()); Engine.notices.tryEmit(t("Se reproducirá a continuación", "Will play next")) }) }
         }
-        if (sh.collections.isNotEmpty()) LazyRow(Modifier.padding(top = if (sh.tracks.isNotEmpty()) 14.dp else 0.dp), contentPadding = PaddingValues(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (sh.collections.isNotEmpty()) WRow(Modifier.padding(top = if (sh.tracks.isNotEmpty()) 14.dp else 0.dp), contentPadding = PaddingValues(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             itemsIndexed(sh.collections) { _, c -> Card(c.thumb, c.title, c.subtitle, 1f, round = c.kind == YtMusic.Kind.ARTIST, onClick = { a.open(c) }) }
         }
     }
@@ -402,13 +406,13 @@ private fun SearchResults(d: YtmDest.Search, a: TrackActions, onFilter: (String?
     if (r == null) { Loading(err, retry); return }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
         if (r.filters.isNotEmpty()) item {
-            LazyRow(contentPadding = PaddingValues(horizontal = 32.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            WRow(Modifier, contentPadding = PaddingValues(horizontal = 32.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { Chip(t("Todo", "All"), null, d.params == null) { onFilter(null) } }
                 itemsIndexed(r.filters) { _, (name, p) -> Chip(name, null, d.params == p) { onFilter(p) } }
             }
         }
         if (r.collections.isNotEmpty()) item {
-            LazyRow(Modifier.padding(top = 8.dp, bottom = 10.dp), contentPadding = PaddingValues(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            WRow(Modifier.padding(top = 8.dp, bottom = 10.dp), contentPadding = PaddingValues(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 itemsIndexed(r.collections) { _, c -> Card(c.thumb, c.title, c.subtitle, 1f, round = c.kind == YtMusic.Kind.ARTIST, onClick = { a.open(c) }) }
             }
         }
@@ -418,7 +422,10 @@ private fun SearchResults(d: YtmDest.Search, a: TrackActions, onFilter: (String?
                 PillButton(t("Reproducir todo", "Play all"), Icons.Rounded.PlayArrow, { a.play(r.tracks, 0) }, primary = false)
             }
         }
-        itemsIndexed(r.tracks) { i, _ -> TrackRow(r.tracks, i, a) }
+        // Al tocar una canción buscada suena ella y detrás canciones parecidas (como en la app de YouTube Music);
+        // antes la cola eran todos los resultados, que mezclan cosas que no tienen nada que ver.
+        val one = TrackActions({ l, i -> a.play(listOf(l[i]), 0) }, a.radio, a.open)
+        itemsIndexed(r.tracks) { i, _ -> TrackRow(r.tracks, i, one) }
         if (r.tracks.isEmpty() && r.collections.isEmpty()) item { Text(t("No hay resultados.", "No results."), Modifier.padding(32.dp)) }
     }
 }
@@ -462,7 +469,7 @@ private fun CollectionPage(c: YtMusic.Collection, a: TrackActions) {
 }
 
 @Composable
-private fun ArtistPage(c: YtMusic.Collection, a: TrackActions) {
+private fun ArtistPage(c: YtMusic.Collection, a: TrackActions, onNav: (YtMusic.Nav) -> Unit) {
     val (r, err, retry) = rememberLoad("artist:${c.browseId}") { YtMusic.artist(c.browseId) }
     if (r == null) { Loading(err, retry); return }
     val (p, cols) = r
@@ -474,20 +481,34 @@ private fun ArtistPage(c: YtMusic.Collection, a: TrackActions) {
         all = l; Engine.artistSongsLoaded(name, l)
     }
     val songs = all ?: p.tracks
-    val mine = remember(a, name) { TrackActions({ l, i -> Engine.playArtist(name, l, i) }, a.radio, a.open) }
+    val mine = remember(a, name) { TrackActions({ l, i -> Engine.playArtist(name, l, i, c.browseId) }, a.radio, a.open) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
         item { PageHeader(p.thumb ?: c.thumb, name, if (all == null) t("Artista · buscando todas sus canciones…", "Artist · finding all their songs…") else t("Artista · la cola sigue solo con canciones suyas", "Artist · the queue keeps to their songs only"), true, songs, mine) }
         if (songs.isNotEmpty()) item { Text(t("Canciones", "Songs"), Modifier.padding(start = 32.dp, top = 6.dp, bottom = 6.dp), style = MaterialTheme.typography.titleLarge) }
         itemsIndexed(songs.take(30)) { i, _ -> TrackRow(songs, i, mine) }
+        // Estanterías de su página tal cual (álbumes, sencillos, listas…), cada una con «Ver más» para verlas todas.
+        val shelves = YtMusic.artistShelvesOf[c.browseId].orEmpty()
+        if (shelves.isNotEmpty()) {
+            items(shelves.size) { i -> ShelfView(shelves[i], a, onNav) }
+            return@LazyColumn
+        }
         val groups = cols.groupBy { it.kind }
         listOf(YtMusic.Kind.ALBUM to t("Álbumes y sencillos", "Albums & singles"), YtMusic.Kind.PLAYLIST to t("Listas", "Playlists"), YtMusic.Kind.ARTIST to t("A los fans también les gusta", "Fans also like")).forEach { (k, title) ->
             val l = groups[k].orEmpty()
             if (l.isNotEmpty()) item {
                 Text(title, Modifier.padding(start = 32.dp, top = 22.dp, bottom = 10.dp), style = MaterialTheme.typography.titleLarge)
-                LazyRow(contentPadding = PaddingValues(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                WRow(Modifier, contentPadding = PaddingValues(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     itemsIndexed(l) { _, x -> Card(x.thumb, x.title, x.subtitle, 1f, round = x.kind == YtMusic.Kind.ARTIST, onClick = { a.open(x) }) }
                 }
             }
         }
     }
+}
+
+/** Fila horizontal que también se mueve con la rueda del ratón. */
+@Composable
+private fun WRow(modifier: Modifier, contentPadding: PaddingValues, horizontalArrangement: Arrangement.Horizontal, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+    val st = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    LazyRow(modifier.wheelRow(st, scope), st, contentPadding = contentPadding, horizontalArrangement = horizontalArrangement, content = content)
 }

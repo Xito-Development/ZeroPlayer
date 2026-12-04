@@ -664,7 +664,7 @@ private fun PageView(o: Open, bottomPad: Dp, onBack: () -> Unit, onMenu: (YtMusi
     val tracks = local?.tracks ?: allSongs ?: page?.tracks.orEmpty()
     val listId = local?.id
     val play: (Int, Boolean) -> Unit = { i, shuffle ->
-        if (artist != null) Player.playArtist(title, tracks.map { it.entry() }, i, shuffle) else playList(tracks, i, shuffle)
+        if (artist != null) Player.playArtist(title, tracks.map { it.entry() }, i, shuffle, id = artist.browseId) else playList(tracks, i, shuffle)
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomPad + 16.dp)) {
         item {

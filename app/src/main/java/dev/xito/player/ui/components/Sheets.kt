@@ -1,5 +1,11 @@
 package dev.xito.player.ui.components
 
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.ClearAll
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import dev.xito.player.data.I18n
 
 import androidx.compose.foundation.background
@@ -225,7 +231,22 @@ fun QueueSheet(onDismiss: () -> Unit) {
         val seen = HashMap<String, Int>()
         state.queue.map { e -> val n = (seen[e.key] ?: 0) + 1; seen[e.key] = n; "${e.key}#${n}" }
     }
+    var adding by remember { mutableStateOf(false) }
+    var undo by remember { mutableStateOf<Pair<Int, dev.xito.player.data.MediaEntry>?>(null) }
+    LaunchedEffect(undo) { if (undo != null) { kotlinx.coroutines.delay(5000); undo = null } }
     XitoSheet(I18n.L("Cola · {0}", state.queue.size), onDismiss) {
+        // 2.26: añadir canciones buscándolas y borrar lo que viene.
+        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ExpressiveTextButton(I18n.L("Añadir canciones"), if (adding) Icons.Rounded.Close else Icons.Rounded.Add, { adding = !adding }, Modifier.weight(1f), primary = adding, height = 44.dp)
+            if (state.index + 1 < state.queue.size) ExpressiveTextButton(I18n.L("Borrar lo que viene"), Icons.Rounded.ClearAll, { Player.clearUpcoming() }, Modifier.weight(1f), primary = false, height = 44.dp)
+        }
+        if (adding) QueueAddSearch()
+        undo?.let { (i, e) ->
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.inverseSurface).padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(I18n.L("Quitada: {0}", e.title), Modifier.weight(1f), color = MaterialTheme.colorScheme.inverseOnSurface, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TextButton({ Player.restoreAt(i, e); undo = null }) { Text(I18n.L("Deshacer"), color = MaterialTheme.colorScheme.inversePrimary, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
+            }
+        }
         LazyColumn(Modifier.heightIn(max = 430.dp), listState, contentPadding = PaddingValues(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             itemsIndexed(state.queue, key = { i, _ -> keys[i] }) { i, e ->
                 val current = i == state.index
@@ -245,10 +266,11 @@ fun QueueSheet(onDismiss: () -> Unit) {
                             color = if (current) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
                         if (e.artist.isNotBlank()) Text(e.artist, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    if (!current && i != state.index + 1) IconButton({ Player.moveNext(i) }, Modifier.size(36.dp)) { Icon(Icons.AutoMirrored.Rounded.QueueMusic, I18n.L("Poner la siguiente"), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                     IconButton({ Player.moveInQueue(i, -1) }, Modifier.size(36.dp), enabled = i > 0) { Icon(Icons.Rounded.KeyboardArrowUp, I18n.L("Subir"), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                     IconButton({ Player.moveInQueue(i, 1) }, Modifier.size(36.dp), enabled = i < state.queue.lastIndex) { Icon(Icons.Rounded.KeyboardArrowDown, I18n.L("Bajar"), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                     if (current) dev.xito.player.features.PlayingBars(state.playing, Modifier.padding(horizontal = 14.dp), color = MaterialTheme.colorScheme.primary)
-                    else IconButton({ Player.removeAt(i) }) { Icon(Icons.Rounded.Close, I18n.L("Quitar de la cola"), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    else IconButton({ val e2 = state.queue[i]; Player.removeAt(i); undo = i to e2 }) { Icon(Icons.Rounded.Close, I18n.L("Quitar de la cola"), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
         }
@@ -261,6 +283,36 @@ fun QueueSheet(onDismiss: () -> Unit) {
         dev.xito.player.data.Library.createPlaylist(name, state.queue.map { it.key })
         saving = false
     }
+}
+
+/** Buscar en YouTube Music y añadir a la cola (como la siguiente o al final). */
+@Composable
+private fun QueueAddSearch() {
+    val scope = rememberCoroutineScope()
+    var q by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<dev.xito.player.features.YtMusic.Track>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var added by remember { mutableStateOf(setOf<String>()) }
+    fun go() { if (q.isBlank()) return; loading = true; scope.launch { results = runCatching { dev.xito.player.features.YtMusic.search(q.trim()).tracks.take(10) }.getOrDefault(emptyList()); loading = false } }
+    androidx.compose.material3.OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), singleLine = true,
+        placeholder = { Text(I18n.L("Buscar canciones para añadir")) },
+        trailingIcon = { if (loading) androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else IconButton({ go() }) { Icon(Icons.Rounded.Search, I18n.L("Buscar")) } },
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { go() }))
+    results.forEach { t ->
+        val e = remember(t) { t.entry() }
+        val done = t.id in added
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Artwork(e.art, Modifier.size(40.dp), RoundedCornerShape(10.dp), iconSize = 18.dp)
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(t.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(t.artists, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            IconButton({ Player.playNext(e); added = added + t.id }, Modifier.size(40.dp)) { Icon(Icons.AutoMirrored.Rounded.QueueMusic, I18n.L("Poner la siguiente")) }
+            IconButton({ if (!done) { Player.addToQueue(e); added = added + t.id } }, Modifier.size(40.dp)) { Icon(if (done) Icons.Rounded.Check else Icons.Rounded.Add, I18n.L("Añadir al final"), tint = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) }
+        }
+    }
+    Gap(6.dp)
 }
 
 @Composable

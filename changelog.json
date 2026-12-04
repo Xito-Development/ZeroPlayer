@@ -1,5 +1,43 @@
 [
  {
+  "version": "2.26.1",
+  "date": "2026-12-04",
+  "title": {
+   "es": "Cola editable y arreglos de YouTube Music",
+   "en": "Editable queue and YouTube Music fixes"
+  },
+  "items": [
+   {
+    "es": "Editar la cola: añadir canciones buscándolas (como la siguiente o al final), «poner la siguiente», quitar con «Deshacer» y borrar todo lo que viene. En Windows también se puede arrastrar para cambiar el orden.",
+    "en": "Edit the queue: add songs by searching (next or at the end), “play next”, remove with “Undo” and clear everything up next. On Windows you can also drag to reorder."
+   },
+   {
+    "es": "Ya no se cuelan canciones de otro artista que se llama igual en la cola de un artista (se usa su identificador de YouTube Music, no solo el nombre).",
+    "en": "Songs by a different artist with the same name no longer sneak into an artist's queue (it now uses their YouTube Music ID, not just the name)."
+   },
+   {
+    "es": "Windows: al tocar una canción buscada suena ella y detrás canciones parecidas (antes la cola eran todos los resultados).",
+    "en": "Windows: tapping a searched song plays it followed by similar songs (before, the queue was every search result)."
+   },
+   {
+    "es": "Windows: la página de un artista muestra sus álbumes, sencillos y listas con «Ver más» para abrirlos todos, y las filas se mueven con la rueda del ratón.",
+    "en": "Windows: an artist's page shows their albums, singles and playlists with “More” to open them all, and rows scroll with the mouse wheel."
+   },
+   {
+    "es": "Windows: arreglado el sonido que empezaba en silencio hasta tocar la barra del volumen, y las carátulas que desaparecían al reproducir o no cargaban.",
+    "en": "Windows: fixed sound starting silent until you touched the volume bar, and covers disappearing during playback or not loading."
+   },
+   {
+    "es": "Windows: si Windows bloquea el micrófono, «¿Qué suena?» lo avisa y abre los permisos del micrófono.",
+    "en": "Windows: if Windows blocks the microphone, “What's playing?” tells you and opens the microphone permissions."
+   },
+   {
+    "es": "En el Jam, los vídeos musicales suenan como audio al escuchar a la vez.",
+    "en": "In a Jam, music videos play as audio when listening along."
+   }
+  ]
+ },
+ {
   "version": "2.26.0",
   "date": "2026-12-04",
   "title": {

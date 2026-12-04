@@ -201,7 +201,8 @@ fun VideosScreen(onPlay: (List<Item>, Int) -> Unit) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "cont") {
                         Column {
                             SectionTitle(t("Seguir viendo", "Continue watching"))
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                            val contState = androidx.compose.foundation.lazy.rememberLazyListState(); val contScope = rememberCoroutineScope()
+                            LazyRow(Modifier.wheelRow(contState, contScope), contState, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                                 items(continuing, key = { "c" + it.key }) { v -> Box(Modifier.width(280.dp).staggerIn(continuing.indexOf(v))) { VideoCard(v) { onPlay(listOf(v), 0) } } }
                             }
                             Spacer(Modifier.height(6.dp))
