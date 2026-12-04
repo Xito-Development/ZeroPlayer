@@ -132,7 +132,7 @@ fun main(args: Array<String>) {
         }
         fun toggleFullscreen() { state.placement = if (fullscreen) WindowPlacement.Floating else WindowPlacement.Fullscreen }
         fun play(items: List<Item>, i: Int) { Engine.playQueue(items, i); view = if (items[i].video) "video" else view }
-        fun playUrl(url: String) { if (url.isBlank() || !Resolver.isSafeWebUrl(url)) return; Engine.playQueue(listOf(Item(url, url, null, video = true, remote = true)), 0); view = "video" }
+        fun playUrl(url: String) { Jam.codeFrom(url)?.let { Jam.join(it); return }; if (url.isBlank() || !Resolver.isSafeWebUrl(url)) return; Engine.playQueue(listOf(Item(url, url, null, video = true, remote = true)), 0); view = "video" }
         fun openFile(f: File) { Library.itemFor(f)?.let { play(listOf(it), 0) } }
         /** Lo que se suelta en la ventana: archivos, carpetas, subtítulos o un enlace. */
         fun dropped(files: List<File>, text: String?) {
@@ -236,6 +236,9 @@ fun main(args: Array<String>) {
                 window.minimumSize = java.awt.Dimension(820, 560)
                 // VLC arranca en segundo plano: la ventana responde desde el primer momento.
                 Engine.initAsync()
+                // 2.26: la cola de música de la última vez (en pausa) y tus dispositivos.
+                Engine.restoreSession()
+                Devices.start()
                 MediaKeys.start()
                 args.firstOrNull()?.let { a -> if (a.contains("://")) playUrl(a) else openFile(File(a)) }
                 launch { Library.scan() }
@@ -252,6 +255,9 @@ fun main(args: Array<String>) {
             // Deja listo lo que YouTube pide antes del primer vídeo.
             LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { FastYouTube.warmUp() } }
             IncomingTransferDialog()
+            DevicesAskDialog()
+            LaunchedEffect(windowVisible, state.isMinimized) { Devices.onForeground(windowVisible && !state.isMinimized) }
+            LaunchedEffect(Unit) { Devices.trayMsg.collect { (a, b) -> tray.sendNotification(androidx.compose.ui.window.Notification(a, b)) } }
             val settings by Settings.values.collectAsState()
             fun toggleMax() { state.placement = if (state.placement == WindowPlacement.Maximized) WindowPlacement.Floating else WindowPlacement.Maximized }
             // Botones de ventana: los de Windows (arriba a la derecha) o, si se elige en Ajustes, los de macOS (arriba a la izquierda).
@@ -333,6 +339,9 @@ fun main(args: Array<String>) {
                         }
                     }
                     UpdateCard(Modifier.align(Alignment.BottomEnd))
+                    HandoffOfferCard(Modifier.align(Alignment.BottomCenter).padding(bottom = if (engine.current != null && view == null) 96.dp else 0.dp))
+                    JamPanel()
+                    DevicesPanel()
                     androidx.compose.animation.AnimatedVisibility(onboarding, enter = fadeIn(), exit = fadeOut(tween(400)) + androidx.compose.animation.scaleOut(targetScale = 1.04f)) {
                         Box(Modifier.fillMaxSize()) {
                             Onboarding { onboarding = false }

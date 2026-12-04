@@ -1,0 +1,99 @@
+A continuación|Up next|A seguir|À suivre|Als Nächstes|A seguire
+Acepta en el otro dispositivo|Accept on the other device|Aceita no outro dispositivo|Accepte sur l'autre appareil|Bestätige auf dem anderen Gerät|Accetta sull'altro dispositivo
+Acepta en {0} para pasar la música aquí|Accept on {0} to move the music here|Aceita em {0} para passar a música para aqui|Accepte sur {0} pour transférer la musique ici|Bestätige auf {0}, um die Musik hierher zu holen|Accetta su {0} per spostare qui la musica
+Acepta en {0} para pasarle la música|Accept on {0} to send it the music|Aceita em {0} para lhe passar a música|Accepte sur {0} pour lui transférer la musique|Bestätige auf {0}, um die Musik dorthin zu schicken|Accetta su {0} per passargli la musica
+Ahora mismo no hay ningún otro dispositivo tuyo con ZeroPlayer abierto.|None of your other devices has ZeroPlayer open right now.|Neste momento nenhum outro dispositivo teu tem o ZeroPlayer aberto.|Aucun autre de tes appareils n'a ZeroPlayer ouvert pour l'instant.|Gerade hat keins deiner anderen Geräte ZeroPlayer geöffnet.|Al momento nessun altro tuo dispositivo ha ZeroPlayer aperto.
+Ahora suena en {0}|Now playing on {0}|Agora toca em {0}|Joue maintenant sur {0}|Läuft jetzt auf {0}|Ora suona su {0}
+Alguien|Someone|Alguém|Quelqu'un|Jemand|Qualcuno
+Añadida al Jam|Added to the Jam|Adicionada ao Jam|Ajoutée au Jam|Zum Jam hinzugefügt|Aggiunta al Jam
+Añadir canciones al Jam|Add songs to the Jam|Adicionar músicas ao Jam|Ajouter des titres au Jam|Songs zum Jam hinzufügen|Aggiungi brani al Jam
+Comparte el código o el enlace para que se unan|Share the code or the link so others can join|Partilha o código ou a ligação para que se juntem|Partage le code ou le lien pour qu'ils rejoignent|Teile den Code oder Link, damit andere beitreten|Condividi il codice o il link perché si uniscano
+Compartir enlace|Share link|Partilhar ligação|Partager le lien|Link teilen|Condividi link
+Código|Code|Código|Code|Code|Codice
+Desvincular este dispositivo|Unlink this device|Desvincular este dispositivo|Dissocier cet appareil|Dieses Gerät trennen|Scollega questo dispositivo
+El Jam ha terminado|The Jam has ended|O Jam terminou|Le Jam est terminé|Der Jam ist zu Ende|Il Jam è finito
+El anfitrión del Jam no está conectado|The Jam host isn't connected|O anfitrião do Jam não está ligado|L'hôte du Jam n'est pas connecté|Der Gastgeber des Jams ist nicht verbunden|L'host del Jam non è connesso
+El anfitrión no deja controlar el Jam|The host doesn't allow controlling the Jam|O anfitrião não deixa controlar o Jam|L'hôte ne permet pas de contrôler le Jam|Der Gastgeber erlaubt keine Steuerung des Jams|L'host non permette di controllare il Jam
+El anfitrión se ha desconectado|The host disconnected|O anfitrião desligou-se|L'hôte s'est déconnecté|Der Gastgeber hat die Verbindung getrennt|L'host si è disconnesso
+El otro dispositivo ha cerrado el código|The other device closed the code|O outro dispositivo fechou o código|L'autre appareil a fermé le code|Das andere Gerät hat den Code geschlossen|L'altro dispositivo ha chiuso il codice
+El que enseña el otro dispositivo|The one shown on the other device|O que mostra o outro dispositivo|Celui affiché sur l'autre appareil|Der auf dem anderen Gerät angezeigt wird|Quello mostrato sull'altro dispositivo
+Empezar un Jam|Start a Jam|Começar um Jam|Lancer un Jam|Jam starten|Avvia un Jam
+En {0} no suena nada|Nothing is playing on {0}|Em {0} não está a tocar nada|Rien ne joue sur {0}|Auf {0} läuft nichts|Su {0} non suona niente
+Enviar lo que suena|Send what's playing|Enviar o que está a tocar|Envoyer ce qui joue|Senden, was läuft|Invia ciò che suona
+Escribe este código en el otro dispositivo (Ajustes › Tus dispositivos):|Type this code on the other device (Settings › Your devices):|Escreve este código no outro dispositivo (Definições › Os teus dispositivos):|Saisis ce code sur l'autre appareil (Réglages › Tes appareils) :|Gib diesen Code auf dem anderen Gerät ein (Einstellungen › Deine Geräte):|Scrivi questo codice sull'altro dispositivo (Impostazioni › I tuoi dispositivi):
+Escribir un código|Enter a code|Escrever um código|Saisir un code|Code eingeben|Scrivi un codice
+Escuchad juntos y añadid canciones|Listen together and add songs|Ouçam juntos e adicionem músicas|Écoutez ensemble et ajoutez des titres|Hört zusammen und fügt Songs hinzu|Ascoltate insieme e aggiungete brani
+Escuchad música juntos: los demás ven lo que suena, añaden canciones y, si quieren, lo escuchan a la vez en su móvil, en su ordenador o en el navegador, sin instalar nada.|Listen to music together: others see what's playing, add songs and, if they want, listen at the same time on their phone, computer or browser, without installing anything.|Ouçam música juntos: os outros veem o que toca, adicionam músicas e, se quiserem, ouvem ao mesmo tempo no telemóvel, no computador ou no navegador, sem instalar nada.|Écoutez de la musique ensemble : les autres voient ce qui joue, ajoutent des titres et, s'ils veulent, écoutent en même temps sur leur téléphone, leur ordinateur ou le navigateur, sans rien installer.|Hört gemeinsam Musik: Die anderen sehen, was läuft, fügen Songs hinzu und hören auf Wunsch gleichzeitig auf Handy, Computer oder im Browser, ohne etwas zu installieren.|Ascoltate musica insieme: gli altri vedono cosa suona, aggiungono brani e, se vogliono, ascoltano in contemporanea su telefono, computer o browser, senza installare nulla.
+Escuchar también aquí|Also listen here|Ouvir também aqui|Écouter aussi ici|Auch hier hören|Ascolta anche qui
+Ese código no es válido|That code isn't valid|Esse código não é válido|Ce code n'est pas valide|Dieser Code ist ungültig|Questo codice non è valido
+Esta canción solo suena en el anfitrión|This song only plays on the host|Esta música só toca no anfitrião|Ce titre ne joue que chez l'hôte|Dieser Song läuft nur beim Gastgeber|Questo brano suona solo sull'host
+Jam|Jam|Jam|Jam|Jam|Jam
+Las canciones de tu móvil no se pueden añadir al Jam|Songs stored on your phone can't be added to the Jam|As músicas do teu telemóvel não podem ser adicionadas ao Jam|Les titres de ton téléphone ne peuvent pas être ajoutés au Jam|Songs von deinem Handy können nicht zum Jam hinzugefügt werden|I brani del tuo telefono non si possono aggiungere al Jam
+Lo que suena es de este móvil y no se puede pasar a otro dispositivo|What's playing is stored on this phone and can't be moved to another device|O que está a tocar é deste telemóvel e não pode passar para outro dispositivo|Ce qui joue est sur ce téléphone et ne peut pas passer sur un autre appareil|Was läuft, ist auf diesem Handy gespeichert und kann nicht auf ein anderes Gerät|Ciò che suona è su questo telefono e non si può passare a un altro dispositivo
+Los demás pueden controlar|Others can control|Os outros podem controlar|Les autres peuvent contrôler|Die anderen dürfen steuern|Gli altri possono controllare
+Mostrar un código|Show a code|Mostrar um código|Afficher un code|Code anzeigen|Mostra un codice
+Música pasada desde {0}|Music moved from {0}|Música passada de {0}|Musique transférée depuis {0}|Musik von {0} übernommen|Musica spostata da {0}
+No hay ningún Jam con ese código|There's no Jam with that code|Não há nenhum Jam com esse código|Aucun Jam avec ce code|Kein Jam mit diesem Code|Nessun Jam con questo codice
+No hay ningún dispositivo con ese código|There's no device with that code|Não há nenhum dispositivo com esse código|Aucun appareil avec ce code|Kein Gerät mit diesem Code|Nessun dispositivo con questo codice
+No lo han aceptado|They didn't accept|Não aceitaram|Ils n'ont pas accepté|Nicht angenommen|Non hanno accettato
+Nombre de este dispositivo|This device's name|Nome deste dispositivo|Nom de cet appareil|Name dieses Geräts|Nome di questo dispositivo
+Otro dispositivo|Another device|Outro dispositivo|Un autre appareil|Ein anderes Gerät|Un altro dispositivo
+Para escribirlo en el otro dispositivo|To type it on the other device|Para o escrever no outro dispositivo|Pour le saisir sur l'autre appareil|Zum Eingeben auf dem anderen Gerät|Da scrivere sull'altro dispositivo
+Pasa la música (con toda la cola) de un dispositivo a otro: móvil, tele u ordenador con ZeroPlayer. El otro dispositivo siempre tiene que aceptarlo.|Move the music (with the whole queue) from one device to another: phone, TV or computer with ZeroPlayer. The other device always has to accept.|Passa a música (com toda a fila) de um dispositivo para outro: telemóvel, TV ou computador com o ZeroPlayer. O outro dispositivo tem sempre de aceitar.|Transfère la musique (avec toute la file) d'un appareil à l'autre : téléphone, TV ou ordinateur avec ZeroPlayer. L'autre appareil doit toujours accepter.|Übertrage die Musik (mit der ganzen Warteschlange) von einem Gerät aufs andere: Handy, TV oder Computer mit ZeroPlayer. Das andere Gerät muss immer zustimmen.|Sposta la musica (con tutta la coda) da un dispositivo all'altro: telefono, TV o computer con ZeroPlayer. L'altro dispositivo deve sempre accettare.
+Pasar|Move|Passar|Transférer|Übertragen|Sposta
+Pasar a otro dispositivo|Move to another device|Passar para outro dispositivo|Transférer vers un autre appareil|Auf ein anderes Gerät übertragen|Sposta su un altro dispositivo
+Pasar aquí|Move here|Passar para aqui|Transférer ici|Hierher holen|Sposta qui
+Pasar la música a otro dispositivo, escuchar en grupo|Move the music to another device, listen as a group|Passar a música para outro dispositivo, ouvir em grupo|Transférer la musique vers un autre appareil, écouter en groupe|Musik auf ein anderes Gerät übertragen, gemeinsam hören|Sposta la musica su un altro dispositivo, ascolta in gruppo
+Pausar, pasar de canción y volver atrás|Pause, skip and go back|Pausar, passar à frente e voltar atrás|Mettre en pause, passer et revenir|Pausieren, überspringen und zurück|Mettere in pausa, saltare e tornare indietro
+Podrá ver qué suena aquí y pedirte la música (siempre tendrás que aceptarlo). Si no has sido tú, recházalo.|It will see what's playing here and can ask for the music (you'll always have to accept). If it wasn't you, decline.|Poderá ver o que toca aqui e pedir-te a música (terás sempre de aceitar). Se não foste tu, recusa.|Il pourra voir ce qui joue ici et te demander la musique (tu devras toujours accepter). Si ce n'est pas toi, refuse.|Es sieht, was hier läuft, und kann die Musik anfordern (du musst immer zustimmen). Wenn du es nicht warst, lehne ab.|Potrà vedere cosa suona qui e chiederti la musica (dovrai sempre accettare). Se non sei stato tu, rifiuta.
+Pon algo de música o añade canciones abajo|Play some music or add songs below|Põe música ou adiciona músicas abaixo|Mets de la musique ou ajoute des titres ci-dessous|Spiel Musik ab oder füge unten Songs hinzu|Metti della musica o aggiungi brani qui sotto
+Salir del Jam|Leave the Jam|Sair do Jam|Quitter le Jam|Jam verlassen|Esci dal Jam
+Sin conexión con el Jam|No connection to the Jam|Sem ligação ao Jam|Pas de connexion au Jam|Keine Verbindung zum Jam|Nessuna connessione al Jam
+Sin conexión con tus dispositivos|Not connected to your devices|Sem ligação aos teus dispositivos|Pas connecté à tes appareils|Keine Verbindung zu deinen Geräten|Nessuna connessione ai tuoi dispositivi
+Son 6 cifras|It's 6 digits|São 6 algarismos|C'est 6 chiffres|Es sind 6 Ziffern|Sono 6 cifre
+Sonando|Now playing|A tocar|En cours|Läuft gerade|In riproduzione
+Suena a la vez que en el anfitrión|Plays at the same time as on the host|Toca ao mesmo tempo que no anfitrião|Joue en même temps que chez l'hôte|Läuft gleichzeitig wie beim Gastgeber|Suona insieme all'host
+Suena en {0}|Playing on {0}|A tocar em {0}|Joue sur {0}|Läuft auf {0}|Suona su {0}
+Terminar el Jam|End the Jam|Terminar o Jam|Terminer le Jam|Jam beenden|Termina il Jam
+Todavía no suena nada|Nothing is playing yet|Ainda não está a tocar nada|Rien ne joue pour l'instant|Noch läuft nichts|Non suona ancora niente
+Tu móvil, tu tele o tu ordenador|Your phone, TV or computer|O teu telemóvel, TV ou computador|Ton téléphone, ta TV ou ton ordinateur|Dein Handy, TV oder Computer|Il tuo telefono, la TV o il computer
+Tus dispositivos|Your devices|Os teus dispositivos|Tes appareils|Deine Geräte|I tuoi dispositivi
+Tus dispositivos y Jam|Your devices and Jam|Os teus dispositivos e Jam|Tes appareils et Jam|Deine Geräte und Jam|I tuoi dispositivi e Jam
+Tú|You|Tu|Toi|Du|Tu
+Unirse|Join|Entrar|Rejoindre|Beitreten|Unisciti
+Vinculado con {0}|Linked with {0}|Vinculado a {0}|Associé à {0}|Verbunden mit {0}|Collegato a {0}
+Vincular|Link|Vincular|Associer|Verbinden|Collega
+Vincular otro dispositivo|Link another device|Vincular outro dispositivo|Associer un autre appareil|Weiteres Gerät verbinden|Collega un altro dispositivo
+Vincular un dispositivo|Link a device|Vincular um dispositivo|Associer un appareil|Gerät verbinden|Collega un dispositivo
+añadida por {0}|added by {0}|adicionada por {0}|ajoutée par {0}|hinzugefügt von {0}|aggiunta da {0}
+{0} ha añadido «{1}»|{0} added "{1}"|{0} adicionou «{1}»|{0} a ajouté « {1} »|{0} hat „{1}“ hinzugefügt|{0} ha aggiunto «{1}»
+{0} no lo ha aceptado|{0} didn't accept|{0} não aceitou|{0} n'a pas accepté|{0} hat nicht zugestimmt|{0} non ha accettato
+{0} personas en el Jam|{0} people in the Jam|{0} pessoas no Jam|{0} personnes dans le Jam|{0} Personen im Jam|{0} persone nel Jam
+{0} quiere seguir escuchando «{1}» y la cola. Aquí se pausará.|{0} wants to keep listening to "{1}" and the queue. It will pause here.|{0} quer continuar a ouvir «{1}» e a fila. Aqui vai pausar.|{0} veut continuer à écouter « {1} » et la file. Ici, la lecture se mettra en pause.|{0} möchte „{1}“ und die Warteschlange weiterhören. Hier wird pausiert.|{0} vuole continuare ad ascoltare «{1}» e la coda. Qui andrà in pausa.
+{0} se ha unido al Jam|{0} joined the Jam|{0} juntou-se ao Jam|{0} a rejoint le Jam|{0} ist dem Jam beigetreten|{0} si è unito al Jam
+{0} vinculado|{0} linked|{0} vinculado|{0} associé|{0} verbunden|{0} collegato
+«{0}» y la cola seguirán sonando aquí.|"{0}" and the queue will keep playing here.|«{0}» e a fila vão continuar a tocar aqui.|« {0} » et la file continueront de jouer ici.|„{0}“ und die Warteschlange laufen hier weiter.|«{0}» e la coda continueranno a suonare qui.
+¿Pasar la música a {0}?|Move the music to {0}?|Passar a música para {0}?|Transférer la musique vers {0} ?|Musik auf {0} übertragen?|Spostare la musica su {0}?
+¿Recibir la música de {0}?|Receive the music from {0}?|Receber a música de {0}?|Recevoir la musique de {0} ?|Musik von {0} empfangen?|Ricevere la musica da {0}?
+¿Te han pasado un código?|Got a code?|Deram-te um código?|On t'a donné un code ?|Hast du einen Code bekommen?|Ti hanno dato un codice?
+¿Vincular {0}?|Link {0}?|Vincular {0}?|Associer {0} ?|{0} verbinden?|Collegare {0}?
+Únete a mi Jam en ZeroPlayer: {0}|Join my Jam on ZeroPlayer: {0}|Junta-te ao meu Jam no ZeroPlayer: {0}|Rejoins mon Jam sur ZeroPlayer : {0}|Komm in meinen Jam auf ZeroPlayer: {0}|Unisciti al mio Jam su ZeroPlayer: {0}
+10 segundos atrás o adelante|10 seconds back or forward|10 segundos para trás ou para a frente|10 secondes en arrière ou en avant|10 Sekunden zurück oder vor|10 secondi indietro o avanti
+5 segundos atrás o adelante|5 seconds back or forward|5 segundos para trás ou para a frente|5 secondes en arrière ou en avant|5 Sekunden zurück oder vor|5 secondi indietro o avanti
+Aleatorio activado|Shuffle on|Aleatório ativado|Lecture aléatoire activée|Zufallswiedergabe an|Riproduzione casuale attiva
+Aleatorio desactivado|Shuffle off|Aleatório desativado|Lecture aléatoire désactivée|Zufallswiedergabe aus|Riproduzione casuale disattivata
+Atajos de teclado|Keyboard shortcuts|Atalhos de teclado|Raccourcis clavier|Tastenkürzel|Scorciatoie da tastiera
+Escanéalo con la cámara para unirte|Scan it with the camera to join|Lê-o com a câmara para entrares|Scanne-le avec l'appareil photo pour rejoindre|Scanne ihn mit der Kamera, um beizutreten|Scansionalo con la fotocamera per unirti
+Ir a ese punto (0 %, 10 %… 90 %)|Jump to that point (0%, 10%… 90%)|Ir para esse ponto (0 %, 10 %… 90 %)|Aller à ce point (0 %, 10 %… 90 %)|Zu dieser Stelle springen (0 %, 10 % … 90 %)|Vai a quel punto (0%, 10%… 90%)
+Repetir todo|Repeat all|Repetir tudo|Tout répéter|Alle wiederholen|Ripeti tutto
+Repetir una|Repeat one|Repetir uma|Répéter un titre|Einen wiederholen|Ripeti uno
+Siguiente o anterior|Next or previous|Seguinte ou anterior|Suivant ou précédent|Nächster oder vorheriger|Successivo o precedente
+Silenciar|Mute|Silenciar|Couper le son|Stummschalten|Silenzia
+Sin repetir|Repeat off|Sem repetir|Sans répétition|Wiederholen aus|Nessuna ripetizione
+Teclado conectado: pulsa ? para ver los atajos|Keyboard connected: press ? to see the shortcuts|Teclado ligado: carrega em ? para ver os atalhos|Clavier connecté : appuie sur ? pour voir les raccourcis|Tastatur verbunden: Drück ?, um die Kürzel zu sehen|Tastiera collegata: premi ? per vedere le scorciatoie
+Velocidad {0}x|Speed {0}x|Velocidade {0}x|Vitesse {0}x|Geschwindigkeit {0}x|Velocità {0}x
+Ver QR|Show QR|Ver QR|Voir le QR|QR anzeigen|Mostra QR
+Ver los atajos|Show the shortcuts|Ver os atalhos|Voir les raccourcis|Kürzel anzeigen|Mostra le scorciatoie
+Volumen|Volume|Volume|Volume|Lautstärke|Volume
+«{0}» ya está en la cola|"{0}" is already in the queue|«{0}» já está na fila|« {0} » est déjà dans la file|„{0}“ ist schon in der Warteschlange|«{0}» è già in coda
+Con un teclado conectado (Bluetooth o USB) controlas la música y los vídeos con las teclas|With a keyboard connected (Bluetooth or USB) you control music and videos with the keys|Com um teclado ligado (Bluetooth ou USB) controlas a música e os vídeos com as teclas|Avec un clavier connecté (Bluetooth ou USB), tu contrôles la musique et les vidéos avec les touches|Mit einer verbundenen Tastatur (Bluetooth oder USB) steuerst du Musik und Videos mit den Tasten|Con una tastiera collegata (Bluetooth o USB) controlli musica e video con i tasti

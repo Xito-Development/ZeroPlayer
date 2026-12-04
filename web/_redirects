@@ -5,3 +5,5 @@
 # ZeroPlayer TV: dirección corta para la app Downloader de Fire TV / Android TV
 /tv https://github.com/Xito-Development/ZeroPlayer/releases/latest/download/ZeroPlayer-TV-armeabi-v7a.apk 302
 /tv64 https://github.com/Xito-Development/ZeroPlayer/releases/latest/download/ZeroPlayer-TV-arm64-v8a.apk 302
+# Jam (2.26): zeroplayer.pages.dev/jam/CODIGO abre el Web Player dentro del Jam
+/jam/:code /web-player/?jam=:code 302

@@ -84,6 +84,9 @@ object Engine {
     val factoryOrNull: MediaPlayerFactory? get() = factory
     /** Lo que suena ahora (clave, dirección, opciones), para sacar el ritmo de la canción. */
     @Volatile var analysisSource: Triple<String, String, List<String>>? = null
+    /** Jam (2.26): escuchando el Jam de otro, el que decide qué viene después es el anfitrión. */
+    @Volatile var externalQueue = false
+    @Volatile var jamRoute: ((String) -> Boolean)? = null
 
     @Synchronized
     fun init() {
@@ -151,13 +154,14 @@ object Engine {
     }
 
     private val events = object : MediaPlayerEventAdapter() {
-        override fun playing(mediaPlayer: MediaPlayer) { liveStartedAt = System.currentTimeMillis(); state.value = state.value.copy(playing = true, buffering = false, error = null) ; readMeta(mediaPlayer) }
+        override fun playing(mediaPlayer: MediaPlayer) { liveStartedAt = System.currentTimeMillis(); skips = 0; restored = false; state.value = state.value.copy(playing = true, buffering = false, error = null) ; readMeta(mediaPlayer) }
         override fun paused(mediaPlayer: MediaPlayer) { state.value = state.value.copy(playing = false); savePosition() }
         override fun stopped(mediaPlayer: MediaPlayer) { state.value = state.value.copy(playing = false) }
         override fun timeChanged(mediaPlayer: MediaPlayer, newTime: Long) {
             timeStamp = System.nanoTime()
             state.value = state.value.copy(time = newTime)
-            if (newTime - lastSavedAt > 10_000 || newTime < lastSavedAt) { lastSavedAt = newTime; savePosition() }
+            if (newTime - lastSavedAt > 10_000 || newTime < lastSavedAt) { lastSavedAt = newTime; savePosition(); saveSession() }
+            maybePrefetch(newTime)
             // SponsorBlock: salta los tramos marcados de los vídeos de YouTube (una vez cada uno: si vuelves atrás, se respeta).
             segments.firstOrNull { newTime >= it.start && newTime < it.end - 600 && it.start !in skippedSegments }?.let { seg ->
                 skippedSegments += seg.start
@@ -179,6 +183,7 @@ object Engine {
                 return
             }
             if (cur?.live == true) { mediaPlayer.submit { if (!tryNextSignal()) liveDown() }; return }
+            if (cur != null && skipUnplayable(cur)) return
             state.value = state.value.copy(playing = false, buffering = false, error = t("No se puede reproducir este archivo", "This file can't be played"))
         }
     }
@@ -229,6 +234,7 @@ object Engine {
     }
 
     private fun onFinished() {
+        if (externalQueue) { state.value = state.value.copy(playing = false, time = 0); return }
         val cur = queue.value.getOrNull(index)
         if (cur != null && cur.video && !cur.remote) Settings.markDone(cur.key)
         if (cur?.live == true) {
@@ -377,7 +383,8 @@ object Engine {
         if (resolve) {
             val forcedStart = startAt; startAt = 0
             scope.launch {
-                runCatching { Resolver.resolve(item.location, combined) }.onSuccess { s ->
+                val pre = if (combined) null else prefetched.remove(item.key)?.takeIf { System.currentTimeMillis() - it.second < 20 * 60_000 }?.first
+                runCatching { pre ?: Resolver.resolve(item.location, combined) }.onSuccess { s ->
                     if (state.value.current != item) return@onSuccess
                     // Si ya sabíamos el título y el artista (YouTube Music, búsqueda…), se quedan esos.
                     val known = item.title != item.location
@@ -408,6 +415,7 @@ object Engine {
                 }.onFailure { e ->
                     if (state.value.current != item) return@onFailure
                     if (item.live) { p.submit { if (!tryNextSignal()) state.value = state.value.copy(resolving = false, error = (e.message ?: "").take(200).ifBlank { t("Este canal no emite ahora mismo", "This channel isn't broadcasting right now") }) }; return@onFailure }
+                    if (skipUnplayable(item)) return@onFailure
                     state.value = state.value.copy(resolving = false, error = t("No se pudo abrir el enlace", "Couldn't open the link") + "\n" + (e.message ?: "").take(200))
                 }
             }
@@ -437,7 +445,9 @@ object Engine {
         return (t.toFloat() / s.length).coerceIn(0f, 1f)
     }
 
-    fun toggle() { val p = player ?: return; if (state.value.current == null) return; p.submit { if (p.status().isPlaying) p.controls().pause() else p.controls().play() } }
+    fun toggle() {
+        if (restored && state.value.current != null) { restored = false; startAt = state.value.time; if (!ready.isCompleted) { scope.launch { awaitReady(); load(index) } } else load(index); return }
+        val p = player ?: return; if (state.value.current == null) return; p.submit { if (p.status().isPlaying) p.controls().pause() else p.controls().play() } }
     fun pause() { val p = player ?: return; p.submit { if (p.status().isPlaying) p.controls().pause() } }
     /** Salta a un porcentaje del vídeo (teclas 0 a 9). */
     fun seekPercent(pc: Int) { val l = state.value.length; if (l > 0) seekTo(l * pc / 100) }
@@ -445,12 +455,16 @@ object Engine {
     fun seekBy(ms: Long) = seekTo((state.value.time + ms).coerceIn(0, state.value.length.coerceAtLeast(0)))
     // En directo, después del último canal viene el primero (como en la tele).
     fun next() {
+        if (jamRoute?.invoke("next") == true) return
+        restored = false
         val cur = queue.value.getOrNull(index)
         if (index < queue.value.lastIndex) load(index + 1)
         else if (state.value.repeat == 1 || cur?.live == true) load(0)
         else if (cur != null && YtMusic.idOf(cur) != null) radioAfter(cur)
     }
     fun previous() {
+        if (jamRoute?.invoke("prev") == true) return
+        restored = false
         // En directo, "anterior" es el canal anterior.
         if (queue.value.getOrNull(index)?.live == true) { if (index > 0) load(index - 1) else load(queue.value.lastIndex); return }
         if (state.value.time > 4000 || index == 0) seekTo(0) else load(index - 1)
@@ -512,5 +526,88 @@ object Engine {
     /** ¿Hay algo cargado? (para las teclas multimedia) */
     val hasMedia get() = state.value.current != null
 
-    fun release() { savePosition(); runCatching { player?.release(); factory?.release() } }
+    // ---------------------------------------------------------------- 2.26: Jam, siguiente preparada, saltar las que fallan, sesión
+
+    /** Pone [items] empezando por [start] en el momento [at] (lo que llega de otro dispositivo o del Jam). */
+    fun playAt(items: List<Item>, start: Int, at: Long) {
+        if (items.isEmpty()) return
+        restored = false
+        startAt = at.coerceAtLeast(0)
+        val wasShuffle = state.value.shuffle
+        if (wasShuffle) state.value = state.value.copy(shuffle = false)
+        playQueue(items, start.coerceIn(0, items.lastIndex))
+    }
+
+    /** Mete [item] en la posición [at] de la cola (Jam: las de los invitados van en orden de llegada). */
+    fun insertAt(at: Int, item: Item) {
+        if (queue.value.isEmpty()) { playQueue(listOf(item), 0); return }
+        val q = queue.value.toMutableList()
+        q.add(at.coerceIn(index + 1, q.size), item); queue.value = q
+    }
+    val currentIndex: Int get() = index
+
+    /** La siguiente canción de YouTube se prepara antes de que acabe esta: al cambiar casi no hay silencio. */
+    private val prefetched = java.util.concurrent.ConcurrentHashMap<String, Pair<Resolver.Stream, Long>>()
+    @Volatile private var prefetchFor = ""
+    private fun maybePrefetch(t: Long) {
+        val s = state.value
+        val cur = s.current ?: return
+        if (cur.video || cur.live || externalQueue || s.length <= 0 || s.length - t > 35_000 || t < 3_000) return
+        val next = queue.value.getOrNull(index + 1) ?: return
+        if (!next.remote || next.live || next.video || !Resolver.needsResolve(next.location)) return
+        if (prefetchFor == next.key) return
+        prefetchFor = next.key
+        if (prefetched.size > 6) prefetched.clear()
+        scope.launch { runCatching { Resolver.resolve(next.location) }.onSuccess { prefetched[next.key] = it to System.currentTimeMillis() } }
+    }
+
+    /** Una canción de internet que no se puede abrir: se pasa a la siguiente (hasta 3 seguidas) en vez de pararse. */
+    @Volatile private var skips = 0
+    private fun skipUnplayable(item: Item): Boolean {
+        if (item.video || item.live || !item.remote || externalQueue || skips >= 3 || index >= queue.value.lastIndex) return false
+        skips++
+        notices.tryEmit(t("No se pudo reproducir «{0}»: pasando a la siguiente", "Couldn't play \"{0}\": skipping to the next one").replace("{0}", item.title.take(60)))
+        val p = player ?: return false
+        p.submit { if (state.value.current == item) load(index + 1) }
+        return true
+    }
+
+    /** La cola de música se recuerda al cerrar y vuelve (en pausa) al abrir la app. */
+    private val sessionFile by lazy { java.io.File(System.getenv("APPDATA") ?: System.getProperty("user.home"), "ZeroPlayer/session.json").apply { parentFile.mkdirs() } }
+    @Volatile private var restored = false
+    private fun itemJson(i: Item) = org.json.JSONObject().put("l", i.location).put("t", i.title).put("a", i.artist ?: "").put("v", i.video).put("r", i.remote)
+        .put("live", i.live).put("art", i.art ?: "").put("alts", org.json.JSONArray(i.alts))
+    private fun itemOf(o: org.json.JSONObject): Item? {
+        val l = o.optString("l").ifBlank { return null }
+        if (!o.optBoolean("r") && !java.io.File(l).exists()) return null
+        if (o.optBoolean("r") && !Resolver.isSafeWebUrl(l)) return null
+        val alts = o.optJSONArray("alts")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
+        return Item(l, o.optString("t"), o.optString("a").ifBlank { null }, o.optBoolean("v"), o.optBoolean("r"), live = o.optBoolean("live"), art = o.optString("art").ifBlank { null }, alts = alts)
+    }
+    fun saveSession() {
+        val s = state.value
+        val cur = s.current ?: return
+        if (cur.video || cur.live || externalQueue || restored) return
+        val q = queue.value
+        val from = (index - 50).coerceAtLeast(0)
+        val o = org.json.JSONObject().put("q", org.json.JSONArray(q.subList(from, (index + 300).coerceAtMost(q.size)).map { itemJson(it) }))
+            .put("i", index - from).put("t", s.time).put("len", s.length)
+        runCatching { sessionFile.writeText(o.toString()) }
+    }
+    fun restoreSession() {
+        if (state.value.current != null) return
+        runCatching {
+            val o = org.json.JSONObject(sessionFile.readText())
+            val a = o.getJSONArray("q")
+            val raw = (0 until a.length()).map { a.getJSONObject(it) }
+            val i0 = o.optInt("i")
+            val items = ArrayList<Item>(); var i = 0
+            raw.forEachIndexed { k, j -> itemOf(j)?.let { if (k == i0) i = items.size; items += it } }
+            val cur = items.getOrNull(i) ?: return
+            queue.value = items; index = i; restored = true
+            state.value = state.value.copy(current = cur, title = cur.title, artist = cur.artist, art = cur.art, time = o.optLong("t"), length = o.optLong("len"), playing = false)
+        }
+    }
+
+    fun release() { savePosition(); saveSession(); runCatching { player?.release(); factory?.release() } }
 }

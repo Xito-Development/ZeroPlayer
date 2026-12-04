@@ -255,3 +255,38 @@ Hay una nueva versión del Web Player|Há uma nova versão do Web Player|Une nou
 Recarga para verla.|Recarrega para a ver.|Actualise pour la voir.|Lade neu, um sie zu sehen.|Ricarica per vederla.
 Recargar|Recarregar|Actualiser|Neu laden|Ricarica
 Cerrar|Fechar|Fermer|Schließen|Chiudi
+Añadida al Jam|Adicionada ao Jam|Ajoutée au Jam|Zum Jam hinzugefügt|Aggiunta al Jam
+Añadir|Adicionar|Ajouter|Hinzufügen|Aggiungi
+Añadir canción|Adicionar música|Ajouter un titre|Song hinzufügen|Aggiungi brano
+Conectando…|A ligar…|Connexion…|Verbinde…|Connessione…
+Código|Código|Code|Code|Codice
+El Jam ha terminado|O Jam terminou|Le Jam est terminé|Der Jam ist zu Ende|Il Jam è finito
+El anfitrión no deja controlar el Jam|O anfitrião não deixa controlar o Jam|L'hôte ne permet pas de contrôler le Jam|Der Gastgeber erlaubt keine Steuerung des Jams|L'host non permette di controllare il Jam
+El anfitrión no está conectado|O anfitrião não está ligado|L'hôte n'est pas connecté|Der Gastgeber ist nicht verbunden|L'host non è connesso
+El anfitrión se ha desconectado|O anfitrião desligou-se|L'hôte s'est déconnecté|Der Gastgeber hat die Verbindung getrennt|L'host si è disconnesso
+Entrar|Entrar|Entrer|Beitreten|Entra
+Escribe el código que te han pasado|Escreve o código que te deram|Saisis le code qu'on t'a donné|Gib den Code ein, den du bekommen hast|Scrivi il codice che ti hanno dato
+Escuchad juntos con un código|Ouçam juntos com um código|Écoutez ensemble avec un code|Hört gemeinsam mit einem Code|Ascoltate insieme con un codice
+Escuchar también aquí|Ouvir também aqui|Écouter aussi ici|Auch hier hören|Ascolta anche qui
+Ese código no es válido|Esse código não é válido|Ce code n'est pas valide|Dieser Code ist ungültig|Questo codice non è valido
+Esta canción no se puede reproducir aquí|Esta música não pode tocar aqui|Ce titre ne peut pas être lu ici|Dieser Song kann hier nicht abgespielt werden|Questo brano non si può riprodurre qui
+Esta canción solo suena en el anfitrión|Esta música só toca no anfitrião|Ce titre ne joue que chez l'hôte|Dieser Song läuft nur beim Gastgeber|Questo brano suona solo sull'host
+Este navegador no puede reproducir estas canciones|Este navegador não consegue tocar estas músicas|Ce navigateur ne peut pas lire ces titres|Dieser Browser kann diese Songs nicht abspielen|Questo browser non può riprodurre questi brani
+No hay ningún Jam con ese código (o no hay conexión)|Não há nenhum Jam com esse código (ou não há ligação)|Aucun Jam avec ce code (ou pas de connexion)|Kein Jam mit diesem Code (oder keine Verbindung)|Nessun Jam con questo codice (o nessuna connessione)
+Pega el enlace de una canción o vídeo de YouTube|Cola a ligação de uma música ou vídeo do YouTube|Colle le lien d'un titre ou d'une vidéo YouTube|Füge den Link eines YouTube-Songs oder -Videos ein|Incolla il link di un brano o video di YouTube
+Reproducir o pausar|Reproduzir ou pausar|Lire ou mettre en pause|Abspielen oder pausieren|Riproduci o metti in pausa
+Salir del Jam|Sair do Jam|Quitter le Jam|Jam verlassen|Esci dal Jam
+Sin conexión con el Jam|Sem ligação ao Jam|Pas de connexion au Jam|Keine Verbindung zum Jam|Nessuna connessione al Jam
+Sonando|A tocar|En cours|Läuft gerade|In riproduzione
+Suena en este navegador a la vez que en el anfitrión|Toca neste navegador ao mesmo tempo que no anfitrião|Joue dans ce navigateur en même temps que chez l'hôte|Läuft in diesem Browser gleichzeitig wie beim Gastgeber|Suona in questo browser insieme all'host
+Todavía no suena nada|Ainda não está a tocar nada|Rien ne joue pour l'instant|Noch läuft nichts|Non suona ancora niente
+Tu nombre|O teu nome|Ton nom|Dein Name|Il tuo nome
+Tú|Tu|Toi|Du|Tu
+Unirse|Entrar|Rejoindre|Beitreten|Unisciti
+Unirse a un Jam|Entrar num Jam|Rejoindre un Jam|Einem Jam beitreten|Unisciti a un Jam
+añadida por {0}|adicionada por {0}|ajoutée par {0}|hinzugefügt von {0}|aggiunta da {0}
+con {0}|com {0}|avec {0}|mit {0}|con {0}
+¿Cómo te llamas? Lo verán los demás|Como te chamas? Os outros vão ver|Comment tu t'appelles ? Les autres le verront|Wie heißt du? Die anderen sehen es|Come ti chiami? Lo vedranno gli altri
+Enlace copiado|Ligação copiada|Lien copié|Link kopiert|Link copiato
+Invitar a más gente|Convidar mais pessoas|Inviter d'autres personnes|Mehr Leute einladen|Invita altre persone
+Únete a mi Jam en ZeroPlayer|Junta-te ao meu Jam no ZeroPlayer|Rejoins mon Jam sur ZeroPlayer|Komm in meinen Jam auf ZeroPlayer|Unisciti al mio Jam su ZeroPlayer

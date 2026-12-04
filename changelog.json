@@ -1,5 +1,39 @@
 [
  {
+  "version": "2.26.0",
+  "date": "2026-12-04",
+  "title": {
+   "es": "Jam y pasar la música entre dispositivos",
+   "en": "Jam and moving music between devices"
+  },
+  "items": [
+   {
+    "es": "Jam: escuchad música en grupo. Empiezas un Jam en el móvil o en el PC y compartes el código, el enlace o el QR; los demás entran desde la app o desde el navegador sin instalar nada, ven lo que suena y lo que viene, añaden canciones, pausan o pasan de canción (si lo dejas) y pueden escucharlo a la vez en su dispositivo.",
+    "en": "Jam: listen to music as a group. Start a Jam on your phone or PC and share the code, link or QR; others join from the app or from the browser without installing anything, see what's playing and what's next, add songs, pause or skip (if you allow it) and can listen at the same time on their device."
+   },
+   {
+    "es": "Pasa la música entre tus dispositivos: vincula tu móvil, tablet u ordenador una vez con un código y, al abrir ZeroPlayer en otro, te ofrece seguir con lo que suena (la cola entera y en el mismo segundo). También desde el reproductor con «Pasar a otro dispositivo». El otro siempre tiene que aceptarlo.",
+    "en": "Move the music between your devices: link your phone, tablet or computer once with a code and, when you open ZeroPlayer on another one, it offers to continue what's playing (the whole queue, at the same second). Also from the player with “Move to another device”. The other device always has to accept."
+   },
+   {
+    "es": "Atajos con teclado físico en Android: con un teclado Bluetooth o USB conectado, espacio pausa, J/L saltan 10 s, N/P cambian de canción, + y − el volumen, 0-9 saltan por el vídeo y más. Pulsa ? para verlos todos.",
+    "en": "Physical keyboard shortcuts on Android: with a Bluetooth or USB keyboard connected, space pauses, J/L jump 10 s, N/P change song, + and − the volume, 0-9 jump through the video and more. Press ? to see them all."
+   },
+   {
+    "es": "Windows: la siguiente canción de YouTube se prepara antes de que acabe la actual (casi sin silencio entre canciones), las que no se pueden abrir se saltan solas y la cola de música se recuerda al cerrar la app.",
+    "en": "Windows: the next YouTube song is prepared before the current one ends (almost no silence between songs), songs that can't be opened are skipped automatically and the music queue is remembered when you close the app."
+   },
+   {
+    "es": "YouTube Music en Windows: nueva pestaña «Tu música» con lo que más escuchas, lo reciente y una «Mezcla para ti», y botones para añadir a la cola o al Jam.",
+    "en": "YouTube Music on Windows: new “Your music” tab with your most played, recently played and a “Mix for you”, plus buttons to add to the queue or to the Jam."
+   },
+   {
+    "es": "La web y el Web Player avisan cuando hay una versión nueva para que recargues.",
+    "en": "The website and the Web Player let you know when there's a new version so you can refresh."
+   }
+  ]
+ },
+ {
   "version": "2.25.1",
   "date": "2026-12-03",
   "title": {

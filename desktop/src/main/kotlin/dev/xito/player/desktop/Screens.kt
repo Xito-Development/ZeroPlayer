@@ -669,6 +669,17 @@ fun SettingsScreen() {
             }
         }
         item {
+            SettingsGroup(t("Tus dispositivos y Jam", "Your devices and Jam"), Icons.Rounded.Devices) {
+                Column(Modifier.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    DevicesContent()
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(t("Jam: escuchad juntos y añadid canciones", "Jam: listen together and add songs"), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        PillButton("Jam", Icons.Rounded.Groups, { Jam.open.value = true }, primary = false)
+                    }
+                }
+            }
+        }
+        item {
             SettingsGroup(t("Motor de enlaces (yt-dlp)", "Link engine (yt-dlp)"), Icons.Rounded.Public) {
                 val ver by Resolver.version.collectAsState()
                 val msg by Resolver.updateMessage.collectAsState()

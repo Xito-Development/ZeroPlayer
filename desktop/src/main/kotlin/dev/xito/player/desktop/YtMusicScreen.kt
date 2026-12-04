@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -107,7 +108,7 @@ fun YtMusicScreen(onPlay: (List<Item>, Int) -> Unit) {
                 Text(t("Canciones, álbumes, artistas y radio, sin anuncios", "Songs, albums, artists and radio, ad-free"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             PillButton(t("¿Qué suena?", "What's playing?"), Icons.Rounded.GraphicEq, { recognize = true }, primary = false)
-            if (stack.isEmpty()) { Spacer(Modifier.width(10.dp)); Segmented(listOf(t("Inicio", "Home"), t("Explorar", "Explore")), tab) { tab = it } }
+            if (stack.isEmpty()) { Spacer(Modifier.width(10.dp)); Segmented(listOf(t("Inicio", "Home"), t("Explorar", "Explore"), t("Tu música", "Your music")), tab) { tab = it } }
         }
         // Buscador
         Box(Modifier.padding(horizontal = 32.dp).widthIn(max = 980.dp)) {
@@ -129,7 +130,7 @@ fun YtMusicScreen(onPlay: (List<Item>, Int) -> Unit) {
         val dest = stack.lastOrNull()
         AnimatedContent(dest to tab, Modifier.weight(1f), transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }) { (d, tb) ->
             when (d) {
-                null -> if (tb == 0) HomeFeed(actions, { stack.add(YtmDest.Feed(it)) }) else ExploreFeed(actions) { stack.add(YtmDest.Feed(it)) }
+                null -> when (tb) { 0 -> HomeFeed(actions, { stack.add(YtmDest.Feed(it)) }); 1 -> ExploreFeed(actions) { stack.add(YtmDest.Feed(it)) }; else -> YourMusic(actions) }
                 is YtmDest.Search -> SearchResults(d, actions, { p -> stack[stack.lastIndex] = d.copy(params = p) })
                 is YtmDest.Open -> if (d.c.kind == YtMusic.Kind.ARTIST || d.c.browseId.startsWith("UC")) ArtistPage(d.c, actions) else CollectionPage(d.c, actions)
                 is YtmDest.Feed -> FeedPage(d.nav, actions) { stack.add(YtmDest.Feed(it)) }
@@ -223,6 +224,55 @@ private fun HomeFeed(a: TrackActions, onNav: (YtMusic.Nav) -> Unit) {
     if (home == null) { Loading(err, retry); return }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
         itemsIndexed(home) { i, sh -> ShelfView(sh, a, onNav, Modifier.staggerIn(i)) }
+    }
+}
+
+/**
+ * 2.26 · «Tu música»: lo que has escuchado de YouTube Music en este ordenador (lo último y lo que más), y una mezcla
+ * con canciones parecidas a tus favoritas.
+ */
+@Composable
+private fun YourMusic(a: TrackActions) {
+    val plays by PlayLog.plays.collectAsState()
+    val scope = rememberCoroutineScope()
+    var mixing by remember { mutableStateOf(false) }
+    val yt = remember(plays) { plays.filter { YtMusic.idOf(Item(it.key, "", null, false)) != null } }
+    fun track(p: PlayLog.Play) = YtMusic.Track(YtMusic.idOf(Item(p.key, "", null, false))!!, p.title, p.artist, thumb = p.art, durationSec = p.sec)
+    val recent = remember(yt) { yt.asReversed().distinctBy { it.key }.take(30).map(::track) }
+    val top = remember(yt) {
+        val from = System.currentTimeMillis() - 30L * 24 * 3600 * 1000
+        yt.filter { it.at >= from }.groupBy { it.key }.entries.sortedByDescending { it.value.size }.take(20).map { track(it.value.last()) }
+    }
+    if (recent.isEmpty()) {
+        Box(Modifier.fillMaxSize().padding(40.dp), contentAlignment = Alignment.TopCenter) {
+            Text(t("Aquí saldrá lo que escuches de YouTube Music en este ordenador.", "What you listen to on YouTube Music on this computer will show up here."), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
+        item {
+            Row(Modifier.padding(start = 32.dp, top = 10.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PillButton(if (mixing) t("Preparando…", "Preparing…") else t("Mezcla para ti", "Mix for you"), Icons.Rounded.AutoAwesome, {
+                    if (mixing) return@PillButton
+                    mixing = true
+                    scope.launch {
+                        // Canciones parecidas a 3 de tus más escuchadas, mezcladas con ellas (sin repetidas).
+                        val seeds = (top.ifEmpty { recent }).shuffled().take(3)
+                        val more = seeds.map { sd -> runCatching { YtMusic.radio(sd.id) }.getOrDefault(emptyList()).drop(1).take(12) }.flatten()
+                        val all = (seeds + more).distinctBy { it.id }.let { l -> listOf(l.first()) + l.drop(1).shuffled() }
+                        mixing = false
+                        a.play(all, 0)
+                    }
+                })
+                PillButton(t("Aleatorio", "Shuffle"), Icons.Rounded.Shuffle, { a.play(recent.shuffled(), 0) }, primary = false)
+            }
+        }
+        if (top.size >= 3) {
+            item { Text(t("Lo que más escuchas", "Your most played"), Modifier.padding(start = 32.dp, top = 14.dp, bottom = 6.dp), style = MaterialTheme.typography.titleLarge) }
+            items(top.size) { i -> TrackRow(top, i, a, number = true) }
+        }
+        item { Text(t("Escuchado recientemente", "Recently played"), Modifier.padding(start = 32.dp, top = 18.dp, bottom = 6.dp), style = MaterialTheme.typography.titleLarge) }
+        items(recent.size) { i -> TrackRow(recent, i, a) }
     }
 }
 
@@ -337,6 +387,8 @@ private fun TrackRow(list: List<YtMusic.Track>, i: Int, a: TrackActions, number:
         }
         if (hover) {
             RoundIcon(Icons.AutoMirrored.Rounded.QueueMusic, t("Reproducir a continuación", "Play next"), { Engine.playNext(tr.item()); Engine.notices.tryEmit(t("Se reproducirá a continuación", "Will play next")) }, size = 34.dp)
+            RoundIcon(Icons.Rounded.AddToQueue, t("Añadir a la cola", "Add to queue"), { Engine.enqueue(listOf(tr.item())); Engine.notices.tryEmit(t("Añadida a la cola", "Added to the queue")) }, size = 34.dp)
+            if (Jam.ui.collectAsState().value != null) RoundIcon(Icons.Rounded.Groups, t("Añadir al Jam", "Add to the Jam"), { Jam.add(tr.item()) }, size = 34.dp)
             RoundIcon(Icons.Rounded.Radio, t("Radio de esta canción", "Song radio"), { a.radio(tr) }, size = 34.dp)
             RoundIcon(Icons.Rounded.Download, t("Descargar", "Download"), { kotlinx.coroutines.GlobalScope.launch { Resolver.download(tr.url, true) }; Engine.notices.tryEmit(t("Descargando en Música\\ZeroPlayer", "Downloading to Music\\ZeroPlayer")) }, size = 34.dp)
         }

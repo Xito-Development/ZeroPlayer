@@ -455,6 +455,49 @@ const actions = {
     return stub(env, sid).fetch('https://do/ws', { headers: h });
   },
 
+  /**
+   * 2.26 · Salas: Jam (código de 6 letras), vincular un dispositivo (código de 6 cifras) y tus dispositivos vinculados
+   * (clave secreta en la cabecera X-ZP-Room o en ?k=). No se guarda nada en la base de datos salvo el límite de intentos.
+   */
+  async room(db, req, url, env) {
+    if (!env.SESSION) throw new Fail(404, 'nows');
+    if ((req.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') throw new Fail(426, 'websocket');
+    sameOrigin(req, url);
+    const q = url.searchParams;
+    const kind = q.get('kind');
+    const create = q.get('create') === '1';
+    let key;
+    if (kind === 'jam') {
+      const c = String(q.get('code') || '').toUpperCase();
+      if (!/^[A-HJ-NP-Z2-9]{6}$/.test(c)) throw new Fail(400, 'code');
+      key = 'jam:' + c;
+    } else if (kind === 'pair') {
+      const c = String(q.get('code') || '');
+      if (!/^\d{6}$/.test(c)) throw new Fail(400, 'code');
+      key = 'pair:' + c;
+    } else if (kind === 'link') {
+      const k = req.headers.get('X-ZP-Room') || q.get('k') || '';
+      if (!isHex(k, 64)) throw new Fail(400, 'key');
+      key = 'link:' + (await sha256('zp-link:' + k)).slice(0, 40);
+    } else throw new Fail(400, 'kind');
+    // Entrar con un código que no es tuyo cuenta más (para que no se puedan probar códigos a ciegas).
+    await limit(db, req, kind === 'link' || create ? 'room' : 'roomjoin', kind === 'link' || create ? 120 : 30, 600);
+    // Cada dispositivo se identifica con una clave suya (pk) de la que sale su id: nadie puede hacerse pasar por otro
+    // (ni por el anfitrión de un Jam) aunque vea su id.
+    const pk = String(q.get('pk') || '');
+    const peer = isHex(pk, 32) ? (await sha256('zp-peer:' + pk)).slice(0, 16) : hex(8);
+    const h = new Headers();
+    h.set('Upgrade', 'websocket');
+    h.set('X-Kind', kind);
+    h.set('X-Peer', peer);
+    h.set('X-Name', String(q.get('name') || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 40));
+    h.set('X-Dev', String(q.get('dev') || 'web'));
+    h.set('X-Create', create ? '1' : '0');
+    const r = await stub(env, 'room:' + key).fetch('https://do/room', { headers: h });
+    if (r.status === 101) return r;
+    throw new Fail(r.status === 409 ? 409 : r.status === 429 ? 429 : 404, r.status === 409 ? 'taken' : r.status === 429 ? 'full' : 'none');
+  },
+
   /** Carátulas de las canciones del móvil (se guardan un día). */
   async art(db, req, url, env) {
     const s = await viewer(db, req, url.searchParams.get('t') || '');
@@ -506,7 +549,7 @@ export async function onRequest({ request, env }) {
   const fn = Object.prototype.hasOwnProperty.call(actions, a) ? actions[a] : null;
   if (!fn) return json({ error: 'unknown' }, 404);
   if (!env.DB) return json({ error: 'no_db' }, 500);
-  if (a !== 'art' && a !== 'ws' && request.method !== 'POST') return json({ error: 'method' }, 405);
+  if (a !== 'art' && a !== 'ws' && a !== 'room' && request.method !== 'POST') return json({ error: 'method' }, 405);
   try {
     if (['pair', 'pairstatus', 'forget', 'wake', 'call', 'art', 'captcha'].includes(a)) sameOrigin(request, url);
     const res = await fn(env.DB, request, url, env);

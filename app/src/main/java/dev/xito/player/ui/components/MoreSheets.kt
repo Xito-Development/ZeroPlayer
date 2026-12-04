@@ -46,6 +46,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -74,6 +76,11 @@ fun MoreSheet(video: Boolean, onDismiss: () -> Unit, onOpen: (String) -> Unit, e
         Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             extra()
             if (!video) MenuRow(Icons.Rounded.Cast, I18n.L("Enviar a TV o altavoz"), state.casting) { onOpen("cast") }
+            if (!dev.xito.player.BuildConfig.IS_TV) {
+                val jam by dev.xito.player.features.Jam.ui.collectAsState()
+                MenuRow(Icons.Rounded.Groups, I18n.L("Jam"), jam?.let { "${it.code} · " + I18n.L("{0} personas en el Jam", it.members.size) } ?: I18n.L("Escuchad juntos y añadid canciones"), highlighted = jam != null) { onDismiss(); dev.xito.player.features.Jam.sheet.value = true }
+                MenuRow(Icons.Rounded.Devices, I18n.L("Pasar a otro dispositivo"), I18n.L("Tu móvil, tu tele o tu ordenador")) { onDismiss(); dev.xito.player.features.Devices.sheet.value = true }
+            }
             val ctx = androidx.compose.ui.platform.LocalContext.current
             state.current?.let { cur ->
                 // Ir a la página del artista / canal / álbum (canciones y vídeos de YouTube).

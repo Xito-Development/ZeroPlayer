@@ -33,6 +33,10 @@ class XitoApp : Application(), SingletonImageLoader.Factory {
         dev.xito.player.features.VoiceAssistant.init(this)
         Player.init(this)
         dev.xito.player.features.TvLink.init(this)
+        // Tus dispositivos (2.26): pasar la música entre ellos.
+        dev.xito.player.features.Devices.init(this)
+        // Teclado físico: atajos (2.26).
+        dev.xito.player.features.HardKeys.init(this)
         // Fallos de las actualizaciones, al diagnóstico.
         kotlinx.coroutines.MainScope().launch { dev.xito.player.data.Updater.state.collect { if (it is dev.xito.player.data.Updater.State.Failed) dev.xito.player.features.Diag.e("updater", it.reason) } }
         dev.xito.player.features.CarLink.init(this)

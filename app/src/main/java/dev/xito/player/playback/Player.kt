@@ -112,6 +112,8 @@ object Player {
      * En ZeroPlayer TV, mientras manda un móvil: al acabar una pista no se pasa a otra (lo decide el móvil, que lleva la cola).
      */
     @Volatile var externalQueue = false
+    /** Jam (2.26): escuchando el Jam de otro, «siguiente» y «anterior» se mandan al anfitrión. */
+    @Volatile var jamRoute: ((String) -> Boolean)? = null
     private var watchdog: Job? = null
     val position = MutableStateFlow(0L)
     val eq = MutableStateFlow(EqState())
@@ -427,6 +429,15 @@ object Player {
         if (s.queue.isEmpty()) { playQueue(listOf(item), 0); return }
         original = original + item
         state.update { it.copy(queue = it.queue.toMutableList().apply { add(s.index + 1, item) }) }
+        saveSession()
+    }
+
+    /** Mete [item] en la posición [at] de la cola (Jam: las canciones de los invitados van en orden de llegada). */
+    fun insertAt(at: Int, item: MediaEntry) {
+        val s = state.value
+        if (s.queue.isEmpty()) { playQueue(listOf(item), 0); return }
+        original = original + item
+        state.update { it.copy(queue = it.queue.toMutableList().apply { add(at.coerceIn(it.index + 1, size), item) }) }
         saveSession()
     }
 
@@ -962,6 +973,7 @@ object Player {
     private fun maybeExtendQueue(t: Long) {
         val s = state.value
         val cur = s.current ?: return
+        if (externalQueue) return
         if (t < 5000 || !Prefs.settings.value.ytmAutoRadio || cur.isVideo || s.asAudio || cur.remoteId == null || s.repeat != 0) return
         if (s.index < s.queue.lastIndex || extendingFor == cur.key) return
         extendingFor = cur.key
@@ -1243,6 +1255,7 @@ object Player {
     }
 
     fun next() {
+        if (jamRoute?.invoke("next") == true) return
         val s = state.value
         if (s.queue.isEmpty()) return
         // Vídeos: al acabar la cola se pasa al siguiente episodio de la carpeta (también con la orden de voz “siguiente”).
@@ -1263,6 +1276,7 @@ object Player {
     }
 
     fun previous() {
+        if (jamRoute?.invoke("prev") == true) return
         val s = state.value
         if (s.queue.isEmpty()) return
         val cur = s.current

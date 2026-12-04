@@ -55,6 +55,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -93,6 +94,13 @@
                 <data android:host="youtu.be" />
                 <data android:host="music.youtube.com" />
             </intent-filter>
+            <!-- Jam (2.26): enlaces zeroplayer.pages.dev/jam/CÓDIGO -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="zeroplayer.pages.dev" android:pathPrefix="/jam/" />
+            </intent-filter>
             <!-- Emisiones de red -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -109,7 +117,7 @@
         <activity
             android:name=".DiscordLoginActivity"
             android:exported="false"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|smallestScreenSize"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Xito.Video" />
         <!-- «Reproducir con ZeroPlayer» en el menú Compartir de Android (vídeos y música) -->
@@ -209,6 +217,7 @@
         </receiver>
         <receiver android:name=".data.InstallReceiver" android:exported="false" />
         <receiver android:name=".features.WebPairReceiver" android:exported="false" />
+        <receiver android:name=".features.DevicesReceiver" android:exported="false" />
         <!-- Solo Android puede mandar MY_PACKAGE_REPLACED: avisa de que ya está la versión nueva -->
         <receiver android:name=".data.UpdatedReceiver" android:exported="true">
             <intent-filter>

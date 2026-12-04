@@ -86,6 +86,7 @@ class VideoPlayerActivity : ComponentActivity() {
 
         setContent {
             XitoTheme(forceDark = true) {
+                dev.xito.player.ui.components.KeyboardHelpDialog(video = true)
                 VideoPlayerScreen(
                     inPip = inPip.value,
                     makeLayout = { context ->
@@ -238,6 +239,8 @@ class VideoPlayerActivity : ComponentActivity() {
 
     /** Enviando a la tele: volumen del móvil = volumen de la tele. */
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        // Teclado físico conectado: atajos (2.26).
+        if (dev.xito.player.features.HardKeys.handle(this, event, video = true)) return true
         if (event.action == android.view.KeyEvent.ACTION_DOWN && Player.state.value.casting != null &&
             (event.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) {
             if (Player.castVolumeStep(event.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP)) return true

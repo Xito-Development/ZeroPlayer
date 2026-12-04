@@ -86,6 +86,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Circle
 import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Image
@@ -347,13 +348,14 @@ private fun ChoiceItem(title0: String, text0: String?, options0: List<String>, s
 private enum class Section(val icon: ImageVector, val tint: Long, val title: String, val summary: String, val keywords: String = "") {
     LOOK(Icons.Rounded.Palette, 0xFF7C5CFF, I18n.L("Apariencia"), I18n.L("Tema, colores, tamaño, negro puro"), "tamaño de letra fuente texto oscuro claro amoled diseño tablet pestaña densidad compacta interfaz"),
     VIDEO(Icons.Rounded.Movie, 0xFF3D6BFF, I18n.L("Reproductor de vídeo"), I18n.L("Imagen, giro, velocidad, salir"), "rotación orientación controles reanudar flotante pip tiempo restante"),
-    GESTURES(Icons.Rounded.TouchApp, 0xFF00A3C4, I18n.L("Gestos"), I18n.L("Deslizar, doble toque, zoom"), "brillo volumen pellizcar acelerar"),
+    GESTURES(Icons.Rounded.TouchApp, 0xFF00A3C4, I18n.L("Gestos"), I18n.L("Deslizar, doble toque, zoom"), "teclado atajos teclas brillo volumen pellizcar acelerar"),
     SKIP(Icons.Rounded.SkipNext, 0xFFE0409A, I18n.L("Intros y anuncios"), I18n.L("Saltar intro, siguiente vídeo, SponsorBlock"), "créditos episodio serie patrocinios automático"),
     MUSIC(Icons.Rounded.LibraryMusic, 0xFF19C37D, I18n.L("Música"), I18n.L("Fundido, silencios, auriculares, YouTube Music"), "crossfade espectro cola audios cortos sin música volumen silenciar auriculares shorts vídeos historial mezcla"),
     LYRICS(Icons.Rounded.Lyrics, 0xFFE0A100, I18n.L("Letras"), I18n.L("Búsqueda, estilo, traducción, tamaño"), "lrc letras traducir karaoke palabra desenfoque"),
     INTERNET(Icons.Rounded.Public, 0xFFFF7A1A, I18n.L("Internet y YouTube"), I18n.L("Calidad, descargas, yt-dlp"), "youtube enlaces descargar mp3"),
     RECOGNIZE(Icons.Rounded.MusicNote, 0xFFE5484D, I18n.L("Reconocer canciones"), I18n.L("En vídeos, con Shazam"), "shazam qué canción reconocer"),
     REMOTE(Icons.Rounded.Devices, 0xFF19C37D, I18n.L("Control remoto web"), I18n.L("Controla la música desde una tablet u ordenador"), "remoto web tablet ordenador navegador localhost pin qr mando control wifi"),
+    DEVICES(Icons.Rounded.Groups, 0xFF3D6BFF, I18n.L("Tus dispositivos y Jam"), I18n.L("Pasar la música a otro dispositivo, escuchar en grupo"), "jam grupo juntos amigos fiesta pasar música vincular móvil ordenador tele cola continuar"),
     VOICE(Icons.Rounded.Mic, 0xFF8E6E53, I18n.L("Asistente de voz"), I18n.L("Órdenes manos libres"), "micrófono cero órdenes voz"),
     HIDDEN(Icons.Rounded.Science, 0xFF5865F2, I18n.L("Funciones ocultas"), I18n.L("Integración con Discord"), "discord rich presence estado oculto rpc"),
     CAR(Icons.Rounded.DirectionsCar, 0xFFE31937, I18n.L("En el coche"), I18n.L("Bluetooth, pantalla del coche, Tesla"), "coche tesla bluetooth carplay android auto pantalla carátula marca de agua"),
@@ -465,7 +467,7 @@ private fun SettingsHome(bottomPad: Dp, selected: Section? = null, onOpen: (Sect
         "Personalizar" to listOf(Section.LOOK, Section.LANGUAGE),
         "Ver vídeos" to listOf(Section.VIDEO, Section.GESTURES, Section.SKIP, Section.SUBS),
         "Escuchar música" to listOf(Section.MUSIC, Section.LYRICS, Section.RECOGNIZE),
-        "Sonido e internet" to listOf(Section.SOUND, Section.INTERNET, Section.REMOTE, Section.VOICE),
+        "Sonido e internet" to listOf(Section.SOUND, Section.INTERNET, Section.DEVICES, Section.REMOTE, Section.VOICE),
         "Sistema" to listOf(Section.NOTIFY, Section.UPDATES, Section.ABOUT),
     ) + (if (Prefs.getString("hidden") == "1") listOf("Ocultas" to listOf(Section.HIDDEN)) else emptyList())
     val q = query.trim()
@@ -602,6 +604,11 @@ private fun SettingsPage(sec: Section, bottomPad: Dp, showBack: Boolean = true, 
                         SwitchItem(I18n.L("Reanudar vídeos"), I18n.L("Continúa cada vídeo donde lo dejaste"), s.resume) { v -> Prefs.update { it.copy(resume = v) } }
                     }
                     Section.GESTURES -> {
+                        // 2.26: atajos con teclado físico.
+                        GroupItem(onClick = { dev.xito.player.features.HardKeys.help.value = true }) {
+                            Text(I18n.L("Atajos de teclado"), style = MaterialTheme.typography.titleSmall)
+                            Text(I18n.L("Con un teclado conectado (Bluetooth o USB) controlas la música y los vídeos con las teclas"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         ChoiceItem(I18n.L("Deslizar de lado"), I18n.L("Qué hace arrastrar el dedo a izquierda o derecha"), listOf(I18n.L("Avanzar"), I18n.L("Cambiar vídeo"), I18n.L("Nada")), s.swipeAction) { v -> Prefs.update { it.copy(swipeAction = v) } }
                         SwitchItem(I18n.L("Brillo deslizando"), I18n.L("Arriba y abajo en la mitad izquierda"), s.gestureBrightness) { v -> Prefs.update { it.copy(gestureBrightness = v) } }
                         SwitchItem(I18n.L("Volumen deslizando"), I18n.L("Arriba y abajo en la mitad derecha"), s.gestureVolume) { v -> Prefs.update { it.copy(gestureVolume = v) } }
@@ -727,6 +734,13 @@ private fun SettingsPage(sec: Section, bottomPad: Dp, showBack: Boolean = true, 
                     Section.CAR -> CarSettings(s)
                     Section.HIDDEN -> HiddenSettings()
                     Section.REMOTE -> WebRemoteSettings()
+                    Section.DEVICES -> {
+                        GroupItem { dev.xito.player.ui.components.DevicesContent() }
+                        GroupItem(onClick = { dev.xito.player.features.Jam.sheet.value = true }) {
+                            Text(I18n.L("Jam"), style = MaterialTheme.typography.titleSmall)
+                            Text(I18n.L("Escuchad juntos y añadid canciones"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                     Section.SOUND -> {
                         SwitchItem(I18n.L("Máxima calidad"), I18n.L("Sin atajos al decodificar y la mejor variante en emisiones por internet. Gasta algo más de batería y datos"), s.maxQuality) { v -> Prefs.update { it.copy(maxQuality = v) }; Player.applyEngineSettings() }
                         SwitchItem(I18n.L("Decodificación por hardware"), I18n.L("Usa el chip de vídeo del teléfono. Si un archivo falla o se ve negro, se reintenta solo por software"), s.hwAccel) { v -> Prefs.update { it.copy(hwAccel = v) } }
@@ -1272,7 +1286,7 @@ private fun WebRemoteSettings() {
 }
 
 /** Código QR en blanco y negro (cada módulo, un píxel; se amplía sin suavizar). */
-private fun qrBitmap(text: String): androidx.compose.ui.graphics.ImageBitmap? = runCatching {
+internal fun qrBitmap(text: String): androidx.compose.ui.graphics.ImageBitmap? = runCatching {
     val m = com.google.zxing.qrcode.QRCodeWriter().encode(text, com.google.zxing.BarcodeFormat.QR_CODE, 0, 0, mapOf(com.google.zxing.EncodeHintType.MARGIN to 0))
     val bmp = android.graphics.Bitmap.createBitmap(m.width, m.height, android.graphics.Bitmap.Config.ARGB_8888)
     for (y in 0 until m.height) for (x in 0 until m.width) bmp.setPixel(x, y, if (m.get(x, y)) android.graphics.Color.BLACK else android.graphics.Color.WHITE)

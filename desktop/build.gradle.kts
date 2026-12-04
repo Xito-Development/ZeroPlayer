@@ -20,6 +20,8 @@ dependencies {
     implementation(compose.materialIconsExtended)
     implementation("uk.co.caprica:vlcj:4.8.3")
     implementation("org.json:json:20240303")
+    // Código QR del Jam (2.26)
+    implementation("com.google.zxing:core:3.5.3")
     // Efecto cristal ("Liquid Glass")
     implementation("dev.chrisbanes.haze:haze:1.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2")

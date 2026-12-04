@@ -223,6 +223,11 @@ class MainActivity : ComponentActivity() {
                     dev.xito.player.ui.components.WebPairDialog()
                     // El control remoto web se apagó solo: ofrecer encenderlo otra vez.
                     if (savedInstanceState == null) dev.xito.player.ui.components.RemoteRestartPopup()
+                    // Jam y tus dispositivos (2.26).
+                    dev.xito.player.ui.components.JamPill()
+                    dev.xito.player.ui.components.HandoffOffer()
+                    dev.xito.player.ui.components.DevicesAskDialog()
+                    dev.xito.player.ui.components.KeyboardHelpDialog()
                 }
                 // Al abrir: píldora "Buscando actualizaciones…" → "Tienes la última versión".
                 if (settings.onboarded && settings.autoUpdate && savedInstanceState == null) {
@@ -242,6 +247,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart(); visible = true; dev.xito.player.transfer.Transfer.onForeground()
+        dev.xito.player.features.Devices.onForeground(true)
         // «Escuchar siempre»: el servicio del micrófono solo se puede arrancar con la app delante.
         val s = dev.xito.player.data.Prefs.settings.value
         if (s.voice && s.voiceAlways) dev.xito.player.features.VoiceService.start(this)
@@ -250,6 +256,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         visible = false
         dev.xito.player.transfer.Transfer.onBackground()
+        dev.xito.player.features.Devices.onForeground(false)
         super.onStop()
         if (Player.mini.value && !isChangingConfigurations) Player.pause()
     }
@@ -311,6 +318,8 @@ class MainActivity : ComponentActivity() {
                 val uri = intent.data ?: return
                 // Seguridad: no se abren archivos de dentro de la propia app que otra app intente pasar.
                 if (isPrivateFile(uri)) return
+                // Enlace de un Jam (zeroplayer.pages.dev/jam/CÓDIGO): entrar.
+                dev.xito.player.features.Jam.codeFrom(uri.toString())?.let { dev.xito.player.features.Jam.join(it); return }
                 // Enlaces de webs (YouTube…): se pregunta si reproducir o descargar.
                 if (dev.xito.player.features.Resolver.needsResolve(uri)) pendingLink.value = uri.toString() else openUri(uri, intent.type)
             }
@@ -442,6 +451,8 @@ class MainActivity : ComponentActivity() {
 
     /** Enviando a la tele: volumen del móvil = volumen de la tele. */
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        // Teclado físico conectado: atajos (2.26).
+        if (dev.xito.player.features.HardKeys.handle(this, event, video = false)) return true
         if (event.action == android.view.KeyEvent.ACTION_DOWN && Player.state.value.casting != null &&
             (event.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) {
             if (Player.castVolumeStep(event.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP)) return true

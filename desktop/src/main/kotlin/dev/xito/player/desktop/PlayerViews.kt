@@ -111,6 +111,7 @@ fun MiniPlayer(onExpand: () -> Unit, modifier: Modifier = Modifier, onPip: () ->
         }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
             VolumeControl(s)
+            JamButtons(size = 36.dp)
             RoundIcon(Icons.Rounded.PictureInPictureAlt, t("Mini ventana flotante (I)", "Floating mini window (I)"), onPip, size = 36.dp)
             RoundIcon(Icons.Rounded.QueueMusic, t("Cola", "Queue"), onExpand, size = 36.dp)
         }
@@ -158,7 +159,7 @@ fun NowPlaying(onClose: () -> Unit) {
                         RoundIcon(Icons.Rounded.SkipNext, null, Engine::next, size = 56.dp, tint = Color.White)
                         RoundIcon(if (s.repeat == 2) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, null, Engine::cycleRepeat, size = 44.dp, tint = Color.White, active = s.repeat > 0)
                     }
-                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { VolumeControl(s, Color.White); EqButton(Color.White); SleepButton(Color.White) }
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { VolumeControl(s, Color.White); EqButton(Color.White); SleepButton(Color.White); JamButtons(Color.White) }
                 }
             }
             Column(Modifier.weight(0.9f).fillMaxHeight().padding(start = 40.dp)) {
