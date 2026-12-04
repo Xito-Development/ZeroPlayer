@@ -4,3 +4,4 @@ Disallow: /web-player/api
 Disallow: /functions/
 
 Sitemap: https://zeroplayer.pages.dev/sitemap.xml
+Sitemap: https://zeroplayer.pages.dev/sitemap.txt
