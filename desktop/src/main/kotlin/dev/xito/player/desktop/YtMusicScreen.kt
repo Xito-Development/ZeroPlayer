@@ -73,7 +73,12 @@ private sealed interface YtmDest {
 fun YtMusicScreen(onPlay: (List<Item>, Int) -> Unit) {
     val scope = rememberCoroutineScope()
     var tab by remember { mutableStateOf(0) }
-    val stack = remember { mutableStateListOf<YtmDest>() }
+    // Lo que has ido abriendo, en orden: «Atrás» vuelve al anterior y por donde ibas (no al principio).
+    val stack = remember { mutableStateListOf<Pair<Int, YtmDest>>() }
+    var nextId by remember { mutableStateOf(1) }
+    val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    fun push(d: YtmDest) { stack.add(nextId to d); nextId++ }
+    fun pop() { if (stack.isNotEmpty()) holder.removeState("d" + stack.removeAt(stack.lastIndex).first) }
     var query by remember { mutableStateOf("") }
     var suggestions by remember { mutableStateOf<List<String>>(emptyList()) }
     var focused by remember { mutableStateOf(false) }
@@ -90,8 +95,8 @@ fun YtMusicScreen(onPlay: (List<Item>, Int) -> Unit) {
         if (l.isNotEmpty()) onPlay((listOf(t) + l.filter { it.id != t.id }).map { it.item() }, 0)
         else Engine.notices.tryEmit(t("No se pudo crear la radio", "Couldn't start the radio"))
     }
-    fun search(q: String = query) { val s = q.trim(); if (s.isEmpty()) return; query = s; suggestions = emptyList(); stack.add(YtmDest.Search(s)) }
-    fun open(c: YtMusic.Collection) = stack.add(YtmDest.Open(c))
+    fun search(q: String = query) { val s = q.trim(); if (s.isEmpty()) return; query = s; suggestions = emptyList(); push(YtmDest.Search(s)) }
+    fun open(c: YtMusic.Collection) = push(YtmDest.Open(c))
     val actions = TrackActions(::play, ::radio, ::open)
 
     // Sugerencias mientras escribes.
@@ -102,7 +107,7 @@ fun YtMusicScreen(onPlay: (List<Item>, Int) -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 32.dp, end = 24.dp, top = 22.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (stack.isNotEmpty()) { RoundIcon(Icons.AutoMirrored.Rounded.ArrowBack, t("Atrás", "Back"), { stack.removeAt(stack.lastIndex) }, size = 40.dp); Spacer(Modifier.width(10.dp)) }
+            if (stack.isNotEmpty()) { RoundIcon(Icons.AutoMirrored.Rounded.ArrowBack, t("Atrás", "Back"), { pop() }, size = 40.dp); Spacer(Modifier.width(10.dp)) }
             Column(Modifier.weight(1f)) {
                 Text("YouTube Music", style = MaterialTheme.typography.displaySmall)
                 Text(t("Canciones, álbumes, artistas y radio, sin anuncios", "Songs, albums, artists and radio, ad-free"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -127,13 +132,16 @@ fun YtMusicScreen(onPlay: (List<Item>, Int) -> Unit) {
             suggestions.forEach { s -> Chip(s, Icons.Rounded.Search) { search(s) } }
         }
         Spacer(Modifier.height(8.dp))
-        val dest = stack.lastOrNull()
-        AnimatedContent(dest to tab, Modifier.weight(1f), transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }) { (d, tb) ->
-            when (d) {
-                null -> when (tb) { 0 -> HomeFeed(actions, { stack.add(YtmDest.Feed(it)) }); 1 -> ExploreFeed(actions) { stack.add(YtmDest.Feed(it)) }; else -> YourMusic(actions) }
-                is YtmDest.Search -> SearchResults(d, actions, { p -> stack[stack.lastIndex] = d.copy(params = p) })
-                is YtmDest.Open -> if (d.c.kind == YtMusic.Kind.ARTIST || d.c.browseId.startsWith("UC")) ArtistPage(d.c, actions) { stack.add(YtmDest.Feed(it)) } else CollectionPage(d.c, actions)
-                is YtmDest.Feed -> FeedPage(d.nav, actions) { stack.add(YtmDest.Feed(it)) }
+        val top = stack.lastOrNull()
+        AnimatedContent(top to tab, Modifier.weight(1f), transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }) { (entry, tb) ->
+            holder.SaveableStateProvider(entry?.let { "d" + it.first } ?: "tab$tb") {
+                when (val d = entry?.second) {
+                    null -> when (tb) { 0 -> HomeFeed(actions, { push(YtmDest.Feed(it)) }); 1 -> ExploreFeed(actions) { push(YtmDest.Feed(it)) }; else -> YourMusic(actions) }
+                    // Otro filtro: la misma página con lo nuevo (empieza arriba).
+                    is YtmDest.Search -> SearchResults(d, actions, { p -> holder.removeState("d" + entry.first); stack[stack.lastIndex] = nextId to d.copy(params = p); nextId++ })
+                    is YtmDest.Open -> if (d.c.kind == YtMusic.Kind.ARTIST || d.c.browseId.startsWith("UC")) ArtistPage(d.c, actions) { push(YtmDest.Feed(it)) } else CollectionPage(d.c, actions)
+                    is YtmDest.Feed -> FeedPage(d.nav, actions) { push(YtmDest.Feed(it)) }
+                }
             }
         }
     }
@@ -475,10 +483,12 @@ private fun ArtistPage(c: YtMusic.Collection, a: TrackActions, onNav: (YtMusic.N
     val (p, cols) = r
     val name = p.title.ifBlank { c.title }
     // Todas sus canciones (no solo las más escuchadas) y, al reproducir, la cola sigue solo con canciones suyas.
-    var all by remember(c.browseId) { mutableStateOf<List<YtMusic.Track>?>(null) }
+    @Suppress("UNCHECKED_CAST")
+    var all by remember(c.browseId) { mutableStateOf(YtmCache.pages["songs:${c.browseId}"] as? List<YtMusic.Track>) }
     LaunchedEffect(c.browseId) {
+        all?.let { Engine.artistSongsLoaded(name, it); return@LaunchedEffect }
         val l = runCatching { YtMusic.artistSongs(c.browseId, name, p.tracks) }.getOrDefault(p.tracks)
-        all = l; Engine.artistSongsLoaded(name, l)
+        all = l; YtmCache.pages["songs:${c.browseId}"] = l; Engine.artistSongsLoaded(name, l)
     }
     val songs = all ?: p.tracks
     val mine = remember(a, name) { TrackActions({ l, i -> Engine.playArtist(name, l, i, c.browseId) }, a.radio, a.open) }

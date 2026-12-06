@@ -290,3 +290,6 @@ con {0}|com {0}|avec {0}|mit {0}|con {0}
 Enlace copiado|Ligação copiada|Lien copié|Link kopiert|Link copiato
 Invitar a más gente|Convidar mais pessoas|Inviter d'autres personnes|Mehr Leute einladen|Invita altre persone
 Únete a mi Jam en ZeroPlayer|Junta-te ao meu Jam no ZeroPlayer|Rejoins mon Jam sur ZeroPlayer|Komm in meinen Jam auf ZeroPlayer|Unisciti al mio Jam su ZeroPlayer
+Flechas: moverte · OK: elegir · Atrás: cerrar · ⏯ del mando: pausa|Setas: mover · OK: escolher · Voltar: fechar · ⏯ do comando: pausa|Flèches : se déplacer · OK : choisir · Retour : fermer · ⏯ de la télécommande : pause|Pfeile: bewegen · OK: auswählen · Zurück: schließen · ⏯ der Fernbedienung: Pause|Frecce: muoverti · OK: scegliere · Indietro: chiudere · ⏯ del telecomando: pausa
+Modo TV|Modo TV|Mode TV|TV-Modus|Modalità TV
+Para el mando de la tele: flechas y OK|Para o comando da TV: setas e OK|Pour la télécommande : flèches et OK|Für die TV-Fernbedienung: Pfeile und OK|Per il telecomando della TV: frecce e OK

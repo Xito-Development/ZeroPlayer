@@ -30,6 +30,8 @@ import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SmartDisplay
+import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -94,6 +96,8 @@ fun TvTheme(content: @Composable () -> Unit) {
 enum class TvSection(val label: String, val icon: ImageVector) {
     Home("Inicio", Icons.Rounded.Home),
     Search("Buscar", Icons.Rounded.Search),
+    YouTube("YouTube", Icons.Rounded.SmartDisplay),
+    YtMusic("YouTube Music", Icons.Rounded.LibraryMusic),
     Live("TV en directo", Icons.Rounded.LiveTv),
     Videos("Vídeos", Icons.Rounded.Movie),
     Music("Música", Icons.Rounded.MusicNote),
@@ -107,6 +111,9 @@ fun TvApp(openPlayer: MutableStateFlow<Boolean>) {
     val showPlayer by openPlayer.collectAsState()
     val ask by TvReceiver.ask.collectAsState()
     LaunchedEffect(Unit) { TvReceiver.openPlayer.collect { openPlayer.value = true } }
+    // Un álbum o artista elegido en «Buscar»: se abre en YouTube Music.
+    val ytmNav by TvNav.ytm.collectAsState()
+    LaunchedEffect(ytmNav) { if (ytmNav != null) section = TvSection.YtMusic }
 
     Box(Modifier.fillMaxSize()) {
         NavigationDrawer(
@@ -130,6 +137,8 @@ fun TvApp(openPlayer: MutableStateFlow<Boolean>) {
                 when (section) {
                     TvSection.Home -> TvHome(onOpenPlayer = { openPlayer.value = true }, onGo = { section = it })
                     TvSection.Search -> TvSearch { openPlayer.value = true }
+                    TvSection.YouTube -> TvYouTube { openPlayer.value = true }
+                    TvSection.YtMusic -> TvYtMusic { openPlayer.value = true }
                     TvSection.Live -> TvLive { openPlayer.value = true }
                     TvSection.Videos -> TvVideos { openPlayer.value = true }
                     TvSection.Music -> TvMusic { openPlayer.value = true }
@@ -148,6 +157,7 @@ fun TvApp(openPlayer: MutableStateFlow<Boolean>) {
 fun tvPlay(list: List<MediaEntry>, index: Int, asAudio: Boolean = false, shuffle: Boolean = false) {
     if (list.isEmpty()) return
     Player.externalQueue = false
+    Player.remoteRoute = null
     TvReceiver.sender.value = null
     Player.playQueue(list, index, shuffle = shuffle, asAudio = asAudio)
 }

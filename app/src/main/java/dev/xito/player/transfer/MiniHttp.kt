@@ -34,6 +34,8 @@ class MiniHttp(private val name: String, private val handler: (Req) -> Resp) {
         val writer: ((OutputStream) -> Unit)? = null,
     ) {
         companion object {
+            /** [length] para una emisión sin fin (la pantalla del móvil): sin tamaño y se cierra al acabar. */
+            const val STREAM = -2L
             fun json(s: String, status: Int = 200) = Resp(status, body = s.toByteArray())
             fun text(s: String, status: Int) = Resp(status, "text/plain; charset=utf-8", s.toByteArray())
         }
@@ -80,8 +82,9 @@ class MiniHttp(private val name: String, private val handler: (Req) -> Resp) {
                 val req = read(input, c.inetAddress) ?: break
                 val resp = runCatching { handler(req) }.getOrElse { Resp.text("error", 500) }
                 val keep = req.header("connection")?.equals("close", true) != true
-                write(out, resp, req.method == "HEAD", keep)
-                if (!keep) break
+                val stream = resp.length == Resp.STREAM
+                write(out, resp, req.method == "HEAD", keep && !stream)
+                if (!keep || stream) break
             }
         } catch (_: Throwable) {
         } finally {
@@ -130,7 +133,7 @@ class MiniHttp(private val name: String, private val handler: (Req) -> Resp) {
         val sb = StringBuilder()
         sb.append("HTTP/1.1 ${r.status} ${reason(r.status)}\r\n")
         sb.append("Content-Type: ${r.type}\r\n")
-        sb.append("Content-Length: $len\r\n")
+        if (r.body != null || r.length != Resp.STREAM) sb.append("Content-Length: $len\r\n")
         sb.append("Cache-Control: no-store\r\n")
         sb.append("Connection: ${if (keep) "keep-alive" else "close"}\r\n")
         r.headers.forEach { (k, v) -> sb.append("$k: $v\r\n") }

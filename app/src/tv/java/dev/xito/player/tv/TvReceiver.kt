@@ -49,6 +49,15 @@ object TvReceiver {
     val openPlayer = MutableSharedFlow<Unit>(extraBufferCapacity = 2)
     @Volatile var foreground = false
     @Volatile private var sid = ""
+    /** «Siguiente» o «anterior» pulsado en el mando mientras manda un móvil: se le pasa en el próximo estado. */
+    @Volatile private var pendingReq: String? = null
+    /** Ha llegado algo con la app cerrada y Android no ha dejado abrirla: al abrirla, se enseña el reproductor. */
+    @Volatile var pendingShow = false
+    private var registeredAt = 0L
+    private var netWatch: android.net.ConnectivityManager.NetworkCallback? = null
+
+    /** Android (10 o más) solo deja que la app se abra sola si tiene el permiso de «mostrar sobre otras apps». */
+    fun canOpenItself(): Boolean = Build.VERSION.SDK_INT < 29 || runCatching { android.provider.Settings.canDrawOverlays(app) }.getOrDefault(false)
 
     val name: String
         get() = Prefs.getString("tvName")?.ifBlank { null } ?: runCatching {
@@ -79,12 +88,32 @@ object TvReceiver {
 
     fun start(context: Context) {
         app = context.applicationContext
-        if (http.running) { address.value = localIp(); return }
+        watchNetwork()
+        if (http.running) {
+            // Otra wifi u otra dirección (o hace mucho del último anuncio, que algunas teles pierden al dormir):
+            // se vuelve a anunciar para que el móvil la encuentre.
+            val ip = localIp()
+            if (ip != address.value || System.currentTimeMillis() - registeredAt > 5 * 60_000) { address.value = ip; unregister(); register(http.port) }
+            return
+        }
         val port = runCatching { http.start(TvLink.PORT) }.getOrNull() ?: return
         running.value = true
         address.value = localIp()
         register(port)
     }
+
+    /** Al cambiar de red (o volver la wifi tras dormir), la tele se anuncia otra vez. */
+    private fun watchNetwork() {
+        if (netWatch != null) return
+        val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager ?: return
+        val cb = object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: android.net.Network) { main.removeCallbacks(restart); main.postDelayed(restart, 2000) }
+            override fun onLinkPropertiesChanged(network: android.net.Network, linkProperties: android.net.LinkProperties) { main.removeCallbacks(restart); main.postDelayed(restart, 2000) }
+        }
+        if (runCatching { cm.registerDefaultNetworkCallback(cb) }.isSuccess) netWatch = cb
+    }
+
+    private val restart = Runnable { if (http.running) { val ip = localIp(); if (ip != null && ip != address.value) { address.value = ip; unregister(); register(http.port) } } }
 
     fun stop() {
         unregister()
@@ -101,9 +130,13 @@ object TvReceiver {
     private fun register(port: Int) {
         val m = app.getSystemService(Context.NSD_SERVICE) as? NsdManager ?: return
         val info = NsdServiceInfo().apply { serviceName = name; serviceType = TvLink.SERVICE; setPort(port) }
+        registeredAt = System.currentTimeMillis()
         val l = object : NsdManager.RegistrationListener {
             override fun onServiceRegistered(serviceInfo: NsdServiceInfo) {}
-            override fun onRegistrationFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {}
+            override fun onRegistrationFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
+                // Se reintenta una vez al rato (pasa al arrancar la tele, antes de tener wifi).
+                main.postDelayed({ if (nsdListener === this && http.running) { nsdListener = null; register(http.port) } }, 5000)
+            }
             override fun onServiceUnregistered(serviceInfo: NsdServiceInfo) {}
             override fun onUnregistrationFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {}
         }
@@ -174,15 +207,27 @@ object TvReceiver {
         )
         val startAt = b.optLong("startAt").coerceAtLeast(0)
         val asAudio = b.optBoolean("asAudio")
-        sid = b.optString("sid").take(16)
+        val mySid = b.optString("sid").take(16)
+        sid = mySid
         sender.value = who
+        pendingReq = null
+        val visible = foreground
+        if (!visible) bringToFront()
+        val hidden = !visible && !canOpenItself()
         main.post {
             Player.externalQueue = true
-            Player.playAt(listOf(entry), 0, startAt, asAudio)
+            Player.remoteRoute = { c -> pendingReq = c; true }
+            // Primero la pantalla del reproductor y después el vídeo: así empieza con la imagen ya lista
+            // (antes, a veces se oía pero se veía negro).
             openPlayer.tryEmit(Unit)
+            val wait = if (video && !asAudio && visible) 350L else 0L
+            main.postDelayed({ if (sid == mySid) Player.playAt(listOf(entry), 0, startAt, asAudio) }, wait)
+            if (hidden) {
+                pendingShow = true
+                runCatching { android.widget.Toast.makeText(app, dev.xito.player.data.I18n.L("{0} te está enviando algo: abre ZeroPlayer TV para verlo", who), android.widget.Toast.LENGTH_LONG).show() }
+            }
         }
-        if (!foreground) bringToFront()
-        return json(JSONObject().put("ok", true))
+        return json(JSONObject().put("ok", true).put("hidden", hidden))
     }
 
     private fun cmd(r: MiniHttp.Req): MiniHttp.Resp {
@@ -194,7 +239,7 @@ object TvReceiver {
                 "pause" -> Player.pause()
                 "toggle" -> Player.toggle()
                 "seek" -> Player.seekTo(v)
-                "stop" -> { Player.stop(); sender.value = null }
+                "stop" -> { Player.stop(); sender.value = null; Player.remoteRoute = null; Player.externalQueue = false; pendingShow = false }
                 "volume" -> runCatching {
                     (app.getSystemService(Context.AUDIO_SERVICE) as AudioManager).adjustStreamVolume(
                         AudioManager.STREAM_MUSIC, if (v > 0) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI,
@@ -213,7 +258,7 @@ object TvReceiver {
             JSONObject().put("sid", if (Player.externalQueue) sid else "")
                 .put("playing", s.playing).put("buffering", s.loading).put("position", Player.position.value).put("duration", s.duration)
                 .put("ended", s.ended).put("error", s.error).put("errorText", s.errorText ?: "").put("title", s.current?.title ?: "")
-                .put("volume", vol).put("fg", foreground),
+                .put("volume", vol).put("fg", foreground).put("req", pendingReq.orEmpty().also { pendingReq = null }),
         )
     }
 

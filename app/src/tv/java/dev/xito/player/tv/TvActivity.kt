@@ -50,6 +50,8 @@ class TvActivity : ComponentActivity() {
         super.onResume()
         TvReceiver.foreground = true
         TvReceiver.start(this) // por si ha cambiado la dirección (otra wifi)
+        // Algo llegó del móvil con la app cerrada: al abrirla, directamente al reproductor.
+        if (TvReceiver.pendingShow) { TvReceiver.pendingShow = false; if (Player.state.value.current != null) openPlayer.value = true }
         if (hasPerms()) lifecycleScope.launch { MediaRepo.refresh(this@TvActivity) }
     }
 

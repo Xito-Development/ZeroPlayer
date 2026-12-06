@@ -114,6 +114,8 @@ object Player {
     @Volatile var externalQueue = false
     /** Jam (2.26): escuchando el Jam de otro, «siguiente» y «anterior» se mandan al anfitrión. */
     @Volatile var jamRoute: ((String) -> Boolean)? = null
+    /** ZeroPlayer TV mientras manda un móvil: «siguiente» y «anterior» del mando se piden al móvil, que lleva la cola. */
+    @Volatile var remoteRoute: ((String) -> Boolean)? = null
     private var watchdog: Job? = null
     val position = MutableStateFlow(0L)
     val eq = MutableStateFlow(EqState())
@@ -752,6 +754,10 @@ object Player {
             return
         }
         media.setHWDecoderEnabled(Prefs.settings.value.hwAccel && !software, false)
+        // Pantalla de un móvil que se está duplicando en la tele: lo más al momento posible.
+        if (entry.uri.path?.startsWith("/zpm/") == true) {
+            media.addOption(":network-caching=300"); media.addOption(":clock-jitter=0"); media.addOption(":clock-synchro=0")
+        }
         if (resumeAt > 0 && !entry.live) media.addOption(":start-time=${resumeAt / 1000}")
         entry.subs.forEach { runCatching { media.addSlave(IMedia.Slave(IMedia.Slave.Type.Subtitle, 4, it)) } }
         // Título y artista de verdad (si no, el Chromecast y los mandos del coche enseñan «videoplayback» o la dirección).
@@ -925,7 +931,8 @@ object Player {
     private var liveReconnects = 0
     private var liveStartedAt = 0L
 
-    private fun liveDownText() = I18n.L("Este canal no emite ahora mismo. Algunos canales solo se ven desde España")
+    private fun liveDownText() = if (state.value.current?.uri?.path?.startsWith("/zpm/") == true) I18n.L("El móvil ha dejado de duplicar su pantalla")
+        else I18n.L("Este canal no emite ahora mismo. Algunos canales solo se ven desde España")
 
     /** Cambia a la siguiente señal del canal en directo actual. Devuelve false si no quedan. */
     private fun tryNextSignal(): Boolean {
@@ -1289,6 +1296,7 @@ object Player {
 
     fun next() {
         if (jamRoute?.invoke("next") == true) return
+        if (externalQueue && remoteRoute?.invoke("next") == true) return
         val s = state.value
         if (s.queue.isEmpty()) return
         // Vídeos: al acabar la cola se pasa al siguiente episodio de la carpeta (también con la orden de voz “siguiente”).
@@ -1310,6 +1318,7 @@ object Player {
 
     fun previous() {
         if (jamRoute?.invoke("prev") == true) return
+        if (externalQueue && remoteRoute?.invoke("prev") == true) return
         val s = state.value
         if (s.queue.isEmpty()) return
         val cur = s.current
@@ -1513,6 +1522,36 @@ object Player {
         runCatching {
             if (state.value.current?.isVideo == true && m.videoTrack == -1) m.videoTracks?.firstOrNull { it.id != -1 }?.let { m.setVideoTrack(it.id) }
             m.updateVideoSurfaces()
+        }
+        recoverVideo(layout)
+    }
+
+    /**
+     * La pantalla ha llegado cuando el vídeo ya sonaba (p. ej. la tele abre el reproductor al recibir del móvil, o
+     * vuelves a la app): si no se pinta imagen, se vuelve a encender la pista de vídeo y, si aun así no sale, se
+     * vuelve a abrir por donde iba. Antes se oía pero la pantalla se quedaba en negro.
+     */
+    private fun recoverVideo(layout: VLCVideoLayout) {
+        // Solo si ya estaba sonando al llegar la pantalla (si llega antes, el vigilante normal se encarga).
+        if (!state.value.playing || state.value.vout > 0) return
+        val gen = generation
+        scope.launch {
+            repeat(2) { attempt ->
+                delay(1600)
+                val s = state.value
+                val cur = s.current ?: return@launch
+                if (gen != generation || attachedLayout !== layout || s.vout > 0 || !cur.isVideo || s.asAudio || s.audioOnlyStream) return@launch
+                if (!loaded || tv != null || renderer != null || s.resolving || s.error || !s.playing) return@launch
+                val m = mp ?: return@launch
+                val ids = runCatching { m.videoTracks?.map { it.id }?.filter { it != -1 } }.getOrNull().orEmpty()
+                if (ids.isEmpty()) return@launch
+                if (attempt == 0) {
+                    runCatching { m.setVideoTrack(-1); m.setVideoTrack(ids.first()); m.updateVideoSurfaces() }
+                } else {
+                    Diag.e("player", "sin imagen tras enganchar la pantalla: se vuelve a abrir")
+                    loadCurrent(if (cur.live) -1 else position.value)
+                }
+            }
         }
     }
 

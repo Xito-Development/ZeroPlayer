@@ -17,6 +17,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Asistente de voz «Escuchar siempre» -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Duplicar la pantalla en ZeroPlayer TV (2.27). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <!-- Para que Android no cierre el mando por internet (lo pide el usuario en Ajustes) -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Solo Android 9 o anterior: guardar las descargas en Películas/Música. -->
@@ -171,6 +173,12 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Duplicar la pantalla del móvil en ZeroPlayer TV. -->
+        <service
+            android:name=".features.MirrorService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
 
         <service
             android:name=".playback.PlaybackService"

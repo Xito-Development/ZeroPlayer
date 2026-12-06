@@ -78,6 +78,11 @@ object TvLink {
         if (!::app.isInitialized) init(context)
         users++
         if (listener != null) return
+        // Las teles que ya salían de antes: se comprueba que siguen ahí (si la tele se apagó o cerró la app, antes
+        // seguía saliendo en la lista y al elegirla no reproducía nada).
+        devices.value.filter { it != current.value }.forEach { old ->
+            scope.launch { if (probe(old.host, old.port, old.manual) == null) devices.value = devices.value.filter { it.key != old.key || it == current.value } }
+        }
         // Teles añadidas a mano (por su dirección): se comprueba que siguen ahí.
         manualHosts().forEach { h -> scope.launch { probe(h.substringBefore(':'), h.substringAfter(':', "$PORT").toIntOrNull() ?: PORT, manual = true)?.let(::addDevice) } }
         val m = context.applicationContext.getSystemService(Context.NSD_SERVICE) as? NsdManager ?: return
@@ -168,7 +173,7 @@ object TvLink {
     private var poll: Job? = null
 
     /** Manda a la tele lo que suena. Devuelve null si ha ido bien o el motivo del fallo. */
-    suspend fun load(d: Device, entry: MediaEntry, startAt: Long, asAudio: Boolean): String? = withContext(Dispatchers.IO) {
+    suspend fun load(d: Device, entry: MediaEntry, startAt: Long, asAudio: Boolean, poll: Boolean = true): String? = withContext(Dispatchers.IO) {
         val item = JSONObject()
             .put("title", entry.title).put("artist", entry.artist).put("video", entry.isVideo).put("live", entry.live)
             .put("duration", entry.duration)
@@ -196,11 +201,21 @@ object TvLink {
         slow.cancel(); waitingAccept.value = false
         when {
             r == null -> I18n.L("No se encuentra la tele. ¿Está encendida y en la misma wifi?")
-            r.first == 200 -> { startPolling(d); null }
+            r.first == 200 -> {
+                // Ha llegado, pero la tele tenía ZeroPlayer TV cerrada y Android no la ha dejado abrirse sola.
+                if (r.second.optBoolean("hidden") && (entry.isVideo && !asAudio)) Player.notices.tryEmit(I18n.L("Suena en la tele, pero ZeroPlayer TV está cerrada: ábrela para ver la imagen"))
+                if (poll) startPolling(d)
+                null
+            }
             r.second.optString("error") == "open" -> I18n.L("Abre ZeroPlayer TV en la tele para aceptar este móvil")
             r.first == 403 -> I18n.L("La tele no ha aceptado este móvil")
             else -> I18n.L("La tele no ha podido abrirlo")
         }
+    }
+
+    /** Para lo que suena en [d] (al dejar de duplicar la pantalla). */
+    suspend fun stopOn(d: Device) = withContext(Dispatchers.IO) {
+        request(d.host, d.port, "POST", "/zp/cmd", JSONObject().put("cmd", "stop").put("sid", sid))
     }
 
     fun cmd(name: String, value: Long? = null) {
@@ -251,6 +266,8 @@ object TvLink {
                         }
                     } else foreign = 0
                     if (s.optString("sid") == sid) withContext(Dispatchers.Main) {
+                        // «Siguiente» o «anterior» pulsado en el mando de la tele: la cola está aquí.
+                        when (s.optString("req")) { "next" -> { Player.next(); return@withContext }; "prev" -> { Player.previous(); return@withContext } }
                         Player.remoteStatus(
                             playing = s.optBoolean("playing"), buffering = s.optBoolean("buffering"),
                             position = s.optLong("position"), duration = s.optLong("duration"),

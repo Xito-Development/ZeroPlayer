@@ -1,5 +1,7 @@
 package dev.xito.player.features
 
+import androidx.compose.material.icons.automirrored.rounded.ScreenShare
+import androidx.compose.material.icons.automirrored.rounded.StopScreenShare
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.animateContentSize
@@ -191,6 +193,23 @@ fun CastSheet(onDismiss: () -> Unit) {
     val waiting by TvLink.waitingAccept.collectAsState()
     val state by dev.xito.player.playback.Player.state.collectAsState()
     var addIp by remember { mutableStateOf(false) }
+    // Duplicar la pantalla (2.27): Android pide permiso para grabarla; el sonido de las apps necesita el micrófono.
+    val mirroring by ScreenMirror.active.collectAsState()
+    var mirrorTo by remember { mutableStateOf<TvLink.Device?>(null) }
+    val captureLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        val d = mirrorTo
+        if (d != null && r.resultCode == android.app.Activity.RESULT_OK && r.data != null) { ScreenMirror.start(context, d, r.resultCode, r.data!!); onDismiss() }
+        mirrorTo = null
+    }
+    fun askCapture() {
+        val mpm = context.getSystemService(android.media.projection.MediaProjectionManager::class.java)
+        runCatching { captureLauncher.launch(mpm.createScreenCaptureIntent()) }
+    }
+    val micLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { askCapture() }
+    fun beginMirror(d: TvLink.Device) {
+        mirrorTo = d
+        if (android.os.Build.VERSION.SDK_INT >= 29 && !ScreenMirror.canCaptureAudio(context)) micLauncher.launch(android.Manifest.permission.RECORD_AUDIO) else askCapture()
+    }
     androidx.compose.runtime.DisposableEffect(Unit) {
         Cast.startDiscovery(context); TvLink.startDiscovery(context)
         onDispose { Cast.stopDiscovery(); TvLink.stopDiscovery() }
@@ -228,6 +247,15 @@ fun CastSheet(onDismiss: () -> Unit) {
                     androidx.compose.material.icons.Icons.Rounded.Tv, d.name,
                     if (on) I18n.L("Conectado") else I18n.L("ZeroPlayer TV · calidad original"), highlighted = on,
                 ) { if (!on) dev.xito.player.playback.Player.setTv(d); onDismiss() }
+            }
+            // Duplicar la pantalla del móvil en una tele con ZeroPlayer TV.
+            mirroring?.let { m ->
+                dev.xito.player.ui.components.MenuRow(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.StopScreenShare, I18n.L("Dejar de duplicar la pantalla"), m.name, highlighted = true) {
+                    ScreenMirror.stop(context); onDismiss()
+                }
+            }
+            if (mirroring == null) tvs.forEach { d ->
+                dev.xito.player.ui.components.MenuRow(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ScreenShare, I18n.L("Duplicar la pantalla en {0}", d.name), I18n.L("Lo que ves en el móvil, en la tele (con sonido)")) { beginMirror(d) }
             }
             devices.forEach { d ->
                 val speaker = d.name.contains("speaker", true) || d.name.contains("altavoz", true) || d.name.contains("home mini", true) || d.name.contains("nest audio", true) || d.name.contains("audio", true)

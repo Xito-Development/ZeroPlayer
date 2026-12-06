@@ -15,7 +15,7 @@ object YouTubeHistory {
         loaded = true
         items.value = runCatching {
             val arr = JSONArray(Prefs.getString("ytHistory") ?: "[]")
-            (0 until arr.length()).map { i -> arr.getJSONObject(i).let { Resolver.YtVideo(it.getString("id"), it.optString("t"), it.optString("c"), it.optLong("d"), it.optBoolean("l")) } }
+            (0 until arr.length()).map { i -> arr.getJSONObject(i).let { Resolver.YtVideo(it.getString("id"), it.optString("t"), it.optString("c"), it.optLong("d"), it.optBoolean("l"), it.optString("ci")) } }
         }.getOrDefault(emptyList())
     }
 
@@ -30,7 +30,7 @@ object YouTubeHistory {
 
     private fun save() {
         val arr = JSONArray()
-        items.value.forEach { arr.put(JSONObject().put("id", it.id).put("t", it.title).put("c", it.channel).put("d", it.durationSec).put("l", it.live)) }
+        items.value.forEach { arr.put(JSONObject().put("id", it.id).put("t", it.title).put("c", it.channel).put("d", it.durationSec).put("l", it.live).put("ci", it.channelId)) }
         Prefs.putString("ytHistory", arr.toString())
     }
 

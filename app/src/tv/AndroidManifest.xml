@@ -11,6 +11,9 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
+    <!-- Para abrirse sola cuando el móvil envía algo con la app cerrada (Android 10 o más no lo deja sin él). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
     <application
         android:banner="@drawable/tv_banner"
         tools:ignore="MissingTvBanner">
@@ -22,6 +25,7 @@
         <activity-alias android:name=".PlayShared" tools:node="remove" />
         <activity-alias android:name=".SendFiles" tools:node="remove" />
         <service android:name=".features.RecognizeTile" tools:node="remove" />
+        <service android:name=".features.MirrorService" tools:node="remove" />
 
         <activity
             android:name=".tv.TvActivity"

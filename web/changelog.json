@@ -1,5 +1,39 @@
 [
  {
+  "version": "2.27.0",
+  "date": "2026-12-06",
+  "title": {
+   "es": "Duplicar la pantalla en la tele y YouTube en ZeroPlayer TV",
+   "en": "Screen mirroring to the TV and YouTube on ZeroPlayer TV"
+  },
+  "items": [
+   {
+    "es": "Nuevo: duplica la pantalla del móvil en la tele con ZeroPlayer TV, con imagen y sonido (Enviar a TV o altavoz › Duplicar la pantalla). Si giras el móvil, la imagen gira también.",
+    "en": "New: mirror your phone's screen to the TV with ZeroPlayer TV, with picture and sound (Send to TV or speaker › Mirror the screen). Rotate the phone and the picture rotates too."
+   },
+   {
+    "es": "Enviar a la tele, arreglado: ya no pasa que suena pero se ve en negro; si ZeroPlayer TV está cerrada, puede abrirse sola (Ajustes de la tele › Abrirse sola al recibir) y si no, el móvil te avisa.",
+    "en": "Sending to the TV, fixed: no more sound with a black picture; if ZeroPlayer TV is closed it can open by itself (TV Settings › Open by itself when the phone sends), and if not, the phone tells you."
+   },
+   {
+    "es": "La tele se vuelve a anunciar al cambiar de wifi o al despertar, las teles apagadas ya no salen en la lista, y «siguiente» y «anterior» del mando de la tele cambian de canción en la cola del móvil.",
+    "en": "The TV announces itself again after a Wi-Fi change or waking up, switched-off TVs no longer show in the list, and next/previous on the TV remote change songs in the phone's queue."
+   },
+   {
+    "es": "ZeroPlayer TV: nuevas secciones de YouTube (visto hace poco, lo nuevo de tus canales, ideas y canales) y de YouTube Music (inicio, búsqueda, álbumes, artistas, listas y radio). «Buscar» también busca en YouTube Music.",
+    "en": "ZeroPlayer TV: new YouTube section (recently watched, what's new on your channels, ideas and channels) and YouTube Music section (home, search, albums, artists, playlists and radio). Search also looks in YouTube Music."
+   },
+   {
+    "es": "«Atrás» vuelve a donde estabas: al salir de un álbum, un artista o una lista vuelves a la página anterior y por donde ibas, sin empezar desde el principio (móvil, Windows y tele).",
+    "en": "Back takes you to where you were: leaving an album, artist or playlist returns to the previous page at the same spot, instead of starting over (phone, Windows and TV)."
+   },
+   {
+    "es": "Web en la tele: el Web Player tiene modo TV (se maneja con las flechas y el OK del mando) y la web te ofrece ZeroPlayer TV cuando entras desde una tele.",
+    "en": "The website on a TV: the Web Player has a TV mode (use the remote's arrows and OK) and the site offers ZeroPlayer TV when you visit from a TV."
+   }
+  ]
+ },
+ {
   "version": "2.26.1",
   "date": "2026-12-04",
   "title": {

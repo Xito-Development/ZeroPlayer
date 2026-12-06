@@ -5,7 +5,7 @@
 ; GitHub Actions lo compila con:  ISCC /DMyAppVersion=1.5.0 /DSourceDir=<carpeta de la app> ZeroPlayer.iss
 
 #ifndef MyAppVersion
-  #define MyAppVersion "2.26.1"
+  #define MyAppVersion "2.27.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\build\compose\binaries\main\app\ZeroPlayer"

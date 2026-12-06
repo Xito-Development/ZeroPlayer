@@ -254,13 +254,13 @@ object Resolver {
     }
 
     /** Todos los vídeos de una lista o un canal (hasta 200). */
-    suspend fun ytList(context: Context, url: String): List<YtVideo> = withContext(Dispatchers.IO) {
+    suspend fun ytList(context: Context, url: String, limit: Int = 200): List<YtVideo> = withContext(Dispatchers.IO) {
         init(context)
         var target = requireSafe(url)
         // Un canal sin pestaña: sus vídeos.
         val u = Uri.parse(target); val path = u.path.orEmpty().trimEnd('/')
         if ((path.startsWith("/@") || path.startsWith("/channel/") || path.startsWith("/c/") || path.startsWith("/user/")) && path.count { it == '/' } <= 2) target = "https://www.youtube.com$path/videos"
-        try { flatList(target, 200) } catch (e: Exception) { throw ResolveException(friendly(e)) }
+        try { flatList(target, limit.coerceIn(1, 200)) } catch (e: Exception) { throw ResolveException(friendly(e)) }
     }
 
     private fun resolveOnce(url: String, format: String, extractorArgs: String?): Stream {

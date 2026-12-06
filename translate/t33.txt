@@ -1,0 +1,48 @@
+A los fans también les gusta|Fans also like|Os fãs também gostam de|Les fans aiment aussi|Fans gefällt auch|Ai fan piace anche
+Abrirse sola al recibir del móvil|Open by itself when the phone sends|Abrir sozinha ao receber do telemóvel|S'ouvrir seule quand le téléphone envoie|Von selbst öffnen, wenn das Handy sendet|Aprirsi da sola quando il telefono invia
+Atrás: volver|Back: go back|Voltar: regressar|Retour : revenir|Zurück: zurückgehen|Indietro: torna
+Busca algo o elige una idea. Lo que veas aparecerá aquí, con lo nuevo de tus canales.|Search for something or pick an idea. What you watch will show up here, with what's new on your channels.|Pesquisa algo ou escolhe uma ideia. O que vires aparece aqui, com as novidades dos teus canais.|Cherche quelque chose ou choisis une idée. Ce que tu regardes apparaîtra ici, avec les nouveautés de tes chaînes.|Suche etwas oder wähle eine Idee. Was du ansiehst, erscheint hier, mit dem Neuesten deiner Kanäle.|Cerca qualcosa o scegli un'idea. Ciò che guardi apparirà qui, con le novità dei tuoi canali.
+Canciones, artistas o álbumes|Songs, artists or albums|Músicas, artistas ou álbuns|Titres, artistes ou albums|Songs, Künstler oder Alben|Brani, artisti o album
+Canciones, álbumes, artistas y radio, sin anuncios|Songs, albums, artists and radio, ad-free|Músicas, álbuns, artistas e rádio, sem anúncios|Titres, albums, artistes et radio, sans pub|Songs, Alben, Künstler und Radio, ohne Werbung|Brani, album, artisti e radio, senza pubblicità
+Dejar de duplicar|Stop mirroring|Parar de espelhar|Arrêter la duplication|Spiegeln beenden|Interrompi duplicazione
+Dejar de duplicar la pantalla|Stop mirroring the screen|Parar de espelhar o ecrã|Arrêter de dupliquer l'écran|Bildschirm nicht mehr spiegeln|Interrompi la duplicazione dello schermo
+Duplicando la pantalla|Mirroring the screen|A espelhar o ecrã|Duplication de l'écran|Bildschirm wird gespiegelt|Duplicazione dello schermo
+Duplicando la pantalla en {0}|Mirroring the screen to {0}|A espelhar o ecrã em {0}|Duplication de l'écran sur {0}|Bildschirm wird auf {0} gespiegelt|Duplicazione dello schermo su {0}
+Duplicar la pantalla|Mirror the screen|Espelhar o ecrã|Dupliquer l'écran|Bildschirm spiegeln|Duplica lo schermo
+Duplicar la pantalla en {0}|Mirror the screen to {0}|Espelhar o ecrã em {0}|Dupliquer l'écran sur {0}|Bildschirm auf {0} spiegeln|Duplica lo schermo su {0}
+El móvil ha dejado de duplicar su pantalla|The phone has stopped mirroring its screen|O telemóvel deixou de espelhar o ecrã|Le téléphone a arrêté de dupliquer son écran|Das Handy spiegelt seinen Bildschirm nicht mehr|Il telefono ha smesso di duplicare lo schermo
+Esta lista está vacía.|This list is empty.|Esta lista está vazia.|Cette liste est vide.|Diese Liste ist leer.|Questa lista è vuota.
+Estados de ánimo y géneros|Moods and genres|Estados de espírito e géneros|Humeurs et genres|Stimmungen und Genres|Stati d'animo e generi
+Este móvil no puede comprimir su pantalla|This phone can't compress its screen|Este telemóvel não consegue comprimir o ecrã|Ce téléphone ne peut pas compresser son écran|Dieses Handy kann seinen Bildschirm nicht komprimieren|Questo telefono non riesce a comprimere lo schermo
+Lo que ves en el móvil, en la tele (con sonido)|What you see on your phone, on the TV (with sound)|O que vês no telemóvel, na TV (com som)|Ce que tu vois sur ton téléphone, sur la télé (avec le son)|Was du auf dem Handy siehst, auf dem Fernseher (mit Ton)|Quello che vedi sul telefono, sulla TV (con audio)
+No se pudo cargar el inicio de YouTube Music. Prueba a buscar.|Couldn't load the YouTube Music home. Try searching.|Não foi possível carregar o início do YouTube Music. Experimenta pesquisar.|Impossible de charger l'accueil de YouTube Music. Essaie de chercher.|Die YouTube-Music-Startseite konnte nicht geladen werden. Versuch es mit der Suche.|Impossibile caricare la home di YouTube Music. Prova a cercare.
+No se pudo cargar. ¿Hay internet?|Couldn't load. Is there internet?|Não foi possível carregar. Há internet?|Impossible de charger. Y a-t-il internet ?|Konnte nicht geladen werden. Gibt es Internet?|Impossibile caricare. C'è internet?
+No se pudo duplicar la pantalla|Couldn't mirror the screen|Não foi possível espelhar o ecrã|Impossible de dupliquer l'écran|Bildschirm konnte nicht gespiegelt werden|Impossibile duplicare lo schermo
+Nuevo en {0}|New on {0}|Novo em {0}|Nouveau sur {0}|Neu bei {0}|Novità su {0}
+Pantalla de {0}|{0}'s screen|Ecrã de {0}|Écran de {0}|Bildschirm von {0}|Schermo di {0}
+Para que se abra sola al enviar: Ajustes › Abrirse sola al recibir del móvil|To open by itself when you send: Settings › Open by itself when the phone sends|Para abrir sozinha ao enviar: Definições › Abrir sozinha ao receber do telemóvel|Pour s'ouvrir seule à l'envoi : Réglages › S'ouvrir seule quand le téléphone envoie|Damit sie sich beim Senden selbst öffnet: Einstellungen › Von selbst öffnen, wenn das Handy sendet|Per aprirsi da sola quando invii: Impostazioni › Aprirsi da sola quando il telefono invia
+Permitido|Allowed|Permitido|Autorisé|Erlaubt|Consentito
+Pulsa y activa «Mostrar sobre otras apps» para ZeroPlayer TV|Press and turn on “Display over other apps” for ZeroPlayer TV|Carrega e ativa «Mostrar sobre outras apps» para o ZeroPlayer TV|Appuie et active « Afficher par-dessus les autres applis » pour ZeroPlayer TV|Drücke und aktiviere „Über anderen Apps einblenden“ für ZeroPlayer TV|Premi e attiva «Mostra sopra altre app» per ZeroPlayer TV
+Resultados: {0}|Results: {0}|Resultados: {0}|Résultats : {0}|Ergebnisse: {0}|Risultati: {0}
+Sin anuncios. Atrás vuelve a donde estabas|Ad-free. Back returns to where you were|Sem anúncios. Voltar regressa onde estavas|Sans pub. Retour revient où tu étais|Ohne Werbung. Zurück bringt dich dorthin, wo du warst|Senza pubblicità. Indietro torna dov'eri
+Suena en la tele, pero ZeroPlayer TV está cerrada: ábrela para ver la imagen|It's playing on the TV, but ZeroPlayer TV is closed: open it to see the picture|Está a tocar na TV, mas o ZeroPlayer TV está fechado: abre-o para ver a imagem|Ça joue sur la télé, mais ZeroPlayer TV est fermée : ouvre-la pour voir l'image|Es läuft auf dem Fernseher, aber ZeroPlayer TV ist geschlossen: öffne es, um das Bild zu sehen|Suona sulla TV, ma ZeroPlayer TV è chiusa: aprila per vedere l'immagine
+Todo lo que ves en el móvil sale en la tele|Everything on your phone shows on the TV|Tudo o que vês no telemóvel aparece na TV|Tout ce que tu vois sur ton téléphone s'affiche sur la télé|Alles auf deinem Handy erscheint auf dem Fernseher|Tutto ciò che vedi sul telefono appare sulla TV
+Ver canal|View channel|Ver canal|Voir la chaîne|Kanal ansehen|Vedi canale
+Ver más|See more|Ver mais|Voir plus|Mehr anzeigen|Vedi altro
+Visto hace poco|Recently watched|Visto recentemente|Vu récemment|Kürzlich angesehen|Visti di recente
+YouTube Music: artistas, álbumes y listas|YouTube Music: artists, albums and playlists|YouTube Music: artistas, álbuns e listas|YouTube Music : artistes, albums et playlists|YouTube Music: Künstler, Alben und Playlists|YouTube Music: artisti, album e playlist
+YouTube Music: canciones|YouTube Music: songs|YouTube Music: músicas|YouTube Music : titres|YouTube Music: Songs|YouTube Music: brani
+YouTube, YouTube Music y los vídeos de esta tele|YouTube, YouTube Music and this TV's videos|YouTube, YouTube Music e os vídeos desta TV|YouTube, YouTube Music et les vidéos de cette télé|YouTube, YouTube Music und die Videos dieses Fernsehers|YouTube, YouTube Music e i video di questa TV
+{0} te está enviando algo: abre ZeroPlayer TV para verlo|{0} is sending you something: open ZeroPlayer TV to see it|{0} está a enviar-te algo: abre o ZeroPlayer TV para ver|{0} t'envoie quelque chose : ouvre ZeroPlayer TV pour le voir|{0} schickt dir etwas: öffne ZeroPlayer TV, um es zu sehen|{0} ti sta inviando qualcosa: apri ZeroPlayer TV per vederlo
+Álbumes y listas|Albums and playlists|Álbuns e listas|Albums et playlists|Alben und Playlists|Album e playlist
+Álbumes y sencillos|Albums & singles|Álbuns e singles|Albums et singles|Alben und Singles|Album e singoli
+Música|Music|Música|Musique|Musik|Musica
+Noticias|News|Notícias|Actualités|Nachrichten|Notizie
+Deportes|Sports|Desporto|Sports|Sport|Sport
+Videojuegos|Video games|Videojogos|Jeux vidéo|Videospiele|Videogiochi
+Recetas|Recipes|Receitas|Recettes|Rezepte|Ricette
+Documentales|Documentaries|Documentários|Documentaires|Dokumentationen|Documentari
+Humor|Comedy|Humor|Humour|Humor|Comicità
+Películas tráiler|Movie trailers|Trailers de filmes|Bandes-annonces de films|Filmtrailer|Trailer di film
+Novedades|New releases|Novidades|Nouveautés|Neuerscheinungen|Novità
+Listas de éxitos|Charts|Tops|Classements|Charts|Classifiche

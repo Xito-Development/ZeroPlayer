@@ -128,6 +128,18 @@ private sealed interface Open {
     data class Feed(val nav: YtMusic.Nav) : Open
 }
 
+/** Lo ya cargado en esta sesión: al volver atrás se ve al momento y por donde ibas (sin cargarlo otra vez). */
+private object YtmMem {
+    var home: List<YtMusic.Shelf>? = null
+    var homeAt = 0L
+    var explore: List<YtMusic.Shelf>? = null
+    var exploreAt = 0L
+    val feeds = java.util.concurrent.ConcurrentHashMap<YtMusic.Nav, Pair<String, List<YtMusic.Shelf>>>()
+    val pages = java.util.concurrent.ConcurrentHashMap<String, Pair<YtMusic.Page, List<YtMusic.Collection>>>()
+    val songs = java.util.concurrent.ConcurrentHashMap<String, List<YtMusic.Track>>()
+    fun fresh(at: Long) = System.currentTimeMillis() - at < 20 * 60_000
+}
+
 /** Reproduce una canción y pone detrás su radio (canciones parecidas). */
 private fun playWithRadio(scope: kotlinx.coroutines.CoroutineScope, t: YtMusic.Track) {
     Player.playQueue(listOf(t.entry()), 0)
@@ -158,10 +170,16 @@ fun YtMusicScreen(bottomPad: Dp, onExit: () -> Unit) {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var tab by rememberSaveable { mutableStateOf(0) }
-    var open by remember { mutableStateOf<Open?>(null) }
+    // Lo que has ido abriendo, en orden (búsqueda → artista → álbum…): «Atrás» vuelve al anterior, donde estabas,
+    // y no al principio. Cada página guarda por dónde ibas bajando.
+    val stack = remember { androidx.compose.runtime.mutableStateListOf<Pair<Int, Open>>() }
+    var nextId by rememberSaveable { mutableStateOf(1) }
+    val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    fun push(o: Open) { stack.add(nextId to o); nextId++ }
+    fun pop() { if (stack.isNotEmpty()) holder.removeState("o" + stack.removeAt(stack.lastIndex).first) }
     // "Ir al artista / álbum" desde el reproductor o un menú.
     val navMusic by dev.xito.player.features.YtNav.music.collectAsState()
-    LaunchedEffect(navMusic) { navMusic?.let { open = Open.Remote(it); dev.xito.player.features.YtNav.music.value = null } }
+    LaunchedEffect(navMusic) { navMusic?.let { push(Open.Remote(it)); dev.xito.player.features.YtNav.music.value = null } }
     var menuFor by remember { mutableStateOf<Pair<YtMusic.Track, String?>?>(null) }
     var login by remember { mutableStateOf(false) }
     var importing by remember { mutableStateOf(false) }
@@ -169,7 +187,7 @@ fun YtMusicScreen(bottomPad: Dp, onExit: () -> Unit) {
 
     BackHandler {
         when {
-            open != null -> open = null
+            stack.isNotEmpty() -> pop()
             results != null -> { results = null; error = null; filter = null }
             else -> onExit()
         }
@@ -197,27 +215,9 @@ fun YtMusicScreen(bottomPad: Dp, onExit: () -> Unit) {
         suggestions = if (query.startsWith("http")) emptyList() else YtMusic.suggestions(query)
     }
 
-    AnimatedContent(open, transitionSpec = {
-        val fwd = targetState != null
-        (slideInHorizontally { if (fwd) it / 5 else -it / 5 } + fadeIn()) togetherWith (slideOutHorizontally { if (fwd) -it / 5 else it / 5 } + fadeOut())
-    }, label = "ytmOpen") { o ->
-        if (o == Open.Flow) {
-            FlowPage(bottomPad, onBack = { open = null }, onMenu = { t -> menuFor = t to null })
-            return@AnimatedContent
-        }
-        if (o == Open.Stats) {
-            StatsPage(bottomPad, onBack = { open = null }, onPlayList = { list, i, shuffle -> playList(list, i, shuffle) })
-            return@AnimatedContent
-        }
-        if (o is Open.Feed) {
-            FeedPage(o.nav, bottomPad, onBack = { open = null }, onPlay = { playWithRadio(scope, it) }, onOpen = { open = it })
-            return@AnimatedContent
-        }
-        if (o != null) {
-            PageView(o, bottomPad, onBack = { open = null }, onMenu = { t, listId -> menuFor = t to listId }, onOpen = { open = it })
-            return@AnimatedContent
-        }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomPad + 16.dp)) {
+    @Composable
+    fun MainList() {
+        LazyColumn(Modifier.fillMaxSize(), state = androidx.compose.foundation.lazy.rememberLazyListState(), contentPadding = PaddingValues(bottom = bottomPad + 16.dp)) {
             item {
                 Row(Modifier.statusBarsPadding().padding(start = 4.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onExit) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, I18n.L("Atrás")) }
@@ -259,7 +259,7 @@ fun YtMusicScreen(bottomPad: Dp, onExit: () -> Unit) {
                     }
                 }
                 if (r.collections.isNotEmpty()) {
-                    items(r.collections.take(if (filter == null) 4 else 40), key = { "c" + it.browseId }) { c -> CollectionRow(c) { open = Open.Remote(c) } }
+                    items(r.collections.take(if (filter == null) 4 else 40), key = { "c" + it.browseId }) { c -> CollectionRow(c) { push(Open.Remote(c)) } }
                 }
                 itemsIndexed(r.tracks, key = { _, t -> "t" + t.id }) { _, t ->
                     TrackRow(t, state.current?.remoteId == t.id, state.playing, { menuFor = t to null }) { playWithRadio(scope, t) }
@@ -270,12 +270,28 @@ fun YtMusicScreen(bottomPad: Dp, onExit: () -> Unit) {
             if (loading || suggestions.isNotEmpty()) return@LazyColumn
             item { PillTabs(listOf(I18n.L("Inicio"), I18n.L("Explorar"), I18n.L("Biblioteca"), I18n.L("Tus listas")), tab, { tab = it }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
             when (tab) {
-                0 -> item { HomeFeed(onPlay = { playWithRadio(scope, it) }, onOpen = { open = it }, onFlow = { open = Open.Flow }, onStats = { open = Open.Stats }) }
-                1 -> item { ExploreFeed(onPlay = { playWithRadio(scope, it) }, onOpen = { open = it }) }
-                2 -> item { LibraryPane(onLogin = { login = true }, onOpen = { open = it }) }
-                else -> item { LocalListsPane(onImport = { importing = true }, onOpen = { open = Open.Local(it) }) }
+                0 -> item { HomeFeed(onPlay = { playWithRadio(scope, it) }, onOpen = { push(it) }, onFlow = { push(Open.Flow) }, onStats = { push(Open.Stats) }) }
+                1 -> item { ExploreFeed(onPlay = { playWithRadio(scope, it) }, onOpen = { push(it) }) }
+                2 -> item { LibraryPane(onLogin = { login = true }, onOpen = { push(it) }) }
+                else -> item { LocalListsPane(onImport = { importing = true }, onOpen = { push(Open.Local(it)) }) }
             }
         }
+    }
+
+    AnimatedContent(stack.lastOrNull(), transitionSpec = {
+        val fwd = (targetState?.first ?: 0) > (initialState?.first ?: 0)
+        (slideInHorizontally { if (fwd) it / 5 else -it / 5 } + fadeIn()) togetherWith (slideOutHorizontally { if (fwd) -it / 5 else it / 5 } + fadeOut())
+    }, label = "ytmOpen") { top ->
+      holder.SaveableStateProvider(top?.let { "o" + it.first } ?: "main") {
+        val o = top?.second
+        when {
+            o == Open.Flow -> FlowPage(bottomPad, onBack = { pop() }, onMenu = { t -> menuFor = t to null })
+            o == Open.Stats -> StatsPage(bottomPad, onBack = { pop() }, onPlayList = { list, i, shuffle -> playList(list, i, shuffle) })
+            o is Open.Feed -> FeedPage(o.nav, bottomPad, onBack = { pop() }, onPlay = { playWithRadio(scope, it) }, onOpen = { push(it) })
+            o != null -> PageView(o, bottomPad, onBack = { pop() }, onMenu = { t, listId -> menuFor = t to listId }, onOpen = { push(it) })
+            else -> MainList()
+        }
+      }
     }
 
     menuFor?.let { (t, listId) -> TrackMenu(t, listId) { menuFor = null } }
@@ -307,9 +323,9 @@ private fun kindName(k: YtMusic.Kind) = when (k) { YtMusic.Kind.ALBUM -> I18n.L(
 /** Inicio: "Para ti" (hecho con lo que escuchas) y las estanterías de YouTube Music ("Selección rápida", "Mezclas"…). */
 @Composable
 private fun HomeFeed(onPlay: (YtMusic.Track) -> Unit, onOpen: (Open) -> Unit, onFlow: () -> Unit = {}, onStats: () -> Unit = {}) {
-    var shelves by remember { mutableStateOf<List<YtMusic.Shelf>?>(null) }
+    var shelves by remember { mutableStateOf(YtmMem.home?.takeIf { YtmMem.fresh(YtmMem.homeAt) }) }
     var failed by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { runCatching { YtMusic.home() }.onSuccess { shelves = it }.onFailure { failed = it.message } }
+    LaunchedEffect(Unit) { if (shelves == null) runCatching { YtMusic.home() }.onSuccess { shelves = it; YtmMem.home = it; YtmMem.homeAt = System.currentTimeMillis() }.onFailure { failed = it.message } }
     Column {
         FlowCard(onFlow)
         val history by dev.xito.player.features.MusicHistory.items.collectAsState()
@@ -387,9 +403,9 @@ private fun ForYou(onPlay: (YtMusic.Track) -> Unit) {
 /** Explorar: Novedades, Listas de éxitos, Estados de ánimo y géneros, Pódcasts… */
 @Composable
 private fun ExploreFeed(onPlay: (YtMusic.Track) -> Unit, onOpen: (Open) -> Unit) {
-    var shelves by remember { mutableStateOf<List<YtMusic.Shelf>?>(null) }
+    var shelves by remember { mutableStateOf(YtmMem.explore?.takeIf { YtmMem.fresh(YtmMem.exploreAt) }) }
     var failed by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { runCatching { YtMusic.explore() }.onSuccess { shelves = it }.onFailure { failed = it.message } }
+    LaunchedEffect(Unit) { if (shelves == null) runCatching { YtMusic.explore() }.onSuccess { shelves = it; YtmMem.explore = it; YtmMem.exploreAt = System.currentTimeMillis() }.onFailure { failed = it.message } }
     val list = shelves
     if (list == null) {
         if (failed != null) Text(I18n.L("No se pudo cargar Explorar"), Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -425,9 +441,9 @@ private fun ExploreFeed(onPlay: (YtMusic.Track) -> Unit, onOpen: (Open) -> Unit)
 /** Una página de estanterías (abierta desde Explorar o desde "Ver todo"). */
 @Composable
 private fun FeedPage(nav: YtMusic.Nav, bottomPad: Dp, onBack: () -> Unit, onPlay: (YtMusic.Track) -> Unit, onOpen: (Open) -> Unit) {
-    var data by remember(nav) { mutableStateOf<Pair<String, List<YtMusic.Shelf>>?>(null) }
+    var data by remember(nav) { mutableStateOf(YtmMem.feeds[nav]) }
     var failed by remember(nav) { mutableStateOf<String?>(null) }
-    LaunchedEffect(nav) { runCatching { YtMusic.feed(nav) }.onSuccess { data = it }.onFailure { failed = it.message } }
+    LaunchedEffect(nav) { if (data == null) runCatching { YtMusic.feed(nav) }.onSuccess { data = it; YtmMem.feeds[nav] = it }.onFailure { failed = it.message } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomPad + 16.dp)) {
         item {
             Row(Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -633,32 +649,35 @@ private fun PageView(o: Open, bottomPad: Dp, onBack: () -> Unit, onMenu: (YtMusi
     val scope = rememberCoroutineScope()
     val state by Player.state.collectAsState()
     val localLists by MusicLists.lists.collectAsState()
-    var page by remember(o) { mutableStateOf<YtMusic.Page?>(null) }
-    var related by remember(o) { mutableStateOf<List<YtMusic.Collection>>(emptyList()) }
+    val memKey = (o as? Open.Remote)?.c?.browseId
+    var page by remember(o) { mutableStateOf(memKey?.let { YtmMem.pages[it]?.first }) }
+    var related by remember(o) { mutableStateOf(memKey?.let { YtmMem.pages[it]?.second }.orEmpty()) }
     var error by remember(o) { mutableStateOf<String?>(null) }
     var saved by remember(o) { mutableStateOf(false) }
     val local = (o as? Open.Local)?.let { l -> localLists.firstOrNull { it.id == l.id } }
     LaunchedEffect(o) {
+        if (page != null) return@LaunchedEffect
         when (o) {
             is Open.Local, is Open.Feed, Open.Flow, Open.Stats -> {}
             Open.Liked -> runCatching { YtMusic.likedSongs() }.onSuccess { page = it.copy(title = I18n.L("Canciones que te gustan")) }.onFailure { error = it.message }
             is Open.Remote -> runCatching {
                 if (o.c.kind == YtMusic.Kind.ARTIST) YtMusic.artist(o.c.browseId).let { (p, cols) -> related = cols; p.copy(title = p.title.ifBlank { o.c.title }, thumb = p.thumb ?: o.c.thumb) }
                 else YtMusic.page(o.c.browseId).let { p -> p.copy(title = p.title.ifBlank { o.c.title }, thumb = p.thumb ?: o.c.thumb) }
-            }.onSuccess { page = it }.onFailure { error = it.message }
+            }.onSuccess { page = it; YtmMem.pages[o.c.browseId] = it to related }.onFailure { error = it.message }
         }
     }
     val title = local?.name ?: page?.title ?: (o as? Open.Remote)?.c?.title.orEmpty()
     val thumb = local?.thumb ?: page?.thumb ?: (o as? Open.Remote)?.c?.thumb
     // Artista: primero sus más escuchadas (lo que trae su página) y, al momento, TODAS sus canciones.
     val artist = (o as? Open.Remote)?.c?.takeIf { it.kind == YtMusic.Kind.ARTIST }
-    var allSongs by remember(o) { mutableStateOf<List<YtMusic.Track>?>(null) }
+    var allSongs by remember(o) { mutableStateOf(artist?.let { YtmMem.songs[it.browseId] }) }
     LaunchedEffect(o, page != null) {
         val p = page ?: return@LaunchedEffect
         if (artist == null || allSongs != null) return@LaunchedEffect
         val name = p.title.ifBlank { artist.title }
         val all = runCatching { YtMusic.artistSongs(artist.browseId, name, p.tracks) }.getOrDefault(p.tracks)
         allSongs = all
+        YtmMem.songs[artist.browseId] = all
         Player.artistSongsLoaded(name, all.map { it.entry() })
     }
     val tracks = local?.tracks ?: allSongs ?: page?.tracks.orEmpty()

@@ -116,6 +116,10 @@ fun TvHome(onOpenPlayer: () -> Unit, onGo: (TvSection) -> Unit) {
                             I18n.L("En ZeroPlayer del móvil: Enviar a TV o altavoz. Misma wifi.") + (address?.let { "  ·  " + I18n.L("Dirección: {0}", it) } ?: ""),
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (!TvReceiver.canOpenItself()) Text(
+                            I18n.L("Para que se abra sola al enviar: Ajustes › Abrirse sola al recibir del móvil"),
+                            Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = TvGreen,
+                        )
                     }
                 }
             }
@@ -179,20 +183,23 @@ fun TvSearch(onOpenPlayer: () -> Unit) {
     val scope = rememberCoroutineScope()
     var query by rememberSaveable { mutableStateOf("") }
     var results by remember { mutableStateOf<List<Resolver.YtVideo>>(emptyList()) }
+    var music by remember { mutableStateOf<dev.xito.player.features.YtMusic.Results?>(null) }
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val videos by MediaRepo.videos.collectAsState()
     val local = remember(query, videos) { if (query.length < 2) emptyList() else videos.filter { it.title.contains(query, true) }.take(20) }
     fun run() {
         if (query.isBlank()) return
-        busy = true; failed = false
+        busy = true; failed = false; music = null
+        val q = query.trim()
+        scope.launch { music = runCatching { dev.xito.player.features.YtMusic.search(q) }.getOrNull() }
         scope.launch {
-            results = runCatching { Resolver.ytSearch(context, query.trim(), 40) }.onFailure { failed = true }.getOrDefault(emptyList())
+            results = runCatching { Resolver.ytSearch(context, q, 40) }.onFailure { failed = music == null }.getOrDefault(emptyList())
             busy = false
         }
     }
     Column(Modifier.fillMaxSize()) {
-        TvHeader(I18n.L("Buscar"), I18n.L("YouTube y los vídeos de esta tele"))
+        TvHeader(I18n.L("Buscar"), I18n.L("YouTube, YouTube Music y los vídeos de esta tele"))
         Row(Modifier.padding(horizontal = 48.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.material3.OutlinedTextField(
                 query, { query = it }, Modifier.width(620.dp), singleLine = true,
@@ -207,9 +214,15 @@ fun TvSearch(onOpenPlayer: () -> Unit) {
         when {
             busy -> TvEmpty(I18n.L("Buscando…"))
             failed -> TvEmpty(I18n.L("No se pudo buscar. ¿Hay internet?"))
-            results.isEmpty() && local.isEmpty() -> TvEmpty(I18n.L("Escribe algo y pulsa Buscar"))
+            results.isEmpty() && local.isEmpty() && music == null -> TvEmpty(I18n.L("Escribe algo y pulsa Buscar"))
             else -> LazyColumn(contentPadding = PaddingValues(bottom = 48.dp)) {
                 item { TvRow(I18n.L("En esta tele"), local, { it.key }) { e -> TvCard(e.title, e.folder, e.art) { tvPlay(local, local.indexOf(e)); onOpenPlayer() } } }
+                music?.let { m ->
+                    val songs = m.tracks.filter { !it.video }.distinctBy { it.id }.take(20)
+                    item { TvRow(I18n.L("YouTube Music: canciones"), songs, { "s" + it.id }) { t -> SongCard(t) { tvPlaySong(scope, t); onOpenPlayer() } } }
+                    val cols = m.collections.distinctBy { it.browseId }.take(20)
+                    item { TvRow(I18n.L("YouTube Music: artistas, álbumes y listas"), cols, { "c" + it.browseId }) { c -> CollectionCard(c) { TvNav.ytm.value = c } } }
+                }
                 item {
                     if (results.isNotEmpty()) TvTitle("YouTube")
                 }
@@ -274,11 +287,13 @@ fun TvVideos(onOpenPlayer: () -> Unit) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     val folder = folders.firstOrNull { it.path == open }
     BackHandler(folder != null) { open = null }
+    // Al volver de una carpeta, la lista sigue por donde ibas (antes volvía arriba del todo).
+    val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     Column(Modifier.fillMaxSize()) {
         if (folder == null) {
             TvHeader(I18n.L("Vídeos"), I18n.L("{0} carpetas", folders.size))
             if (folders.isEmpty()) { TvEmpty(I18n.L("No hay vídeos en esta tele (ni en un USB conectado)")); return@Column }
-            LazyVerticalGrid(GridCells.Adaptive(230.dp), contentPadding = PaddingValues(48.dp, 12.dp, 48.dp, 48.dp), horizontalArrangement = Arrangement.spacedBy(22.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+            LazyVerticalGrid(GridCells.Adaptive(230.dp), state = gridState, contentPadding = PaddingValues(48.dp, 12.dp, 48.dp, 48.dp), horizontalArrangement = Arrangement.spacedBy(22.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
                 items(folders, key = { it.path }) { f ->
                     TvCard(f.name, I18n.L("{0} vídeos", f.items.size), f.items.firstOrNull()?.art, width = 280.dp, placeholder = Icons.Rounded.Folder) { open = f.path }
                 }
@@ -307,6 +322,8 @@ fun TvMusic(onOpenPlayer: () -> Unit) {
     var open by rememberSaveable { mutableStateOf<Long?>(null) }
     val album = albums.firstOrNull { it.id == open }
     BackHandler(album != null) { open = null }
+    // Al volver de un álbum, la lista sigue por donde ibas (antes volvía arriba del todo).
+    val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     Column(Modifier.fillMaxSize()) {
         if (album == null) {
             TvHeader(I18n.L("Música"), I18n.L("{0} canciones", audios.size))
@@ -314,7 +331,7 @@ fun TvMusic(onOpenPlayer: () -> Unit) {
             Row(Modifier.padding(horizontal = 48.dp, vertical = 6.dp)) {
                 TvButton(I18n.L("Todo en aleatorio"), Icons.Rounded.Shuffle) { tvPlay(audios, 0, shuffle = true); onOpenPlayer() }
             }
-            LazyVerticalGrid(GridCells.Adaptive(160.dp), contentPadding = PaddingValues(48.dp, 16.dp, 48.dp, 48.dp), horizontalArrangement = Arrangement.spacedBy(22.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+            LazyVerticalGrid(GridCells.Adaptive(160.dp), state = gridState, contentPadding = PaddingValues(48.dp, 16.dp, 48.dp, 48.dp), horizontalArrangement = Arrangement.spacedBy(22.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
                 items(albums, key = { it.id }) { a ->
                     TvCard(a.name, a.artist, a.tracks.firstOrNull()?.art, width = 200.dp, ratio = 1f, placeholder = Icons.Rounded.Album) { open = a.id }
                 }
@@ -368,6 +385,16 @@ fun TvSettings() {
             item { TvGroup(I18n.L("Recibir del móvil")) }
             item {
                 TvSetting(I18n.L("Nombre de esta tele"), TvReceiver.name + (address?.let { "  ·  $it" } ?: "")) { rename = true }
+            }
+            item {
+                // Android no deja que una app se abra sola sin este permiso: sin él, lo que mandas suena pero no se ve
+                // hasta que abres ZeroPlayer TV.
+                var canOpen by remember { mutableStateOf(TvReceiver.canOpenItself()) }
+                LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1500); canOpen = TvReceiver.canOpenItself() } }
+                TvSetting(
+                    I18n.L("Abrirse sola al recibir del móvil"),
+                    if (canOpen) I18n.L("Permitido") else I18n.L("Pulsa y activa «Mostrar sobre otras apps» para ZeroPlayer TV"),
+                ) { openOverlaySettings(context) }
             }
             item {
                 TvSwitch(I18n.L("Preguntar antes de aceptar un móvil nuevo"), I18n.L("Recomendado: así nadie más de la wifi puede enviarte cosas"), TvReceiver.askNew) { TvReceiver.askNew = it; tick++ }
@@ -460,3 +487,14 @@ private fun TvRenameDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
 }
 
 @Suppress("unused") private fun entryKey(e: MediaEntry) = e.key
+
+/** Abre el permiso de «mostrar sobre otras apps» (o, si la tele no lo tiene, la ficha de la app). */
+fun openOverlaySettings(context: android.content.Context) {
+    val pkg = android.net.Uri.parse("package:" + context.packageName)
+    val tries = listOf(
+        android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg),
+        android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
+        android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg),
+    )
+    for (i in tries) if (runCatching { context.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return
+}
