@@ -14,8 +14,13 @@
     <!-- Para abrirse sola cuando el móvil envía algo con la app cerrada (Android 10 o más no lo deja sin él). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- Icono en imagen normal (además del banner 16:9): el menú de inicio de Fire OS 7/8 no siempre sabe pintar
+         el icono adaptable de las apps instaladas a mano y salía vacío o borroso. -->
     <application
         android:banner="@drawable/tv_banner"
+        android:icon="@mipmap/ic_launcher_tv"
+        android:roundIcon="@mipmap/ic_launcher_tv"
+        tools:replace="android:icon,android:roundIcon"
         tools:ignore="MissingTvBanner">
 
         <!-- En la tele se abre la interfaz para el mando; la del móvil sigue dentro pero sin icono propio. -->
@@ -30,6 +35,8 @@
         <activity
             android:name=".tv.TvActivity"
             android:exported="true"
+            android:icon="@mipmap/ic_launcher_tv"
+            android:banner="@drawable/tv_banner"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"

@@ -95,6 +95,7 @@ fun TvHome(onOpenPlayer: () -> Unit, onGo: (TvSection) -> Unit) {
     val albums = remember(audios) { MediaRepo.albums(audios).take(20) }
 
     LazyColumn(contentPadding = PaddingValues(bottom = 48.dp)) {
+        item { TvUpdateCard() }
         item {
             Column(
                 Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF123328), Color(0x00000000)))).padding(start = 48.dp, top = 40.dp, end = 48.dp, bottom = 12.dp),
@@ -420,6 +421,16 @@ fun TvSettings() {
                 val langs = listOf("Automático", "En español", "En inglés")
                 TvSetting(I18n.L("Idioma preferido de audio y subtítulos"), I18n.L(langs.getOrElse(settings.language) { "Automático" })) {
                     Prefs.update { it.copy(language = (it.language + 1) % 3) }; Player.applyEngineSettings()
+                }
+            }
+            item {
+                // Carátula que late con la música (Android pide el micrófono para «oír» lo que suena; no se graba nada).
+                val beat by TvBeat.enabled.collectAsState()
+                val askMic = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok -> TvBeat.set(ok) }
+                TvSwitch(I18n.L("Carátula al ritmo de la música"), I18n.L("Da un pequeño salto con cada golpe. Pide el permiso de micrófono solo para oír lo que suena en ZeroPlayer"), beat) { v ->
+                    if (!v) TvBeat.set(false)
+                    else if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) TvBeat.set(true)
+                    else askMic.launch(android.Manifest.permission.RECORD_AUDIO)
                 }
             }
             item {

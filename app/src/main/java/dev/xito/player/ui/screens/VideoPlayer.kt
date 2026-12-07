@@ -408,7 +408,9 @@ fun VideoPlayerScreen(
                 }
             }
         } else if (state.casting != null) {
-            // En la tele: la miniatura desenfocada de fondo y ondas saliendo del icono.
+            // En la tele: la miniatura desenfocada de fondo y ondas saliendo del icono. Fondo negro debajo para tapar el
+            // último fotograma del vídeo en el móvil (salía una franja gris).
+            Box(Modifier.fillMaxSize().background(Color.Black))
             state.current?.art?.let { art ->
                 coil3.compose.AsyncImage(art, null, Modifier.fillMaxSize().blur(28.dp).graphicsLayer { alpha = 0.45f }, contentScale = androidx.compose.ui.layout.ContentScale.Crop)
             }

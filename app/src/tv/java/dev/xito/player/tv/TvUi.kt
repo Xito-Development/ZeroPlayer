@@ -114,6 +114,10 @@ fun TvApp(openPlayer: MutableStateFlow<Boolean>) {
     // Un álbum o artista elegido en «Buscar»: se abre en YouTube Music.
     val ytmNav by TvNav.ytm.collectAsState()
     LaunchedEffect(ytmNav) { if (ytmNav != null) section = TvSection.YtMusic }
+    // Versión nueva: se mira sola al abrir (y cada 6 horas); recién actualizada, se enseñan las novedades.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) { if (dev.xito.player.data.Prefs.settings.value.autoUpdate) dev.xito.player.data.Updater.check(manual = false, minGapMs = 6 * 3600_000L, context = context) }
+    var whatsNew by remember { mutableStateOf(dev.xito.player.data.Updater.takeWhatsNew()) }
 
     Box(Modifier.fillMaxSize()) {
         NavigationDrawer(
@@ -133,7 +137,8 @@ fun TvApp(openPlayer: MutableStateFlow<Boolean>) {
                 }
             },
         ) {
-            Box(Modifier.fillMaxSize().padding(start = 8.dp)) {
+            Column(Modifier.fillMaxSize().padding(start = 8.dp)) {
+              Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (section) {
                     TvSection.Home -> TvHome(onOpenPlayer = { openPlayer.value = true }, onGo = { section = it })
                     TvSection.Search -> TvSearch { openPlayer.value = true }
@@ -144,12 +149,16 @@ fun TvApp(openPlayer: MutableStateFlow<Boolean>) {
                     TvSection.Music -> TvMusic { openPlayer.value = true }
                     TvSection.Settings -> TvSettings()
                 }
+              }
+              // La barrita de lo que suena (como en el móvil), si no está abierto el reproductor.
+              if (!showPlayer) TvMiniBar { openPlayer.value = true }
             }
         }
         AnimatedVisibility(showPlayer, enter = fadeIn(), exit = fadeOut()) {
             TvPlayer(onClose = { openPlayer.value = false })
         }
         ask?.let { a -> TvAskDialog(a) }
+        whatsNew?.let { (v, notes) -> TvWhatsNew(v, notes) { whatsNew = null } }
     }
 }
 

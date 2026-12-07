@@ -1,0 +1,12 @@
+Carátula al ritmo de la música|Cover art to the beat|Capa ao ritmo da música|Pochette au rythme de la musique|Cover im Takt der Musik|Copertina a ritmo di musica
+Da un pequeño salto con cada golpe. Pide el permiso de micrófono solo para oír lo que suena en ZeroPlayer|It bounces with every beat. It asks for microphone permission only to hear what ZeroPlayer is playing|Dá um pequeno salto a cada batida. Pede a permissão do microfone só para ouvir o que toca no ZeroPlayer|Elle rebondit à chaque temps. Elle demande le micro uniquement pour entendre ce que joue ZeroPlayer|Hüpft bei jedem Schlag. Fragt nach dem Mikrofon nur, um zu hören, was ZeroPlayer abspielt|Fa un piccolo salto a ogni colpo. Chiede il microfono solo per sentire ciò che suona ZeroPlayer
+Descargando la versión nueva…|Downloading the new version…|A transferir a nova versão…|Téléchargement de la nouvelle version…|Neue Version wird heruntergeladen…|Download della nuova versione…
+OK: abrir|OK: open|OK: abrir|OK : ouvrir|OK: öffnen|OK: apri
+Pulsa OK para descargarla|Press OK to download it|Carrega em OK para a transferir|Appuie sur OK pour la télécharger|Drücke OK zum Herunterladen|Premi OK per scaricarla
+Pulsa OK para instalarla|Press OK to install it|Carrega em OK para a instalar|Appuie sur OK pour l'installer|Drücke OK zum Installieren|Premi OK per installarla
+Tus artistas más escuchados|Your most played artists|Os teus artistas mais ouvidos|Tes artistes les plus écoutés|Deine meistgehörten Künstler|I tuoi artisti più ascoltati
+Versión nueva lista|New version ready|Nova versão pronta|Nouvelle version prête|Neue Version bereit|Nuova versione pronta
+{0} %|{0}%|{0}%|{0} %|{0} %|{0}%
+{0} escuchas|{0} plays|{0} reproduções|{0} écoutes|{0}-mal gehört|{0} ascolti
+¡Vamos!|Let's go!|Vamos!|C'est parti !|Los geht's!|Andiamo!
+¡ZeroPlayer TV se ha actualizado!|ZeroPlayer TV has been updated!|O ZeroPlayer TV foi atualizado!|ZeroPlayer TV a été mis à jour !|ZeroPlayer TV wurde aktualisiert!|ZeroPlayer TV è stato aggiornato!

@@ -1,5 +1,6 @@
 package dev.xito.player.tv
 
+import androidx.compose.ui.graphics.graphicsLayer
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -160,7 +161,7 @@ fun TvPlayer(onClose: () -> Unit) {
     ) {
         if (video) {
             AndroidView(
-                factory = { c -> VLCVideoLayout(c).also { Player.attach(it) } },
+                factory = { c -> VLCVideoLayout(c).also { Player.attach(it, textureView = false) } },
                 modifier = Modifier.fillMaxSize(),
                 onRelease = { Player.detach(it) },
             )
@@ -169,7 +170,9 @@ fun TvPlayer(onClose: () -> Unit) {
             AsyncImage(cur.art, null, Modifier.fillMaxSize().blur(60.dp), contentScale = ContentScale.Crop, alpha = 0.45f)
             // Arriba, para que los controles de abajo no tapen la carátula.
             Row(Modifier.fillMaxSize().padding(start = 80.dp, end = 80.dp, top = 40.dp, bottom = if (controls) 250.dp else 40.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(if (controls) 230.dp else 340.dp).clip(RoundedCornerShape(28.dp)).background(Color(0xFF1B2421)), contentAlignment = Alignment.Center) {
+                val beatOn by TvBeat.enabled.collectAsState()
+                val beat = rememberBeat(beatOn)
+                Box(Modifier.size(if (controls) 230.dp else 340.dp).graphicsLayer { scaleX = beat; scaleY = beat }.clip(RoundedCornerShape(28.dp)).background(Color(0xFF1B2421)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.MusicNote, null, Modifier.size(120.dp), tint = Color(0x55FFFFFF))
                     AsyncImage(cur.art, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 }

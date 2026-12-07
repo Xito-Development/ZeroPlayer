@@ -1,5 +1,43 @@
 [
  {
+  "version": "2.27.1",
+  "date": "2026-12-07",
+  "title": {
+   "es": "Enviar a la tele arreglado y ZeroPlayer TV más completa",
+   "en": "Sending to the TV fixed and a fuller ZeroPlayer TV"
+  },
+  "items": [
+   {
+    "es": "Enviar a la tele, arreglado: el móvil vuelve a encontrar la tele (también en Android 14 o más, y si la wifi no deja pasar el aviso, la busca por la red de casa) y en la tele ya se ve la imagen, no solo el sonido.",
+    "en": "Sending to the TV, fixed: the phone finds the TV again (also on Android 14+, and if the Wi-Fi blocks the announcement it searches your home network) and the TV now shows the picture, not just the sound."
+   },
+   {
+    "es": "En el móvil, mientras envías un vídeo a la tele, ya no sale una franja gris en la pantalla.",
+    "en": "On the phone, while sending a video to the TV, a grey band no longer shows on screen."
+   },
+   {
+    "es": "Barrita de lo que suena abajo en todas las pantallas, como en el móvil: carátula, pausa, anterior y siguiente; OK abre el reproductor.",
+    "en": "A now-playing bar at the bottom of every screen, like on the phone: cover, pause, previous and next; OK opens the player."
+   },
+   {
+    "es": "YouTube Music en la tele con lo tuyo: Tu mezcla, Escuchado hace poco, Olvidadas favoritas, tus artistas más escuchados y tus listas.",
+    "en": "YouTube Music on the TV with your stuff: Your mix, Recently played, Forgotten favorites, your most played artists and your playlists."
+   },
+   {
+    "es": "Opcional: la carátula da un pequeño salto al ritmo de la música (Ajustes › Carátula al ritmo de la música).",
+    "en": "Optional: the cover art bounces to the beat (Settings › Cover art to the beat)."
+   },
+   {
+    "es": "Las versiones nuevas se anuncian solas en el inicio con una tarjeta animada, y al actualizar sale una pantalla de novedades.",
+    "en": "New versions announce themselves on the home screen with an animated card, and after updating a what's-new screen appears."
+   },
+   {
+    "es": "Icono nuevo y más nítido en el menú de inicio de Fire TV (Fire OS 7 y 8) y Android TV.",
+    "en": "A new, sharper icon on the Fire TV (Fire OS 7 and 8) and Android TV home screen."
+   }
+  ]
+ },
+ {
   "version": "2.27.0",
   "date": "2026-12-06",
   "title": {

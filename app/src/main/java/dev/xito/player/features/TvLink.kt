@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
@@ -78,13 +79,16 @@ object TvLink {
         if (!::app.isInitialized) init(context)
         users++
         if (listener != null) return
-        // Las teles que ya salían de antes: se comprueba que siguen ahí (si la tele se apagó o cerró la app, antes
-        // seguía saliendo en la lista y al elegirla no reproducía nada).
-        devices.value.filter { it != current.value }.forEach { old ->
-            scope.launch { if (probe(old.host, old.port, old.manual) == null) devices.value = devices.value.filter { it.key != old.key || it == current.value } }
-        }
-        // Teles añadidas a mano (por su dirección): se comprueba que siguen ahí.
+        // La lista empieza de nuevo cada vez (las teles apagadas no siguen saliendo); las que están encendidas vuelven
+        // en un momento por tres caminos: el anuncio de la wifi, las ya usadas antes y, si no, mirando la red de casa.
+        devices.value = devices.value.filter { it == current.value }
         manualHosts().forEach { h -> scope.launch { probe(h.substringBefore(':'), h.substringAfter(':', "$PORT").toIntOrNull() ?: PORT, manual = true)?.let(::addDevice) } }
+        knownHosts().forEach { h -> scope.launch { probe(h.substringBefore(':'), h.substringAfter(':', "$PORT").toIntOrNull() ?: PORT, manual = false)?.let(::addDevice) } }
+        scanJob?.cancel()
+        scanJob = scope.launch {
+            delay(2500)
+            if (listener != null && devices.value.none { !it.manual }) scanSubnet()
+        }
         val m = context.applicationContext.getSystemService(Context.NSD_SERVICE) as? NsdManager ?: return
         val l = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(serviceType: String) {}
@@ -104,6 +108,7 @@ object TvLink {
     fun stopDiscovery() {
         users = (users - 1).coerceAtLeast(0)
         if (users > 0) return
+        scanJob?.cancel()
         listener?.let { l -> runCatching { nsd?.stopServiceDiscovery(l) } }
         listener = null
     }
@@ -119,15 +124,48 @@ object TvLink {
             })
         }.onFailure { done.complete(null) }
         val r = kotlinx.coroutines.withTimeoutOrNull(8000) { done.await() } ?: return@withLock
-        val host = r.host?.hostAddress ?: return@withLock
-        if (host.contains(':')) return@withLock // solo IPv4 (más sencillo para los enlaces de los archivos)
+        // Solo IPv4 (más sencillo para los enlaces de los archivos). En Android 14 o más la tele puede llegar con
+        // varias direcciones y la primera ser IPv6: antes se descartaba y la tele no salía en la lista.
+        val addrs = if (android.os.Build.VERSION.SDK_INT >= 34) runCatching { r.hostAddresses }.getOrNull().orEmpty() else listOfNotNull(r.host)
+        val host = (addrs.firstOrNull { it is java.net.Inet4Address } ?: r.host?.takeIf { it is java.net.Inet4Address })?.hostAddress
+            ?: return@withLock
         addDevice(Device(r.serviceName, host, r.port))
     }
 
     private fun addDevice(d: Device) {
         val list = devices.value.filter { it.key != d.key && !(it.name == d.name && !it.manual && !d.manual) }
         devices.value = (list + d).sortedBy { it.name.lowercase() }
+        if (!d.manual) Prefs.putString("tvKnown", (knownHosts().filter { it != d.key } + d.key).takeLast(5).joinToString("\n"))
     }
+
+    /** Teles encontradas antes (se prueban directamente: en algunas wifis el anuncio no llega). */
+    private fun knownHosts(): List<String> = Prefs.getString("tvKnown")?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
+
+    private var scanJob: kotlinx.coroutines.Job? = null
+
+    /** Si la wifi no deja pasar el anuncio de la tele, se busca ZeroPlayer TV en las direcciones de la red de casa. */
+    private suspend fun scanSubnet() = coroutineScope {
+        val ip = localIpv4() ?: return@coroutineScope
+        val base = ip.substringBeforeLast('.')
+        val gate = kotlinx.coroutines.sync.Semaphore(48)
+        (1..254).map { "$base.$it" }.filter { it != ip }.forEach { h ->
+            launch(Dispatchers.IO) {
+                gate.acquire()
+                try {
+                    val open = runCatching { java.net.Socket().use { s -> s.connect(java.net.InetSocketAddress(h, PORT), 400); true } }.getOrDefault(false)
+                    if (open) probe(h, PORT, manual = false)?.let(::addDevice)
+                } finally { gate.release() }
+            }
+        }
+    }
+
+    private fun localIpv4(): String? = runCatching {
+        java.net.NetworkInterface.getNetworkInterfaces().toList()
+            .filter { it.isUp && !it.isLoopback && !it.isVirtual }
+            .sortedBy { if (it.name.startsWith("wlan") || it.name.startsWith("eth")) 0 else 1 }
+            .flatMap { it.inetAddresses.toList() }
+            .firstOrNull { it is java.net.Inet4Address && it.isSiteLocalAddress }?.hostAddress
+    }.getOrNull()
 
     private fun manualHosts(): List<String> = Prefs.getString("tvManual")?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
 

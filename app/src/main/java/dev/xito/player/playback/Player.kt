@@ -614,6 +614,8 @@ object Player {
         if (needsRecreate && renderer == null) releaseEngine()
         val m = ensure()
         val l = lib ?: return
+        // Motor nuevo (ajustes cambiados, tras un fundido…) con la pantalla abierta: se le engancha, o solo se oiría.
+        attachedLayout?.let { lay -> if (viewsOn !== m) runCatching { m.attachViews(lay, null, true, useTexture); viewsOn = m } }
         generation++
         ended = false
         loaded = true
@@ -1512,12 +1514,21 @@ object Player {
     /** Vídeo en ventana pequeña dentro de la app. */
     val mini = MutableStateFlow(false)
     private var attachedLayout: VLCVideoLayout? = null
+    /** El motor que tiene enganchada la pantalla (si el motor se rehace, hay que volver a engancharla). */
+    private var viewsOn: MediaPlayer? = null
+    private var useTexture = true
 
-    fun attach(layout: VLCVideoLayout) {
+    /**
+     * [textureView]: true en el móvil (se puede animar y poner en ventana pequeña); false en la tele, donde muchas
+     * teles y Fire TV solo pintan el vídeo acelerado en una superficie normal (con la otra se oía pero se veía negro).
+     */
+    fun attach(layout: VLCVideoLayout, textureView: Boolean = true) {
         val m = ensure()
         runCatching { m.detachViews() }
-        m.attachViews(layout, null, true, true)
+        useTexture = textureView
+        m.attachViews(layout, null, true, textureView)
         attachedLayout = layout
+        viewsOn = m
         // Al volver de segundo plano, el motor puede haber apagado la pista de vídeo: se vuelve a encender.
         runCatching {
             if (state.value.current?.isVideo == true && m.videoTrack == -1) m.videoTracks?.firstOrNull { it.id != -1 }?.let { m.setVideoTrack(it.id) }
@@ -1548,8 +1559,11 @@ object Player {
                 if (attempt == 0) {
                     runCatching { m.setVideoTrack(-1); m.setVideoTrack(ids.first()); m.updateVideoSurfaces() }
                 } else {
+                    // Sigue sin imagen: se abre otra vez sin aceleración (el decodificador de algunas teles falla).
                     Diag.e("player", "sin imagen tras enganchar la pantalla: se vuelve a abrir")
-                    loadCurrent(if (cur.live) -1 else position.value)
+                    val sw = Prefs.settings.value.hwAccel && !softwareRetry
+                    if (sw) softwareRetry = true
+                    loadCurrent(if (cur.live) -1 else position.value, software = sw)
                 }
             }
         }
@@ -1560,6 +1574,7 @@ object Player {
         if (layout != null && layout !== attachedLayout) return
         runCatching { mp?.detachViews() }
         attachedLayout = null
+        viewsOn = null
     }
 
     fun setScale(type: MediaPlayer.ScaleType) { mp?.videoScale = type }

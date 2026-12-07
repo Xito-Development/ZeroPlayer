@@ -270,7 +270,7 @@ fun TvYtMusic(onOpenPlayer: () -> Unit) {
     val top = stack.lastOrNull()
     holder.SaveableStateProvider(top?.let { "m" + it.first } ?: "home") {
         when (val d = top?.second) {
-            null -> YtmHome(play, onSearch = { push(YtmTv.Search(it)) }, onOpen = { push(YtmTv.Open(it)) }, onFeed = { push(YtmTv.Feed(it)) })
+            null -> YtmHome(play, onOpenPlayer, onSearch = { push(YtmTv.Search(it)) }, onOpen = { push(YtmTv.Open(it)) }, onFeed = { push(YtmTv.Feed(it)) })
             is YtmTv.Search -> YtmSearch(d.q, play) { push(YtmTv.Open(it)) }
             is YtmTv.Open -> YtmPage(d.c, onOpenPlayer, play) { push(YtmTv.Open(it)) }
             is YtmTv.Feed -> YtmFeed(d.nav, play, onOpen = { push(YtmTv.Open(it)) }, onFeed = { push(YtmTv.Feed(it)) })
@@ -308,7 +308,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.shelves(list: List<Yt
 }
 
 @Composable
-private fun YtmHome(play: (YtMusic.Track) -> Unit, onSearch: (String) -> Unit, onOpen: (YtMusic.Collection) -> Unit, onFeed: (YtMusic.Nav) -> Unit) {
+private fun YtmHome(play: (YtMusic.Track) -> Unit, onOpenPlayer: () -> Unit, onSearch: (String) -> Unit, onOpen: (YtMusic.Collection) -> Unit, onFeed: (YtMusic.Nav) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var home by remember { mutableStateOf(TvMem.home?.takeIf { TvMem.fresh(TvMem.homeAt) }) }
     var failed by remember { mutableStateOf(false) }
@@ -325,6 +325,8 @@ private fun YtmHome(play: (YtMusic.Track) -> Unit, onSearch: (String) -> Unit, o
                 TvButton(I18n.L("Estados de ánimo y géneros")) { onFeed(YtMusic.Nav(I18n.L("Estados de ánimo y géneros"), "FEmusic_moods_and_genres")) }
             }
         }
+        // Lo tuyo primero: tu mezcla, lo escuchado hace poco, favoritas olvidadas, tus artistas y tus listas.
+        item { TvForYou(onOpenPlayer) }
         val h = home
         when {
             h != null -> shelves(h, play, onOpen, onFeed)
