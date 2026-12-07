@@ -546,6 +546,10 @@ export async function onRequest({ request, env }) {
   const url = new URL(request.url);
   const a = url.searchParams.get('a') || '';
   if (a === 'oembed' && request.method === 'GET') return oembed(request, url);
+  if (a === 'ytm' && request.method === 'GET') {
+    try { return await ytm(request, url); }
+    catch (e) { console.warn(JSON.stringify({ a: 'ytm', err: String(e?.message || e).slice(0, 200) })); return json({ error: 'ytm' }, 502); }
+  }
   const fn = Object.prototype.hasOwnProperty.call(actions, a) ? actions[a] : null;
   if (!fn) return json({ error: 'unknown' }, 404);
   if (!env.DB) return json({ error: 'no_db' }, 500);
@@ -565,4 +569,279 @@ export async function onRequest({ request, env }) {
     console.error(JSON.stringify({ a, status: 500, err: String(e?.stack || e).slice(0, 800), colo: request.cf?.colo }));
     return json({ error: 'server' }, 500);
   }
+}
+
+/* =====================================================================================================================
+ * 2.27.2 · YouTube Music sin móvil (modo «Usar sin móvil» del web player): búsqueda, sugerencias, inicio, álbumes,
+ * listas, artistas y radio, pidiéndolo a la API pública de la web de YouTube Music (la misma que usa su página, sin
+ * cuenta ni claves). Es lo que hace la app en el móvil (features/YtMusic.kt), pasado a JavaScript. Las respuestas se
+ * guardan un rato en la caché de Cloudflare; no se guarda nada en la base de datos.
+ * ===================================================================================================================== */
+const YTM_BASE = 'https://music.youtube.com/youtubei/v1/';
+const YTM_ORIGIN = 'https://music.youtube.com';
+const YTM_VERSION = '1.20251110.01.00';
+const YTM_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+let ytmVisitor = null;
+
+async function ytmPost(endpoint, body, hl, gl) {
+  const client = { clientName: 'WEB_REMIX', clientVersion: YTM_VERSION, hl, gl };
+  if (ytmVisitor) client.visitorData = ytmVisitor;
+  const headers = {
+    'Content-Type': 'application/json', 'User-Agent': YTM_UA, Origin: YTM_ORIGIN, Referer: YTM_ORIGIN + '/',
+    'X-YouTube-Client-Name': '67', 'X-YouTube-Client-Version': YTM_VERSION,
+  };
+  if (ytmVisitor) headers['X-Goog-Visitor-Id'] = ytmVisitor;
+  const r = await fetch(YTM_BASE + endpoint + '?prettyPrint=false', { method: 'POST', headers, body: JSON.stringify({ ...body, context: { client } }) });
+  if (!r.ok) throw new Fail(502, 'ytm' + r.status);
+  const o = await r.json();
+  const v = o?.responseContext?.visitorData; if (v) ytmVisitor = v;
+  return o;
+}
+
+function ytFind(o, key, out = []) {
+  if (Array.isArray(o)) { for (const x of o) ytFind(x, key, out); }
+  else if (o && typeof o === 'object') for (const k of Object.keys(o)) { const v = o[k]; if (k === key && v && typeof v === 'object' && !Array.isArray(v)) out.push(v); ytFind(v, key, out); }
+  return out;
+}
+const ytRuns = o => (o && Array.isArray(o.runs)) ? o.runs : null;
+const ytText = o => { const r = ytRuns(o); return r ? r.map(x => x.text || '').join('') : (o?.simpleText || ''); };
+const ytPageType = run => run?.navigationEndpoint?.browseEndpoint?.browseEndpointContextSupportedConfigs?.browseEndpointContextMusicConfig?.pageType || null;
+function ytThumb(o) {
+  if (!o) return null;
+  const urls = [];
+  (function scan(x) {
+    if (Array.isArray(x)) x.forEach(scan);
+    else if (x && typeof x === 'object') { if (Array.isArray(x.thumbnails)) x.thumbnails.forEach(t => urls.push([t.width || 0, t.url || ''])); for (const k of Object.keys(x)) if (k !== 'thumbnails') scan(x[k]); }
+  })(o);
+  urls.sort((a, b) => b[0] - a[0]);
+  let u = urls[0]?.[1]; if (!u) return null;
+  if (u.startsWith('//')) u = 'https:' + u;
+  if (/googleusercontent\.com|ggpht\.com/.test(u)) u = u.replace(/=w\d+-h\d+[^&]*$/, '=w544-h544-l90-rj').replace(/=s\d+[^&]*$/, '=s544');
+  return u;
+}
+const YT_LABELS = new Set(['canción', 'song', 'vídeo', 'video', 'álbum', 'album', 'sencillo', 'single', 'ep', 'lista', 'playlist', 'artista', 'artist', 'episodio', 'episode', 'pódcast', 'podcast', 'perfil', 'profile', 'música', 'music', 'titre', 'chanson', 'vidéo', 'artiste', 'liste de lecture', 'épisode', 'profil', 'titel', 'lied', 'künstler', 'künstlerin', 'folge', 'brano', 'canzone', 'profilo', 'faixa', 'emisora', 'station']);
+const YT_JOIN = new Set([',', '&', 'y', 'and', 'e', 'et', 'und', 'x', 'con', 'with', 'feat.', 'ft.', '·']);
+const YT_STAT = ['visualiza', 'view', 'reproduc', 'play', 'vue', 'aufruf', 'wiedergab', 'visualizza', 'riproduz', 'suscript', 'subscri', 'abonn', 'iscritt', 'inscrit', 'oyente', 'listener', 'usuario', 'user', 'utilisateur', 'nutzer', 'utent', 'ouvinte', 'auditeur', 'hörer', 'ascoltator'];
+const ytClean = s => s.trim().replace(/ [-–] Topic$/, '').trim();
+const ytIsStat = t => {
+  const s = t.trim().toLowerCase();
+  // Años, «1,2 M de visualizaciones» y fechas («23 nov», «hace 2 días», «2 days ago») no son artistas.
+  return /^(19|20)\d{2}$/.test(s) || (/^\d/.test(s) && YT_STAT.some(w => s.includes(w))) || /^\d{1,2}\s+\p{L}{3,}\.?(\s+\d{4})?$/u.test(s) || /^(hace|il y a|vor|há)\s|\b(ago|fa)$/.test(s);
+};
+const ytDur = s => /^\d{1,2}(:\d{2}){1,2}$/.test(s.trim()) ? s.trim().split(':').reduce((a, p) => a * 60 + (+p || 0), 0) : null;
+const ytVideoType = o => ytFind(o, 'watchEndpointMusicConfig')[0]?.musicVideoType || null;
+
+function ytSplitMeta(all) {
+  const segs = [[]];
+  for (const r of all) { const t = r.text || ''; if (t.trim() === '•' || (t.trim() === '·' && !ytPageType(r) && t.length <= 3)) segs.push([]); else segs[segs.length - 1].push(r); }
+  let album = '', dur = 0, artistSeg = null;
+  for (const seg of segs) {
+    if (!seg.length) continue;
+    const joined = seg.map(r => r.text || '').join('').trim();
+    const types = seg.map(ytPageType).filter(Boolean);
+    if (types.includes('MUSIC_PAGE_TYPE_ALBUM')) album = (seg.find(r => ytPageType(r) === 'MUSIC_PAGE_TYPE_ALBUM').text || '').trim();
+    else if (ytDur(joined) != null) dur = ytDur(joined);
+    else if (types.some(t => t === 'MUSIC_PAGE_TYPE_ARTIST' || t === 'MUSIC_PAGE_TYPE_USER_CHANNEL')) { if (!artistSeg || !artistSeg.some(ytPageType)) artistSeg = seg; }
+    else if (!artistSeg && !YT_LABELS.has(joined.toLowerCase()) && !ytIsStat(joined)) artistSeg = seg;
+  }
+  const names = [];
+  if (artistSeg && !artistSeg.some(ytPageType)) names.push(ytClean(artistSeg.map(r => r.text || '').join('')));
+  else if (artistSeg) for (const r of artistSeg) {
+    const t = r.text || '', ty = ytPageType(r);
+    if (ty === 'MUSIC_PAGE_TYPE_ALBUM') continue;
+    if (ty) { names.push(ytClean(t)); continue; }
+    t.split(/\s*,\s*|\s+&\s+|\s+(?:y|and|e|et|und|x|con|with|feat\.|ft\.)\s+/).map(x => x.trim()).filter(x => x && !YT_JOIN.has(x.toLowerCase())).forEach(x => names.push(ytClean(x)));
+  }
+  return [[...new Set(names.filter(Boolean))].join(', '), album, dur];
+}
+const ytArtistIds = runs => [...new Set(runs.filter(r => ['MUSIC_PAGE_TYPE_ARTIST', 'MUSIC_PAGE_TYPE_USER_CHANNEL'].includes(ytPageType(r))).map(r => r.navigationEndpoint?.browseEndpoint?.browseId).filter(Boolean))];
+const YT_JUNK = /\s*[(\[](?:[^)\]]*\b(?:official|oficial|offizielles|officiel|ufficiale|video|vídeo|vidéo|videoclip|clip|audio|lyrics?|letra|paroles|testo|visuali[sz]er|mv|m\/v|hd|hq|4k)\b[^)\]]*)[)\]]/gi;
+function ytPolish(t, runs) {
+  if (!t.v) return t;
+  const channelOnly = !runs.some(r => ytPageType(r) === 'MUSIC_PAGE_TYPE_ARTIST');
+  let title = t.t.replace(YT_JUNK, '').trim() || t.t, artists = t.a;
+  const m = /^(.{1,80}?)\s+[-–—]\s+(.+)$/.exec(title);
+  if (m) {
+    const norm = s => s.toLowerCase().replace(/vevo$|official$|music$|records$/, '').replace(/[^\p{L}\p{N}]+/gu, '');
+    const a = norm(artists), l = norm(m[1]);
+    if (channelOnly || !a || (l && (a.includes(l) || l.includes(a)))) { artists = (channelOnly || !a || l.includes(a)) ? m[1].trim() : artists; title = m[2].trim(); }
+  }
+  artists = artists.replace(/VEVO$/, '').trim() || t.a;
+  return { ...t, t: title, a: artists };
+}
+function ytCollection(be, title, subtitle, thumb) {
+  const id = be?.browseId; if (!id) return null;
+  const pt = be.browseEndpointContextSupportedConfigs?.browseEndpointContextMusicConfig?.pageType || '';
+  let kind = { MUSIC_PAGE_TYPE_ALBUM: 'ALBUM', MUSIC_PAGE_TYPE_AUDIOBOOK: 'ALBUM', MUSIC_PAGE_TYPE_PLAYLIST: 'PLAYLIST', MUSIC_PAGE_TYPE_ARTIST: 'ARTIST', MUSIC_PAGE_TYPE_LIBRARY_ARTIST: 'ARTIST', MUSIC_PAGE_TYPE_USER_CHANNEL: 'ARTIST' }[pt]
+    || (id.startsWith('VL') || id.startsWith('MPRE') ? 'PLAYLIST' : null);
+  if (!kind) return null;
+  return { id: kind === 'ARTIST' && id.startsWith('MPLA') ? id.slice(4) : id, title, subtitle, thumb, kind };
+}
+const ytTrack = (id, title, meta, thumb, vt, extra = {}) => {
+  const [a, al, d] = ytSplitMeta(meta);
+  const t = { id, t: title, a, al: al || extra.album || '', d: d || extra.d || 0, th: thumb || null, v: !!(vt && vt !== 'MUSIC_VIDEO_TYPE_ATV'), ids: ytArtistIds(meta) };
+  return ytPolish(t, meta);
+};
+function ytListItem(r, fbThumb, fbAlbum) {
+  const cols = (r.flexColumns || []).map(c => c?.musicResponsiveListItemFlexColumnRenderer?.text).filter(Boolean);
+  if (!cols.length) return null;
+  const title = ytText(cols[0]).trim();
+  const meta = [];
+  cols.slice(1).forEach(c => { meta.push({ text: ' • ' }); (ytRuns(c) || []).forEach(x => meta.push(x)); });
+  (r.fixedColumns || []).forEach(f => { meta.push({ text: ' • ' }); (ytRuns(f?.musicResponsiveListItemFixedColumnRenderer?.text) || []).forEach(x => meta.push(x)); });
+  const vid = r.playlistItemData?.videoId || ytFind(r.overlay, 'watchEndpoint')[0]?.videoId || ytRuns(cols[0])?.[0]?.navigationEndpoint?.watchEndpoint?.videoId;
+  const thumb = ytThumb(r.thumbnail) || fbThumb;
+  if (vid) return ytTrack(vid, title, meta, thumb, ytVideoType(r), { album: fbAlbum });
+  const be = r.navigationEndpoint?.browseEndpoint; if (!be) return null;
+  return ytCollection(be, title, meta.map(x => x.text || '').join('').split('•').map(s => s.trim()).filter(Boolean).join(' • '), thumb);
+}
+function ytTwoRow(r) {
+  const title = ytText(r.title).trim();
+  const sub = ytRuns(r.subtitle) || [];
+  const thumb = ytThumb(r.thumbnailRenderer);
+  const nav = r.navigationEndpoint || ytRuns(r.title)?.[0]?.navigationEndpoint;
+  const vid = nav?.watchEndpoint?.videoId;
+  if (vid) return ytTrack(vid, title, sub, thumb, ytVideoType(r));
+  if (!nav?.browseEndpoint) return null;
+  return ytCollection(nav.browseEndpoint, title, sub.map(x => x.text || '').join(''), thumb);
+}
+function ytPanel(r) {
+  if (!r.videoId) return null;
+  const by = ytRuns(r.longBylineText) || [];
+  return ytTrack(r.videoId, ytText(r.title).trim(), by, ytThumb(r), ytVideoType(r), { d: ytDur(ytText(r.lengthText)) || 0 });
+}
+const isTrack = x => x && x.t !== undefined && x.kind === undefined;
+function ytItems(o, fbThumb, fbAlbum) {
+  return [
+    ...ytFind(o, 'musicResponsiveListItemRenderer').map(r => ytListItem(r, fbThumb, fbAlbum)),
+    ...ytFind(o, 'musicTwoRowItemRenderer').map(ytTwoRow),
+  ].filter(Boolean);
+}
+const uniq = (l, k) => { const s = new Set(); return l.filter(x => !s.has(k(x)) && s.add(k(x))); };
+const outTrack = t => ({ id: t.id, t: t.t, a: t.a, al: t.al, d: t.d, th: t.th, v: t.v });
+function ytShelves(o, out = []) {
+  if (Array.isArray(o)) { o.forEach(x => ytShelves(x, out)); return out; }
+  if (!o || typeof o !== 'object') return out;
+  for (const k of Object.keys(o)) {
+    const v = o[k];
+    if ((k === 'musicCarouselShelfRenderer' || k === 'gridRenderer' || k === 'musicShelfRenderer') && v && typeof v === 'object') {
+      const title = (k === 'musicShelfRenderer' ? ytText(v.title) : ytText(ytFind(v.header, 'title')[0])).trim();
+      const it = ytItems(v);
+      const tracks = uniq(it.filter(isTrack), x => x.id).slice(0, 20).map(outTrack);
+      const collections = uniq(it.filter(x => x.kind), x => x.id).slice(0, 20);
+      // Botones de géneros y estados de ánimo.
+      const buttons = ytFind(v, 'musicNavigationButtonRenderer').map(b => {
+        const be = ytFind(b.clickCommand, 'browseEndpoint')[0] || ytFind(b, 'browseEndpoint')[0];
+        return be?.browseId ? { id: be.browseId, p: be.params || '', title: ytText(b.buttonText).trim() } : null;
+      }).filter(x => x && x.title).slice(0, 40);
+      if (title && (tracks.length || collections.length || buttons.length)) out.push({ title, tracks, collections, buttons });
+    } else ytShelves(v, out);
+  }
+  return out;
+}
+const ytNextToken = o => ytFind(o, 'continuationCommand').map(c => c.token).find(Boolean) || ytFind(o, 'nextContinuationData').map(c => c.continuation).find(Boolean) || null;
+
+async function ytmRadio(id, hl, gl) {
+  const o = await ytmPost('next', { videoId: id, playlistId: 'RDAMVM' + id, isAudioOnly: true }, hl, gl);
+  return uniq(ytFind(o, 'playlistPanelVideoRenderer').map(ytPanel).filter(Boolean), x => x.id);
+}
+async function ytmPage(browseId, max, hl, gl) {
+  const id = /^(VL|MPRE|FE|UC)/.test(browseId) ? browseId : 'VL' + browseId;
+  let o = await ytmPost('browse', { browseId: id }, hl, gl);
+  const header = ytFind(o, 'musicResponsiveHeaderRenderer')[0] || ytFind(o, 'musicDetailHeaderRenderer')[0] || ytFind(o, 'musicImmersiveHeaderRenderer')[0];
+  const title = ytText(header?.title) || ytText(ytFind(o, 'title')[0]);
+  const subtitle = [ytText(header?.straplineTextOne), ytText(header?.subtitle)].filter(Boolean).join(' · ');
+  const thumb = ytThumb(header?.thumbnail);
+  const isAlbum = id.startsWith('MPRE');
+  let tracks = ytItems(o, isAlbum ? thumb : null, isAlbum ? title : '').filter(isTrack);
+  let token = ytNextToken(o), pages = 0;
+  while (token && tracks.length < max && pages < 6) {
+    o = await ytmPost('browse', { continuation: token }, hl, gl);
+    const more = ytItems(o, isAlbum ? thumb : null, isAlbum ? title : '').filter(isTrack);
+    if (!more.length) break;
+    tracks = tracks.concat(more); token = ytNextToken(o); pages++;
+  }
+  if (isAlbum) {
+    const by = ytSplitMeta(ytRuns(header?.straplineTextOne) || [])[0] || ytSplitMeta(ytRuns(header?.subtitle) || [])[0];
+    if (by) tracks = tracks.map(t => t.a ? t : { ...t, a: by });
+  }
+  return { title, subtitle, thumb, tracks: uniq(tracks, x => x.id) };
+}
+async function ytmArtist(browseId, hl, gl) {
+  const o = await ytmPost('browse', { browseId }, hl, gl);
+  const header = ytFind(o, 'musicImmersiveHeaderRenderer')[0] || ytFind(o, 'musicVisualHeaderRenderer')[0];
+  const title = ytText(header?.title), thumb = ytThumb(header?.thumbnail);
+  const all = ytItems(o);
+  let tracks = uniq(all.filter(isTrack), x => x.id);
+  const collections = uniq(all.filter(x => x.kind), x => x.id);
+  // Su lista «Canciones» completa (el «Ver todo»), solo con las que son suyas (no otro artista con el mismo nombre).
+  const list = ytFind(o, 'musicShelfRenderer').map(sh => [ytRuns(sh.title)?.[0]?.navigationEndpoint?.browseEndpoint?.browseId, sh.bottomEndpoint?.browseEndpoint?.browseId].find(x => x && x.startsWith('VL'))).find(Boolean);
+  if (list) {
+    try {
+      const more = (await ytmPage(list, 300, hl, gl)).tracks;
+      const merged = uniq(tracks.concat(more), x => x.id);
+      const mine = merged.filter(t => !t.ids?.length || t.ids.includes(browseId));
+      tracks = (mine.length >= 10 || mine.length * 10 >= merged.length * 3) ? mine : merged;
+    } catch {}
+  }
+  return { title, thumb, tracks: tracks.map(outTrack), collections };
+}
+
+const ytmHits = new Map(); // límite sencillo por dirección (en cada servidor de Cloudflare)
+async function ytm(request, url) {
+  const site = request.headers.get('Sec-Fetch-Site');
+  if (site && site !== 'same-origin') return json({ error: 'origin' }, 403);
+  const op = url.searchParams.get('op') || '';
+  if (!['search', 'suggest', 'page', 'radio', 'home', 'feed'].includes(op)) return json({ error: 'op' }, 400);
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  const m = Math.floor(Date.now() / 60000), hk = ip + '|' + m, n = (ytmHits.get(hk) || 0) + 1;
+  ytmHits.set(hk, n); if (ytmHits.size > 5000) ytmHits.clear();
+  if (n > 150) return json({ error: 'slow' }, 429);
+  const hl = (url.searchParams.get('hl') || 'es').replace(/[^a-z]/gi, '').slice(0, 2).toLowerCase() || 'es';
+  const gl = String(request.cf?.country || 'ES').replace(/[^A-Z]/g, '').slice(0, 2) || 'ES';
+  const q = (url.searchParams.get('q') || '').slice(0, 200), id = (url.searchParams.get('id') || '').slice(0, 120);
+  const cache = caches.default;
+  const key = new Request(`https://zp-ytm.invalid/${op}?q=${encodeURIComponent(q)}&id=${encodeURIComponent(id)}&p=${encodeURIComponent(url.searchParams.get('p') || '')}&k=${url.searchParams.get('kind') || ''}&hl=${hl}&gl=${gl}`);
+  const hit = await cache.match(key); if (hit) return hit;
+  let out, ttl = 3600;
+  if (op === 'search') {
+    if (!q.trim()) return json({ tracks: [], collections: [] });
+    const o = await ytmPost('search', { query: q }, hl, gl);
+    const all = ytItems(o);
+    const tr = uniq(all.filter(isTrack), x => x.id);
+    out = { tracks: tr.filter(t => !t.v).concat(tr.filter(t => t.v)).slice(0, 40).map(outTrack), collections: uniq(all.filter(x => x.kind), x => x.id).slice(0, 20) };
+    ttl = 1800;
+  } else if (op === 'suggest') {
+    if (!q.trim()) return json({ items: [] });
+    const o = await ytmPost('music/get_search_suggestions', { input: q }, hl, gl);
+    out = { items: [...new Set(ytFind(o, 'searchSuggestionRenderer').map(s => ytText(s.suggestion)).filter(Boolean))].slice(0, 8) };
+    ttl = 86400;
+  } else if (op === 'radio') {
+    if (!/^[\w-]{11}$/.test(id)) return json({ error: 'id' }, 400);
+    out = { tracks: (await ytmRadio(id, hl, gl)).map(outTrack) };
+    ttl = 21600;
+  } else if (op === 'page') {
+    if (!/^[\w-]{2,100}$/.test(id)) return json({ error: 'id' }, 400);
+    out = url.searchParams.get('kind') === 'ARTIST' || id.startsWith('UC') ? await ytmArtist(id, hl, gl) : await ytmPage(id, 300, hl, gl);
+    if (out.tracks && out.tracks[0] && out.tracks[0].ids) out.tracks = out.tracks.map(outTrack);
+    ttl = 21600;
+  } else if (op === 'home') {
+    const o = await ytmPost('browse', { browseId: 'FEmusic_home' }, hl, gl);
+    let shelves = ytShelves(o);
+    // Sin cuenta, en algunos países el inicio llega vacío: entonces, lo de Explorar y las listas de éxitos.
+    if (shelves.length < 2) for (const b of ['FEmusic_explore', 'FEmusic_charts']) {
+      try { const x = await ytmPost('browse', { browseId: b }, hl, gl); shelves = shelves.concat(ytShelves(x.contents || x)); } catch {}
+    }
+    out = { shelves: shelves.slice(0, 14) };
+    ttl = 3600;
+  } else if (op === 'feed') {
+    if (!/^FEmusic_[a-z_]{2,40}$/.test(id)) return json({ error: 'id' }, 400);
+    const params = (url.searchParams.get('p') || '').slice(0, 300);
+    if (params && !/^[\w%=+\/-]+$/.test(params)) return json({ error: 'p' }, 400);
+    const o = await ytmPost('browse', params ? { browseId: id, params } : { browseId: id }, hl, gl);
+    out = { shelves: ytShelves(o.contents || o).slice(0, 20) };
+  }
+  const res = new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=' + Math.min(ttl, 3600), 'X-Content-Type-Options': 'nosniff' } });
+  if (out && (out.tracks?.length || out.collections?.length || out.items?.length || out.shelves?.length)) await cache.put(key, res.clone());
+  return res;
 }
