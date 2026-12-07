@@ -808,6 +808,14 @@ async function ytm(request, url) {
     if (!q.trim()) return json({ tracks: [], collections: [] });
     const o = await ytmPost('search', { query: q }, hl, gl);
     const all = ytItems(o);
+    // Las canciones de la tarjeta del mejor resultado (un artista) no traen su nombre: se les pone el de la tarjeta.
+    for (const card of ytFind(o, 'musicCardShelfRenderer')) {
+      const r0 = ytRuns(card.title)?.[0];
+      if (!['MUSIC_PAGE_TYPE_ARTIST', 'MUSIC_PAGE_TYPE_USER_CHANNEL'].includes(ytPageType(r0))) continue;
+      const name = ytClean(ytText(card.title));
+      const ids = new Set(ytItems({ contents: card.contents || [] }).filter(isTrack).map(t => t.id));
+      all.forEach(t => { if (isTrack(t) && !t.a && ids.has(t.id)) t.a = name; });
+    }
     const tr = uniq(all.filter(isTrack), x => x.id);
     out = { tracks: tr.filter(t => !t.v).concat(tr.filter(t => t.v)).slice(0, 40).map(outTrack), collections: uniq(all.filter(x => x.kind), x => x.id).slice(0, 20) };
     ttl = 1800;
