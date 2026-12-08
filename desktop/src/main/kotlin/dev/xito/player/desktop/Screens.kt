@@ -645,6 +645,12 @@ fun SettingsScreen() {
             SettingsGroup(t("Reproducción", "Playback"), Icons.Rounded.PlayCircle) {
                 SwitchRow(t("Decodificación por hardware", "Hardware decoding"), t("Usa la tarjeta gráfica. Se aplica al reiniciar la app", "Uses the graphics card. Applies after restarting"), s.hwDecoding) { v -> Settings.update { it.copy(hwDecoding = v) } }
                 SwitchRow(t("Seguir sonando al cerrar", "Keep playing when closed"), t("Si cierras la ventana con algo sonando, ZeroPlayer se queda en la bandeja (junto al reloj) con sus controles", "If you close the window while something plays, ZeroPlayer stays in the tray (next to the clock) with its controls"), s.closeToTray) { v -> Settings.update { it.copy(closeToTray = v) } }
+                // Estado en Discord (antes escondido en las funciones ocultas).
+                SwitchRow(t("Estado en Discord", "Discord status"), t("Enseña en tu perfil «Escuchando…» con la canción, la carátula y el tiempo (con la app de Discord abierta)", "Shows \"Listening to…\" on your profile with the song, cover and time (with the Discord app open)"), s.rpc) { v -> Settings.update { it.copy(rpc = v) }; if (v) DiscordRpc.start() }
+                if (s.rpc) {
+                    SwitchRow(t("Botón «Escuchar en YouTube Music»", "\"Listen on YouTube Music\" button"), t("Los demás pueden abrir lo que suena (solo con YouTube y YouTube Music)", "Others can open what's playing (YouTube and YouTube Music only)"), s.rpcButton) { v -> Settings.update { it.copy(rpcButton = v) } }
+                    if (DiscordRpc.status.isNotBlank()) Text(DiscordRpc.status, Modifier.padding(start = 4.dp, bottom = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                }
                 SwitchRow(t("Avisar al cambiar de canción", "Notify on song change"), t("Un aviso de Windows con la canción nueva cuando la ventana está en segundo plano", "A Windows notification with the new song when the window is in the background"), s.trackToasts) { v -> Settings.update { it.copy(trackToasts = v) } }
                 SwitchRow(t("Reanudar vídeos", "Resume videos"), t("Continúa cada vídeo donde lo dejaste", "Continue each video where you left off"), s.resume) { v -> Settings.update { it.copy(resume = v) } }
                 SwitchRow(t("SponsorBlock en YouTube", "SponsorBlock on YouTube"), t("Salta solos los tramos que marca la comunidad", "Skips the parts the community marks, automatically"), s.sponsorBlock) { v -> Settings.update { it.copy(sponsorBlock = v) } }
@@ -816,19 +822,16 @@ fun pickFiles(types: List<Pair<String, String>> = NativeDialogs.MEDIA): List<Fil
 
 fun pickFolder(): File? = NativeDialogs.openFolder()
 
-/** Funciones ocultas: estado de Discord personalizable. */
+/** Funciones ocultas: textos y app propios para el estado de Discord. */
 @Composable
 private fun HiddenSettings(s: Settings.Values) {
     SettingsGroup(t("Funciones ocultas", "Hidden features"), Icons.Rounded.Science) {
-        SwitchRow(t("Estado en Discord", "Discord status"), t("Enseña en tu perfil lo que escuchas o ves (con la app de Discord abierta)", "Shows what you listen to or watch on your profile (with the Discord app open)"), s.rpc) { v -> Settings.update { it.copy(rpc = v) }; if (v) DiscordRpc.start() }
         if (s.rpc) {
             HiddenField(t("Application ID (discord.com/developers)", "Application ID (discord.com/developers)"), s.rpcAppId) { v -> Settings.update { it.copy(rpcAppId = v.filter { c -> c.isDigit() }) } }
             HiddenField(t("Primera línea ({title}, {artist})", "First line ({title}, {artist})"), s.rpcDetails) { v -> Settings.update { it.copy(rpcDetails = v) } }
             HiddenField(t("Segunda línea", "Second line"), s.rpcState) { v -> Settings.update { it.copy(rpcState = v) } }
-            SwitchRow(t("Botón «Abrir en YouTube»", "\"Open on YouTube\" button"), t("Solo con vídeos y canciones de YouTube", "Only for YouTube videos and songs"), s.rpcButton) { v -> Settings.update { it.copy(rpcButton = v) } }
-            Text(t("El nombre de tu app de Discord es lo que aparece como «Escuchando a …». Sube su icono en la web de Discord.", "Your Discord app's name is what shows as \"Listening to …\". Upload its icon on Discord's site."),
+            Text(t("Estado en Discord: Application ID de otra app tuya (vacío = ZeroPlayer) y textos propios.", "Discord status: Application ID of another app of yours (empty = ZeroPlayer) and custom texts."),
                 Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (DiscordRpc.status.isNotBlank()) Text(DiscordRpc.status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
         }
         SwitchRow(t("Mostrar funciones ocultas", "Show hidden features"), t("Al quitarlo, esta sección se esconde otra vez", "Turning it off hides this section again"), true) { v -> if (!v) Settings.update { it.copy(hidden = false) } }
     }

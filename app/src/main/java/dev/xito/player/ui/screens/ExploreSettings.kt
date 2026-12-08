@@ -177,25 +177,35 @@ fun ExploreTab(bottomPad: Dp, onOpenFile: () -> Unit, onOpenUrl: (String) -> Uni
     val downloads by dev.xito.player.features.Resolver.downloads.collectAsState()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomPad)) {
         item { ScreenHeader(I18n.L("Explorar"), Modifier.padding(horizontal = 16.dp)) }
-        // 2.22 · Tus accesos directos (secciones, listas, álbumes, artistas, carpetas).
-        item { dev.xito.player.ui.components.ShortcutRow(Modifier.padding(bottom = 8.dp)) }
         item {
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ActionCard(Icons.Rounded.FolderOpen, I18n.L("Abrir archivo"), I18n.L("Vídeo o audio de cualquier app o carpeta"), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, Modifier.weight(1f), onOpenFile)
                 ActionCard(Icons.Rounded.Link, I18n.L("Abrir enlace"), I18n.L("Emisiones y vídeos de internet"), MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer, Modifier.weight(1f)) { dialog = true }
             }
         }
+        // 2.28 · Ordenado por grupos: internet, el móvil y la red, y herramientas.
+        item { Gap(12.dp); SectionTitle(I18n.L("En internet")) }
         item {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                CollectionRow(Icons.Rounded.LiveTv, I18n.L("TV y radio en directo"), I18n.L("La 1, La 2, autonómicas, locales y cientos de radios"), null, video = false, onClick = onTv)
-                CollectionRow(Icons.Rounded.SmartDisplay, I18n.L("YouTube"), I18n.L("Busca vídeos y directos, sin anuncios"), null, video = false, onClick = onYouTube)
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 CollectionRow(Icons.Rounded.LibraryMusic, I18n.L("YouTube Music"), I18n.L("Canciones, radio, tu biblioteca y listas clonadas de Spotify"), null, video = false, onClick = onYtMusic)
+                CollectionRow(Icons.Rounded.SmartDisplay, I18n.L("YouTube"), I18n.L("Busca vídeos y directos, sin anuncios"), null, video = false, onClick = onYouTube)
+                CollectionRow(Icons.Rounded.LiveTv, I18n.L("TV y radio en directo"), I18n.L("La 1, La 2, autonómicas, locales y cientos de radios"), null, video = false, onClick = onTv)
+            }
+        }
+        item { Gap(12.dp); SectionTitle(I18n.L("En el móvil y en tu red")) }
+        item {
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                CollectionRow(Icons.Rounded.SdStorage, I18n.L("Almacenamiento"), I18n.L("Recorre las carpetas del teléfono, la tarjeta SD o un USB"), null, video = false, onClick = onFiles)
+                CollectionRow(Icons.Rounded.Lan, I18n.L("Red local"), I18n.L("Ordenadores, discos en red (NAS) y servidores multimedia"), null, video = false, onClick = onNetwork)
                 CollectionRow(Icons.Rounded.SwapHoriz, I18n.L("Enviar archivos"), I18n.L("Fotos, vídeos y música a otro móvil o PC por wifi o Bluetooth (compatible con LocalSend)"), null, video = false, onClick = onTransfer)
+            }
+        }
+        item { Gap(12.dp); SectionTitle(I18n.L("Herramientas")) }
+        item {
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 var listen by remember { mutableStateOf(false) }
                 CollectionRow(Icons.Rounded.GraphicEq, I18n.L("¿Qué suena?"), I18n.L("Reconoce con el micrófono la canción que suena cerca"), null, video = false, onClick = { listen = true })
                 if (listen) WhatsPlayingDialog { listen = false }
-                CollectionRow(Icons.Rounded.SdStorage, I18n.L("Almacenamiento"), I18n.L("Recorre las carpetas del teléfono, la tarjeta SD o un USB"), null, video = false, onClick = onFiles)
-                CollectionRow(Icons.Rounded.Lan, I18n.L("Red local"), I18n.L("Ordenadores, discos en red (NAS) y servidores multimedia"), null, video = false, onClick = onNetwork)
             }
         }
         if (downloads.isNotEmpty()) {
@@ -216,15 +226,6 @@ fun ExploreTab(bottomPad: Dp, onOpenFile: () -> Unit, onOpenUrl: (String) -> Uni
                             else -> LinearProgressIndicator(progress = { d.progress.coerceIn(0f, 1f) }, Modifier.fillMaxWidth().clip(RoundedCornerShape(50)))
                         }
                     }
-                }
-            }
-        }
-        if (played.isNotEmpty()) {
-            item { Gap(12.dp); SectionTitle(I18n.L("Reproducido hace poco")) }
-            items(played, key = { "h:" + it.key }) { e ->
-                Box(Modifier.animateItem().padding(horizontal = 16.dp, vertical = 3.dp)) {
-                    if (e.isVideo) VideoRow(e, resumeVersion) { actions.playVideo(listOf(e), 0) }
-                    else SongRow(e, current = false, playing = false) { Player.playQueue(listOf(e), 0) }
                 }
             }
         }
@@ -269,7 +270,7 @@ private fun ActionCard(icon: ImageVector, title: String, text: String, container
 }
 
 @Composable
-private fun UrlDialog(onDismiss: () -> Unit, onOpen: (String) -> Unit) {
+internal fun UrlDialog(onDismiss: () -> Unit, onOpen: (String) -> Unit) {
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     // Si ya hay un enlace copiado, se pone solo.
     var url by remember { mutableStateOf(clipboard.getText()?.text?.trim()?.takeIf { it.startsWith("http://") || it.startsWith("https://") }.orEmpty()) }
@@ -580,8 +581,8 @@ private fun SettingsPage(sec: Section, bottomPad: Dp, showBack: Boolean = true, 
                             Text(I18n.L("Al abrir la app"), style = MaterialTheme.typography.titleSmall)
                             Text(I18n.L("La pantalla que sale nada más abrir ZeroPlayer"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Gap(10.dp)
-                            // Mismo orden que los valores guardados: 0 vídeos · 1 música · 2 explorar · 3 donde lo dejaste · 4… secciones.
-                            val starts = listOf(3 to "Donde lo dejaste", 0 to "Vídeos", 1 to "Música", 2 to "Explorar", 4 to "YouTube Music", 5 to "YouTube", 6 to "TV y radio", 7 to "Almacenamiento")
+                            // Valores guardados: 0 vídeos · 1 música · 2 explorar · 3 donde lo dejaste · 4… secciones · 8 Inicio.
+                            val starts = listOf(8 to "Inicio", 3 to "Donde lo dejaste", 0 to "Vídeos", 1 to "Música", 2 to "Explorar", 4 to "YouTube Music", 5 to "YouTube", 6 to "TV y radio", 7 to "Almacenamiento")
                             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 starts.forEach { (v, name) -> FilterChip(selected = s.startTab == v, onClick = { Prefs.update { it.copy(startTab = v) } }, label = { Text(I18n.L(name)) }) }
                             }

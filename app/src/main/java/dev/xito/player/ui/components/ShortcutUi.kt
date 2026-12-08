@@ -96,9 +96,9 @@ fun ShortcutSheet(item: Shortcuts.Item, art: Any? = null, onDismiss: () -> Unit)
         MenuRow(Icons.Rounded.AddToHomeScreen, I18n.L("En la pantalla de inicio del móvil"), I18n.L("Un icono que lo abre directamente")) {
             scope.launch { Shortcuts.pin(context, item, art); onDismiss() }
         }
-        if (inApp) MenuRow(Icons.Rounded.Delete, I18n.L("Quitar de Explorar"), danger = true) { Shortcuts.removeInApp(item); onDismiss() }
-        else MenuRow(Icons.Rounded.PushPin, I18n.L("En Explorar"), I18n.L("Arriba del todo, dentro de ZeroPlayer")) {
-            Shortcuts.addInApp(item); Player.notices.tryEmit(I18n.L("Añadido a Explorar")); onDismiss()
+        if (inApp) MenuRow(Icons.Rounded.Delete, I18n.L("Quitar de Inicio"), danger = true) { Shortcuts.removeInApp(item); onDismiss() }
+        else MenuRow(Icons.Rounded.PushPin, I18n.L("En Inicio"), I18n.L("En la pestaña Inicio de ZeroPlayer")) {
+            Shortcuts.addInApp(item); Player.notices.tryEmit(I18n.L("Añadido a Inicio")); onDismiss()
         }
     }
 }
@@ -136,7 +136,7 @@ fun ShortcutRow(modifier: Modifier = Modifier) {
             val context = LocalContext.current
             val scope = rememberCoroutineScope()
             MenuRow(Icons.Rounded.AddToHomeScreen, I18n.L("En la pantalla de inicio del móvil")) { scope.launch { Shortcuts.pin(context, e); editing = null } }
-            MenuRow(Icons.Rounded.Delete, I18n.L("Quitar de Explorar"), danger = true) { Shortcuts.removeInApp(e); editing = null }
+            MenuRow(Icons.Rounded.Delete, I18n.L("Quitar de Inicio"), danger = true) { Shortcuts.removeInApp(e); editing = null }
         }
     }
     LazyRow(modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

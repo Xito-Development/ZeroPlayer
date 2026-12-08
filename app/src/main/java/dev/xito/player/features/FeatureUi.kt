@@ -72,6 +72,61 @@ sealed interface SongCard {
     data class Message(val text: String) : SongCard
 }
 
+/**
+ * Animación de «escuchando música» (estilo Shazam, pero de ZeroPlayer): ondas que salen del centro, una corona de
+ * barritas que bailan con el sonido y un botón central que late. [level] es el volumen del micrófono (0–1);
+ * si es null, se mueve sola. [progress] dibuja un aro con lo que lleva escuchando.
+ */
+@Composable
+fun ListeningOrb(modifier: Modifier = Modifier, level: Float? = null, progress: Float? = null, size: androidx.compose.ui.unit.Dp = 200.dp,
+                 color: Color = MaterialTheme.colorScheme.primary, onColor: Color = MaterialTheme.colorScheme.onPrimary) {
+    val t = rememberInfiniteTransition(label = "orb")
+    val clock by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "clock")
+    val spin by t.animateFloat(0f, 360f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "spin")
+    val auto by t.animateFloat(0.25f, 0.7f, infiniteRepeatable(tween(700), androidx.compose.animation.core.RepeatMode.Reverse), label = "auto")
+    val target = level ?: auto
+    val lv by androidx.compose.animation.core.animateFloatAsState(target, spring(0.55f, 380f), label = "lv")
+    val prog by androidx.compose.animation.core.animateFloatAsState(progress ?: 0f, tween(300), label = "prog")
+    val track = color.copy(alpha = 0.18f)
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+            val c = center
+            val r0 = this.size.minDimension * 0.24f
+            val maxR = this.size.minDimension / 2f
+            // Ondas que salen del centro (tres, desfasadas); con más volumen, más intensas.
+            for (i in 0 until 3) {
+                val p = (clock + i / 3f) % 1f
+                val r = r0 + (maxR - r0) * p
+                drawCircle(color.copy(alpha = (1f - p) * (0.16f + 0.3f * lv)), r, c)
+            }
+            // Corona de barritas que bailan con la música.
+            val bars = 36
+            val inner = r0 * 1.22f
+            for (i in 0 until bars) {
+                val a = Math.toRadians((i * 360.0 / bars) + spin)
+                val wob = (kotlin.math.sin(clock * 6.283f * 2 + i * 1.7f) + 1f) / 2f
+                val len = r0 * (0.12f + lv * (0.35f + 0.55f * wob))
+                val ca = kotlin.math.cos(a).toFloat(); val sa = kotlin.math.sin(a).toFloat()
+                drawLine(color.copy(alpha = 0.55f + 0.45f * wob * lv), androidx.compose.ui.geometry.Offset(c.x + ca * inner, c.y + sa * inner),
+                    androidx.compose.ui.geometry.Offset(c.x + ca * (inner + len), c.y + sa * (inner + len)), strokeWidth = r0 * 0.07f,
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            // Aro con lo que lleva escuchando.
+            if (progress != null) {
+                val pr = r0 * 1.08f
+                val st = androidx.compose.ui.graphics.drawscope.Stroke(r0 * 0.06f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                drawCircle(track, pr, c, style = st)
+                drawArc(color, -90f, 360f * prog, false, androidx.compose.ui.geometry.Offset(c.x - pr, c.y - pr), androidx.compose.ui.geometry.Size(pr * 2, pr * 2), style = st)
+            }
+        }
+        // Botón central: late con el sonido.
+        val beat = 1f + lv * 0.12f
+        Box(Modifier.size(size * 0.42f).graphicsLayer { scaleX = beat; scaleY = beat }.clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.MusicNote, null, Modifier.size(size * 0.18f).graphicsLayer { rotationZ = kotlin.math.sin(clock * 6.283f) * 10f * (0.4f + lv) }, tint = onColor)
+        }
+    }
+}
+
 /** Tarjeta que entra por la derecha con la canción reconocida (o el disco girando mientras escucha). */
 @Composable
 fun SongIdCard(card: SongCard?, modifier: Modifier = Modifier) {
@@ -80,15 +135,15 @@ fun SongIdCard(card: SongCard?, modifier: Modifier = Modifier) {
     if (card != null) last.value = card
     AnimatedVisibility(card != null, modifier, enter = slideInHorizontally(spring(0.65f, 320f)) { it } + fadeIn(), exit = slideOutHorizontally(tween(260)) { it } + fadeOut()) {
         val c = last.value ?: return@AnimatedVisibility
-        val spin by rememberInfiniteTransition(label = "disc").animateFloat(0f, 360f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "spin")
         Row(
             Modifier.widthIn(max = 320.dp).clip(RoundedCornerShape(28.dp)).background(Color.Black.copy(alpha = 0.78f))
                 .clickable(enabled = c is SongCard.Found) { (c as? SongCard.Found)?.let { SongId.openInMusicApp(context, it.match) } }
                 .padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(52.dp).graphicsLayer { rotationZ = if (c is SongCard.Listening) spin else 0f }.clip(if (c is SongCard.Found) RoundedCornerShape(16.dp) else CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
-                Icon(if (c is SongCard.Listening) Icons.Rounded.Album else Icons.Rounded.MusicNote, null, tint = MaterialTheme.colorScheme.onPrimary)
+            if (c is SongCard.Listening) ListeningOrb(size = 60.dp)
+            else Box(Modifier.size(52.dp).clip(if (c is SongCard.Found) RoundedCornerShape(16.dp) else CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.MusicNote, null, tint = MaterialTheme.colorScheme.onPrimary)
                 (c as? SongCard.Found)?.match?.art?.let { AsyncImage(it, null, Modifier.size(52.dp), contentScale = ContentScale.Crop) }
             }
             Column(Modifier.weight(1f, fill = false).padding(horizontal = 12.dp)) {

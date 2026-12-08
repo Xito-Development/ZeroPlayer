@@ -114,7 +114,7 @@ object DiscordPresence {
             stateMode = i("rpcStateMode", if (oldState != null && oldState != "{artist}") 4 else 1), stateText = oldState ?: "{artist}",
             showPaused = g("rpcPaused", "0") == "1",
             type = i("rpcType", 2),
-            large = i("rpcLarge", 0), small = i("rpcSmall", 2),
+            large = i("rpcLarge", 0), small = i("rpcSmall", 1),
             btnSong = g("rpcBtnSong", "1") == "1", btnApp = g("rpcBtnApp", "1") == "1",
             ytmName = g("rpcYtm", "1") == "1", videos = g("rpcVideos", "0") == "1",
             appId = g("rpcAppId", "").ifBlank { DEFAULT_APP_ID },
@@ -350,7 +350,9 @@ object DiscordPresence {
             a.put("application_id", c.appId)
             val assets = JSONObject()
             largeUrl(c, n)?.let { imageFor(c.appId, it) }?.let { assets.put("large_image", it).put("large_text", n.album.ifBlank { n.title }.take(120)) }
-            smallUrl(c, n)?.let { imageFor(c.appId, it) }?.let { assets.put("small_image", it).put("small_text", if (c.small == 2) (if (n.playing) I18n.L("Reproduciendo") else I18n.L("En pausa")) else n.appName) }
+            // Sin imagen pequeña (o si no se pudo subir), Discord pone un dado con «?»: se usa el logo de ZeroPlayer.
+            val small = smallUrl(c, n)?.let { imageFor(c.appId, it) ?: imageFor(c.appId, logoUrl) }
+            small?.let { assets.put("small_image", it).put("small_text", if (c.small == 2) (if (n.playing) I18n.L("Reproduciendo") else I18n.L("En pausa")) else n.appName) }
             if (assets.length() > 0) a.put("assets", assets)
             val b = buttons(c, n)
             if (b.isNotEmpty()) {

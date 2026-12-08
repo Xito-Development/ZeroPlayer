@@ -51,7 +51,10 @@ object Updater {
         val v = tag.removePrefix("v")
         if (!newer(v, AppInfo.version)) return Status.UpToDate
         val base = "https://github.com/${AppInfo.repo}/releases/download/$tag"
-        val sha = runCatching { GitHub.sumFor(GitHub.readText("$base/SHA256SUMS-windows.txt"), "ZeroPlayer-Setup.exe") }.getOrNull()
+        val sums = runCatching { GitHub.readText("$base/SHA256SUMS-windows.txt") }.getOrNull()
+        // Versiones solo para el móvil o la tele: no traen el instalador de Windows, así que no hay nada nuevo aquí.
+        if (sums == null && runCatching { GitHub.readText("$base/SHA256SUMS.txt") }.isSuccess) return Status.UpToDate
+        val sha = runCatching { GitHub.sumFor(sums ?: "", "ZeroPlayer-Setup.exe") }.getOrNull()
         val notes = runCatching {
             val arr = org.json.JSONArray(GitHub.readText("https://raw.githubusercontent.com/${AppInfo.repo}/main/changelog.json"))
             val e = (0 until arr.length()).map { arr.getJSONObject(it) }.firstOrNull { it.optString("version") == v } ?: arr.getJSONObject(0)

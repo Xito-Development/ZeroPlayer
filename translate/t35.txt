@@ -1,0 +1,28 @@
+Accesos directos|Shortcuts|Atalhos|Raccourcis|Verknüpfungen|Scorciatoie
+Acerca el móvil a la música|Hold your phone near the music|Aproxima o telemóvel da música|Approche le téléphone de la musique|Halte das Handy in die Nähe der Musik|Avvicina il telefono alla musica
+Añadido a Inicio|Added to Home|Adicionado ao Início|Ajouté à l'accueil|Zur Startseite hinzugefügt|Aggiunto alla Home
+Buenas noches|Good evening|Boa noite|Bonsoir|Guten Abend|Buonasera
+Buenas tardes|Good afternoon|Boa tarde|Bon après-midi|Guten Tag|Buon pomeriggio
+Buenos días|Good morning|Bom dia|Bonjour|Guten Morgen|Buongiorno
+Buscando la canción…|Finding the song…|A procurar a música…|Recherche du morceau…|Song wird gesucht…|Cerco il brano…
+Comparando todo lo que he oído|Comparing everything I heard|A comparar tudo o que ouvi|Je compare tout ce que j'ai entendu|Vergleiche alles, was ich gehört habe|Confronto tutto ciò che ho sentito
+En Inicio|On Home|No Início|Dans l'accueil|Auf der Startseite|Nella Home
+En el móvil y en tu red|On your phone and network|No telemóvel e na tua rede|Sur le téléphone et ton réseau|Auf dem Handy und im Netzwerk|Sul telefono e in rete
+En internet|On the internet|Na internet|Sur internet|Im Internet|Su internet
+En la pestaña Inicio de ZeroPlayer|In ZeroPlayer's Home tab|No separador Início do ZeroPlayer|Dans l'onglet Accueil de ZeroPlayer|Im Start-Tab von ZeroPlayer|Nella scheda Home di ZeroPlayer
+Enviar|Send|Enviar|Envoyer|Senden|Invia
+Herramientas|Tools|Ferramentas|Outils|Werkzeuge|Strumenti
+Ir a|Go to|Ir para|Aller à|Gehe zu|Vai a
+Música añadida|Recently added music|Música adicionada|Musique ajoutée|Neu hinzugefügte Musik|Musica aggiunta
+Pausa|Pause|Pausa|Pause|Pause|Pausa
+Quitar de Inicio|Remove from Home|Remover do Início|Retirer de l'accueil|Von Startseite entfernen|Rimuovi dalla Home
+SEGUIR VIENDO|CONTINUE WATCHING|CONTINUAR A VER|REPRENDRE|WEITERSCHAUEN|CONTINUA A GUARDARE
+SONANDO AHORA|NOW PLAYING|A TOCAR AGORA|EN COURS|LÄUFT GERADE|IN RIPRODUZIONE
+Sigo escuchando mientras busco|Still listening while I search|Continuo a ouvir enquanto procuro|J'écoute encore pendant la recherche|Ich höre weiter, während ich suche|Continuo ad ascoltare mentre cerco
+Sonando ahora|Now playing|A tocar agora|En cours de lecture|Läuft gerade|In riproduzione
+Vídeos nuevos|New videos|Vídeos novos|Nouvelles vidéos|Neue Videos|Nuovi video
+Último intento…|Last try…|Última tentativa…|Dernier essai…|Letzter Versuch…|Ultimo tentativo…
+Inicio|Home|Início|Accueil|Start|Home
+Ver todo|See all|Ver tudo|Tout voir|Alle ansehen|Vedi tutto
+Archivos|Files|Ficheiros|Fichiers|Dateien|File
+Escuchando…|Listening…|A ouvir…|Écoute…|Hört zu…|In ascolto…

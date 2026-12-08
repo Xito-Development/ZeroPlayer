@@ -7,6 +7,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import dev.xito.player.data.MediaEntry
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -66,37 +67,77 @@ object SongId {
         return result
     }
 
+    /** Volumen del micrófono mientras escucha (0–1), para la animación. */
+    val micLevel = kotlinx.coroutines.flow.MutableStateFlow(0f)
+    /** Qué está haciendo: 0 escuchando · 1 buscando coincidencias · 2 último intento. */
+    val stage = kotlinx.coroutines.flow.MutableStateFlow(0)
+    /** Cuánto lleva escuchando (0–1). */
+    val progress = kotlinx.coroutines.flow.MutableStateFlow(0f)
+
     /**
-     * "¿Qué suena?" (como Echo Find): escucha con el micrófono lo que suena cerca unos segundos y lo busca en Shazam.
-     * Necesita el permiso del micrófono.
+     * "¿Qué suena?" (como Shazam): escucha con el micrófono y, mientras sigue escuchando, va preguntando a Shazam
+     * a los 4, 7, 10 y 13 s con lo que lleva oído. En cuanto la reconoce, para (suele tardar 4–7 s). Si no, prueba
+     * al final con todo lo grabado (y con AudD si hay clave). Necesita el permiso del micrófono.
      */
     @android.annotation.SuppressLint("MissingPermission")
-    suspend fun listen(userToken: String, seconds: Int = 9): Outcome = withContext(Dispatchers.IO) {
+    suspend fun listen(userToken: String, seconds: Int = 16): Outcome = kotlinx.coroutines.coroutineScope {
         val key = token(userToken)
         val rate = ShazamSignature.RATE
+        micLevel.value = 0f; stage.value = 0; progress.value = 0f
         val min = android.media.AudioRecord.getMinBufferSize(rate, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT)
         val rec = runCatching {
-            android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, rate, android.media.AudioFormat.CHANNEL_IN_MONO,
-                android.media.AudioFormat.ENCODING_PCM_16BIT, maxOf(min, rate))
-        }.getOrNull()
-        if (rec == null || rec.state != android.media.AudioRecord.STATE_INITIALIZED) {
-            rec?.release()
-            return@withContext Outcome.Failed(dev.xito.player.data.I18n.L("No se puede usar el micrófono"))
-        }
-        val samples = ShortArray(rate * seconds)
-        try {
-            rec.startRecording()
-            var read = 0
-            while (read < samples.size) {
-                val n = rec.read(samples, read, minOf(rate / 4, samples.size - read))
-                if (n <= 0) break
-                read += n
+            // VOICE_RECOGNITION quita los filtros de llamada (anti-ruido, eco) que estropean la música; si no hay, el micro normal.
+            listOf(android.media.MediaRecorder.AudioSource.VOICE_RECOGNITION, android.media.MediaRecorder.AudioSource.MIC).firstNotNullOfOrNull { s ->
+                runCatching {
+                    android.media.AudioRecord(s, rate, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, maxOf(min, rate))
+                }.getOrNull()?.takeIf { it.state == android.media.AudioRecord.STATE_INITIALIZED || run { it.release(); false } }
             }
-        } finally { runCatching { rec.stop() }; rec.release() }
-        val loud = louden(samples) ?: return@withContext Outcome.NoMatch
+        }.getOrNull()
+        if (rec == null) return@coroutineScope Outcome.Failed(dev.xito.player.data.I18n.L("No se puede usar el micrófono"))
+        val samples = ShortArray(rate * seconds)
+        val found = java.util.concurrent.atomic.AtomicReference<Outcome.Found?>(null)
+        val anyAnswer = java.util.concurrent.atomic.AtomicBoolean(false)
+        val checks = mutableListOf(4_000, 7_000, 10_000, 13_000).map { rate.toLong() * it / 1000 }.toMutableList()
+        val tries = mutableListOf<kotlinx.coroutines.Job>()
+        var read = 0
+        val outer = this
+        withContext(Dispatchers.IO) {
+            try {
+                rec.startRecording()
+                val chunk = rate / 20 // 50 ms: la animación sigue bien la música
+                while (read < samples.size && found.get() == null && kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]?.isActive != false) {
+                    val n = rec.read(samples, read, minOf(chunk, samples.size - read))
+                    if (n <= 0) break
+                    var sum = 0.0
+                    for (k in read until read + n) { val v = samples[k].toDouble(); sum += v * v }
+                    val rms = kotlin.math.sqrt(sum / n)
+                    val lv = (kotlin.math.ln(1 + rms) / kotlin.math.ln(6000.0)).toFloat().coerceIn(0f, 1f)
+                    micLevel.value = micLevel.value * 0.45f + lv * 0.55f
+                    read += n
+                    progress.value = read.toFloat() / samples.size
+                    if (checks.isNotEmpty() && read >= checks[0]) {
+                        checks.removeAt(0)
+                        val clip = samples.copyOfRange(maxOf(0, read - rate * 12), read)
+                        stage.value = 1
+                        tries += outer.launch(Dispatchers.IO) {
+                            val loud = louden(clip, strict = false) ?: return@launch
+                            when (val r = shazam(loud)) { is Outcome.Found -> found.compareAndSet(null, r); Outcome.NoMatch -> anyAnswer.set(true); else -> {} }
+                        }
+                    }
+                }
+            } finally { runCatching { rec.stop() }; rec.release(); micLevel.value = 0f }
+        }
+        found.get()?.let { tries.forEach { it.cancel() }; dev.xito.player.data.Library.addDetected(it.match.title, it.match.artist); progress.value = 1f; return@coroutineScope it }
+        // Se espera a las preguntas que siguen en marcha (como mucho unos segundos).
+        stage.value = 2
+        kotlinx.coroutines.withTimeoutOrNull(8_000) { tries.forEach { it.join() } }
+        found.get()?.let { dev.xito.player.data.Library.addDetected(it.match.title, it.match.artist); progress.value = 1f; return@coroutineScope it }
+        val last = samples.copyOfRange(maxOf(0, read - rate * 12), read)
+        val loud = louden(last, strict = false) ?: return@coroutineScope Outcome.NoMatch
         val r = recognize(loud, rate, key)
         if (r is Outcome.Found) dev.xito.player.data.Library.addDetected(r.match.title, r.match.artist)
-        r
+        progress.value = 1f
+        if (r is Outcome.Failed && anyAnswer.get()) Outcome.NoMatch else r
     }
 
     private const val CLIP_MS = 12_000L
@@ -184,7 +225,7 @@ object SongId {
      * Devuelve el trozo con el volumen igualado, o null si es casi todo silencio.
      * Así no se gasta una consulta en un momento callado del vídeo.
      */
-    private fun louden(src: ShortArray): ShortArray? {
+    private fun louden(src: ShortArray, strict: Boolean = true): ShortArray? {
         if (src.isEmpty()) return null
         val win = 8000 // medio segundo a 16 kHz
         var loud = 0; var total = 0
@@ -195,12 +236,12 @@ object SongId {
             var sum = 0.0
             for (k in i until end) { val v = src[k].toInt(); sum += v.toDouble() * v; if (kotlin.math.abs(v) > peak) peak = kotlin.math.abs(v) }
             val rms = kotlin.math.sqrt(sum / (end - i))
-            if (rms > 180) loud++
+            if (rms > (if (strict) 180 else 90)) loud++
             total++
             i = end
         }
-        if (loud * 10 < total * 4) return null // menos del 40 % con sonido
-        val gain = (29_000.0 / peak).coerceIn(1.0, 8.0)
+        if (loud * 10 < total * (if (strict) 4 else 3)) return null // menos del 40 % con sonido (30 % con el micro)
+        val gain = (29_000.0 / peak).coerceIn(1.0, if (strict) 8.0 else 12.0)
         if (gain < 1.15) return src
         return ShortArray(src.size) { (src[it] * gain).toInt().coerceIn(-32768, 32767).toShort() }
     }

@@ -887,18 +887,30 @@ internal fun WhatsPlayingDialog(onDismiss: () -> Unit) {
     }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Rounded.GraphicEq, null) },
-        title = { Text(I18n.L("¿Qué suena?")) },
+        icon = { if (result != null) Icon(Icons.Rounded.GraphicEq, null) },
+        title = { if (result != null) Text(I18n.L("¿Qué suena?")) },
         text = {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 when (val r = result) {
                     null -> {
-                        LoadingBlob(size = 72.dp)
-                        Gap(14.dp)
-                        Text(I18n.L("Escuchando… acerca el móvil a la música"), style = MaterialTheme.typography.bodyLarge)
+                        val lv by dev.xito.player.features.SongId.micLevel.collectAsState()
+                        val st by dev.xito.player.features.SongId.stage.collectAsState()
+                        val pr by dev.xito.player.features.SongId.progress.collectAsState()
+                        dev.xito.player.features.ListeningOrb(level = lv, progress = pr, size = 210.dp)
+                        Gap(10.dp)
+                        androidx.compose.animation.Crossfade(st, label = "stage") { s ->
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(when (s) { 0 -> I18n.L("Escuchando…"); 1 -> I18n.L("Buscando la canción…"); else -> I18n.L("Último intento…") },
+                                    style = MaterialTheme.typography.titleMedium)
+                                Text(when (s) { 0 -> I18n.L("Acerca el móvil a la música"); 1 -> I18n.L("Sigo escuchando mientras busco"); else -> I18n.L("Comparando todo lo que he oído") },
+                                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
                     }
                     is dev.xito.player.features.SongId.Outcome.Found -> {
-                        Artwork(r.match.art, Modifier.size(140.dp), RoundedCornerShape(24.dp), iconSize = 48.dp)
+                        val pop = remember { androidx.compose.animation.core.Animatable(0.6f) }
+                        LaunchedEffect(r) { pop.animateTo(1f, androidx.compose.animation.core.spring(0.5f, 300f)) }
+                        Artwork(r.match.art, Modifier.size(170.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value; alpha = ((pop.value - 0.6f) / 0.4f).coerceIn(0f, 1f) }, RoundedCornerShape(28.dp), iconSize = 56.dp)
                         Gap(14.dp)
                         Text(r.match.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(r.match.artist, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.VideoLibrary
@@ -86,12 +87,15 @@ import androidx.compose.ui.unit.dp
 import dev.xito.player.playback.Player
 import dev.xito.player.data.Prefs
 
-private val Tabs: List<Pair<String, ImageVector>> = listOf(
-    I18n.L("Vídeos") to Icons.Rounded.VideoLibrary,
-    I18n.L("Música") to Icons.Rounded.LibraryMusic,
-    I18n.L("Explorar") to Icons.Rounded.Explore,
-    I18n.L("Ajustes") to Icons.Rounded.Settings,
+/** Pestañas por su número (0 vídeos · 1 música · 2 explorar · 3 ajustes · 4 inicio). Inicio va la primera en la barra. */
+private val Tabs: Map<Int, Pair<String, ImageVector>> = mapOf(
+    4 to (I18n.L("Inicio") to Icons.Rounded.Home),
+    0 to (I18n.L("Vídeos") to Icons.Rounded.VideoLibrary),
+    1 to (I18n.L("Música") to Icons.Rounded.LibraryMusic),
+    2 to (I18n.L("Explorar") to Icons.Rounded.Explore),
+    3 to (I18n.L("Ajustes") to Icons.Rounded.Settings),
 )
+private val TabOrder = listOf(4, 0, 1, 2, 3)
 
 /** true en tablets y pantallas grandes: barra lateral, más columnas y ajustes a dos paneles. */
 val LocalWide = androidx.compose.runtime.staticCompositionLocalOf { false }
@@ -164,7 +168,13 @@ fun HomeScreen(
     val startTab = Prefs.settings.value.startTab
     // 2.22 · También se puede abrir directamente en una sección (YouTube Music, YouTube, TV, Almacenamiento).
     val startSub = startSections.getOrNull(startTab - 4)
-    var tab by rememberSaveable { mutableIntStateOf(if (initialTab != 0) initialTab else if (startTab == 3) (Prefs.getString("lastTab")?.toIntOrNull() ?: 0).coerceIn(0, 3) else if (startSub != null) 2 else startTab.coerceIn(0, 3)) }
+    var tab by rememberSaveable { mutableIntStateOf(when {
+        initialTab != 0 -> initialTab
+        startTab == 8 -> 4
+        startTab == 3 -> (Prefs.getString("lastTab")?.toIntOrNull() ?: 4).coerceIn(0, 4)
+        startSub != null -> 2
+        else -> startTab.coerceIn(0, 3)
+    }) }
     var sub by remember { mutableStateOf<Sub?>(if (initialTab != 0) null else if (startTab == 3) Sub.fromName(Prefs.getString("lastSub")) else startSub) }
     // 2.19 · «Donde lo dejaste»: se guarda solo al ir HACIA un sitio (tocar una pestaña, abrir una sección). Antes
     // también al ir hacia atrás para salir, y como Atrás pasa por la pestaña de Vídeos, siempre se abría ahí.
@@ -196,7 +206,7 @@ fun HomeScreen(
     LaunchedEffect(navChannel) { if (navChannel != null) { sub = Sub.YouTube; navScope.launch { progress.animateTo(0f, spring(0.9f, 380f)) } } }
     // Atrás desde otra pestaña vuelve a la de inicio antes de salir de la app. Va primero para
     // que las pantallas de dentro (una sección de Ajustes, el reproductor abierto…) tengan prioridad.
-    val homeTab = Prefs.settings.collectAsState().value.startTab.let { if (it == 3) 0 else if (it >= 4) 2 else it }
+    val homeTab = Prefs.settings.collectAsState().value.startTab.let { if (it == 3 || it == 8) 4 else if (it >= 4) 2 else it }
     // Accesos directos (pantalla de inicio del móvil, atajos del icono o los de Explorar).
     val shortcut by dev.xito.player.data.Shortcuts.request.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -258,7 +268,7 @@ fun HomeScreen(
                 AnimatedContent(
                     targetState = tab,
                     transitionSpec = {
-                        val dir = if (targetState > initialState) 1 else -1
+                        val dir = if (TabOrder.indexOf(targetState) > TabOrder.indexOf(initialState)) 1 else -1
                         (fadeIn(tween(240, delayMillis = 90)) + slideInHorizontally(tween(330, easing = FastOutSlowInEasing)) { dir * it / 8 } + scaleIn(tween(330), initialScale = 0.97f)) togetherWith
                             (fadeOut(tween(110)) + slideOutHorizontally(tween(330, easing = FastOutSlowInEasing)) { -dir * it / 8 } + scaleOut(tween(330), targetScale = 0.98f))
                     },
@@ -268,6 +278,9 @@ fun HomeScreen(
                         0 -> VideoTab(hasPermission, onRequestPermission, bottomPad) { sub = Sub.Collection(it) }
                         1 -> MusicTab(hasPermission, onRequestPermission, bottomPad) { sub = Sub.Collection(it) }
                         2 -> ExploreTab(bottomPad, onOpenFile, onOpenUrl, { sub = Sub.Files }, { sub = Sub.Network }, { sub = Sub.Tv }, { sub = Sub.YouTube }, { sub = Sub.Music }, { sub = Sub.Transfer })
+                        4 -> HomeTab(bottomPad, onOpenFile, onOpenUrl, { sub = it }, { goTab(it) }, onContinueVideo) {
+                            navScope.launch { progress.animateTo(1f, spring(0.82f, 320f)) }
+                        }
                         else -> SettingsTab(bottomPad)
                     } } }
                 }
@@ -328,7 +341,7 @@ private fun SideRail(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier 
     ) {
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(dev.xito.player.R.drawable.ic_logo), null, Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)))
         Box(Modifier.height(18.dp))
-        Tabs.forEachIndexed { i, (label, icon) ->
+        TabOrder.forEach { i -> val (label, icon) = Tabs.getValue(i)
             val isSel = i == selected
             val pill by animateColorAsState(if (isSel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0f), tween(260), label = "railPill")
             val fg by animateColorAsState(if (isSel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, tween(260), label = "railFg")
@@ -353,7 +366,7 @@ private fun FloatingNav(selected: Int, onSelect: (Int) -> Unit, modifier: Modifi
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Tabs.forEachIndexed { i, (label, icon) ->
+        TabOrder.forEach { i -> val (label, icon) = Tabs.getValue(i)
             val isSel = i == selected
             val interaction = remember { MutableInteractionSource() }
             val pressed by interaction.collectIsPressedAsState()

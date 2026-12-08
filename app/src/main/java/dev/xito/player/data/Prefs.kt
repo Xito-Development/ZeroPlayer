@@ -57,7 +57,7 @@ data class AppSettings(
     val voiceOnlyMine: Boolean = true,// si hay voces registradas, obedecer solo a ellas
     val voiceAlways: Boolean = false, // escuchar «Cero» siempre (también con la app cerrada o la pantalla apagada)
     val onboarded: Boolean = false,
-    val startTab: Int = 3,            // pestaña al abrir: 0 vídeos · 1 música · 2 explorar · 3 donde lo dejaste
+    val startTab: Int = 8,            // pestaña al abrir: 0 vídeos · 1 música · 2 explorar · 3 donde lo dejaste · 4–7 secciones · 8 Inicio
     val showRemaining: Boolean = false,
     val defaultSpeed: Int = 2,        // índice en SPEEDS (2 = 1×)
     val orientation: Int = 0,         // vídeo: 0 según el vídeo · 1 libre · 2 siempre horizontal

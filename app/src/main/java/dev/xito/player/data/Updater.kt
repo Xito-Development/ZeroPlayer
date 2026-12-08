@@ -89,7 +89,10 @@ object Updater {
         val tag = GitHubFiles.latestTag(repo) ?: throw java.io.IOException("no tag")
         if (!newer(tag, BuildConfig.VERSION_NAME)) return State.UpToDate
         val base = "https://github.com/$repo/releases/download/$tag"
-        val sha = runCatching { GitHubFiles.sumFor(GitHubFiles.readText("$base/SHA256SUMS.txt"), apkName()) }.getOrNull()
+        val sums = runCatching { GitHubFiles.readText("$base/SHA256SUMS.txt") }.getOrNull()
+        // Versiones solo para otra plataforma (p. ej. solo la tele): si no trae nuestro archivo, no hay nada nuevo.
+        if (sums != null && !sums.contains(apkName())) return State.UpToDate
+        val sha = runCatching { GitHubFiles.sumFor(sums ?: "", apkName()) }.getOrNull()
         val version = tag.removePrefix("v")
         val notes = runCatching {
             val arr = org.json.JSONArray(GitHubFiles.readText("https://raw.githubusercontent.com/$repo/main/changelog.json"))

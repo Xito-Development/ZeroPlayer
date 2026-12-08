@@ -53,7 +53,7 @@ object Settings {
         val rpcAppId: String = "",       // Application ID de tu app de Discord
         val rpcDetails: String = "{title}",
         val rpcState: String = "{artist}",
-        val rpcButton: Boolean = false,  // botón "Escuchar en YouTube" si es de YouTube
+        val rpcButton: Boolean = true,   // botón "Escuchar en YouTube Music" si es de YouTube
         val seekStyle: Int = 1,          // barra: 0 lisa · 1 ondas · 2 latido · 3 barras · 5 puntos · 6 mar
         val startSection: Int = 0,       // al abrir: índice de Section (0 vídeos…) o −1 = donde lo dejaste
         val artColors: Boolean = true,   // el color de la app sigue a la carátula de lo que suena
@@ -72,7 +72,7 @@ object Settings {
         liquidGlass = p.getBoolean("liquidGlass", true), autoPip = p.getBoolean("autoPip", false),
         sponsorBlock = p.getBoolean("sponsorBlock", true), sbCategories = p.getInt("sbCategories", SponsorBlock.DEFAULT_MASK),
         hidden = p.getBoolean("hidden", false), rpc = p.getBoolean("rpc", false), rpcAppId = p.get("rpcAppId", ""),
-        rpcDetails = p.get("rpcDetails", "{title}"), rpcState = p.get("rpcState", "{artist}"), rpcButton = p.getBoolean("rpcButton", false),
+        rpcDetails = p.get("rpcDetails", "{title}"), rpcState = p.get("rpcState", "{artist}"), rpcButton = p.getBoolean("rpcButton", true),
         seekStyle = p.getInt("seekStyle", if (p.getBoolean("wavy", true)) 1 else 0).coerceIn(0, 6),
         startSection = p.getInt("startSection", 0).coerceIn(-1, 5), artColors = p.getBoolean("artColors", true),
         closeToTray = p.getBoolean("closeToTray", false), trackToasts = p.getBoolean("trackToasts", false),

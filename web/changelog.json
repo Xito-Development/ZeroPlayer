@@ -1,5 +1,39 @@
 [
  {
+  "version": "2.28.0",
+  "date": "2026-12-08",
+  "title": {
+   "es": "Nueva pestaña Inicio, «¿Qué suena?» más rápido y estado de Discord mejorado",
+   "en": "New Home tab, faster “What's playing?” and a better Discord status"
+  },
+  "items": [
+   {
+    "es": "Nueva pestaña Inicio: lo que suena o el vídeo a medias, tus accesos directos, botones rápidos a cada sección, lo último que has puesto y lo nuevo del móvil.",
+    "en": "New Home tab: what's playing or the video you left halfway, your shortcuts, quick buttons to every section, what you played last and what's new on your phone."
+   },
+   {
+    "es": "Explorar, mejor ordenado: en internet, en el móvil y tu red, y herramientas. Los accesos directos ahora están en Inicio.",
+    "en": "Explore, better organised: on the internet, on your phone and network, and tools. Shortcuts now live in Home."
+   },
+   {
+    "es": "«¿Qué suena?» más rápido y fiable: va preguntando mientras escucha (suele acertar en 4–7 s), oye mejor la música y aguanta hasta 16 s si cuesta.",
+    "en": "“What's playing?” is faster and more reliable: it asks while it listens (usually 4–7 s), hears music better and keeps going up to 16 s if needed."
+   },
+   {
+    "es": "Nueva animación al detectar música: ondas y barritas que bailan con el sonido del micrófono, con el tiempo que lleva escuchando.",
+    "en": "New music detection animation: waves and bars that dance with the microphone sound, plus how long it has been listening."
+   },
+   {
+    "es": "Estado de Discord: ya no sale el dado con «?» en la carátula; sale el icono de ZeroPlayer. En Windows, ahora a la vista en Ajustes y como el de Spotify (artistas arriba, carátula, barra de tiempo y botón de YouTube Music).",
+    "en": "Discord status: no more dice with “?” on the cover; the ZeroPlayer icon shows instead. On Windows it's now visible in Settings and looks like Spotify's (artists on top, cover, time bar and a YouTube Music button)."
+   },
+   {
+    "es": "Ya no avisa de una actualización cuando la versión nueva es solo para otro aparato (por ejemplo, solo para la tele).",
+    "en": "No more update alerts when the new version is only for another device (for example, TV only)."
+   }
+  ]
+ },
+ {
   "version": "2.27.1",
   "date": "2026-12-07",
   "title": {
