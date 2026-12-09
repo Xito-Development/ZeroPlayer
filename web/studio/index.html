@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>ZeroPlayer Studio · by firework Innovations</title>
+<meta name="description" content="Editor de vídeo y música en el navegador: mezcla vídeos y canciones, detecta el ritmo, añade transiciones y efectos, exporta y comparte con un código. By firework Innovations.">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://zeroplayer.pages.dev/studio/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ZeroPlayer Studio · by firework Innovations">
+<meta property="og:description" content="Edita y mezcla vídeo y música en el navegador, detecta el ritmo y comparte tus proyectos con un código corto.">
+<meta property="og:image" content="https://zeroplayer.pages.dev/studio/img/og-studio.jpg">
+<meta property="og:url" content="https://zeroplayer.pages.dev/studio/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icono-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/studio.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<noscript><p style="padding:2rem;font-family:sans-serif;color:#fff;background:#0C0E18">ZeroPlayer Studio necesita JavaScript activado.</p></noscript>
+
+<!-- Pantalla de carga: animación del kit de marca (icono «Despliegue + carga») -->
+<div id="loader" role="status" aria-live="polite">
+  <iframe id="loaderAnim" src="carga.html?fondo=0&amp;ui=0" title="" aria-hidden="true" tabindex="-1"></iframe>
+  <div class="loader-brand">
+    <span class="wordmark"><img src="img/zp-logo.svg" alt="" width="40" height="40">ZeroPlayer <b>Studio</b></span>
+    <span class="byline">by <img src="img/firework-blanco.svg" alt="firework Innovations" width="96" height="38"></span>
+  </div>
+  <div class="loader-bar"><div id="loaderFill"></div></div>
+  <p id="loaderTxt" data-t>Preparando el estudio…</p>
+</div>
+
+<!-- Inicio: lista de proyectos -->
+<div id="home" hidden></div>
+
+<!-- Editor -->
+<div id="app" hidden>
+  <header class="topbar">
+    <button class="brand" id="btnHome" type="button" data-t-title="Mis proyectos" title="Mis proyectos">
+      <img class="logo-i" src="img/zp-logo.svg" alt="ZeroPlayer" width="30" height="30">
+      <span class="brand-txt">ZeroPlayer <b>Studio</b></span>
+    </button>
+    <div class="proj">
+      <input id="projName" class="proj-name" maxlength="80" spellcheck="false" data-t-aria="Nombre del proyecto" aria-label="Nombre del proyecto">
+      <span id="saveState" class="save-state" data-s="saved"></span>
+    </div>
+    <div class="tb-group">
+      <button class="icon-btn" id="btnUndo" type="button" data-t-title="Deshacer (Ctrl+Z)" data-t-aria="Deshacer"></button>
+      <button class="icon-btn" id="btnRedo" type="button" data-t-title="Rehacer (Ctrl+Y)" data-t-aria="Rehacer"></button>
+    </div>
+    <div class="tb-spacer"></div>
+    <div class="tb-group">
+      <button class="pill" id="btnMetro" type="button" data-t-title="Metrónomo (B) · clic derecho para ajustar"><span class="ic" id="metroIc"></span><span id="bpmLbl">120</span><small>BPM</small></button>
+      <button class="icon-btn hide-s" id="btnHelp" type="button" data-t-title="Atajos de teclado (?)" data-t-aria="Atajos"></button>
+      <button class="icon-btn" id="btnSettings" type="button" data-t-title="Ajustes" data-t-aria="Ajustes"></button>
+      <button class="btn ghost cloud-btn" id="btnShare" type="button" data-s="off"><span class="ic" id="shareIc"></span><span class="hide-s" id="cloudLbl" data-t>Nube</span><i class="cdot"></i></button>
+      <button class="btn primary" id="btnExport" type="button"><span class="ic" id="exportIc"></span><span data-t>Exportar</span></button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="side" id="side">
+      <nav class="side-tabs" id="sideTabs" role="tablist"></nav>
+      <div class="side-body" id="sideBody"></div>
+    </aside>
+
+    <section class="stage">
+      <div class="preview-wrap" id="previewWrap">
+        <canvas id="preview" width="640" height="360" data-t-aria="Vista previa" aria-label="Vista previa"></canvas>
+        <div id="ytLayer" class="yt-layer" hidden></div>
+        <canvas id="previewTop" class="preview-top" width="640" height="360" aria-hidden="true"></canvas>
+        <button class="empty-add" id="emptyAdd" type="button" hidden><span class="ea-ic">+</span><b data-t>Añade vídeos, música o imágenes</b><small data-t>o arrástralos aquí</small></button>
+        <div class="drop-hint" id="dropHint"><span data-t>Suelta aquí tus vídeos, canciones o imágenes</span></div>
+      </div>
+      <div class="transport">
+        <div class="tp-left">
+          <span class="time"><b id="timeNow">0:00.00</b> / <span id="timeDur">0:00.00</span></span>
+          <span class="beat"><i id="beatDot"></i><span id="beatNow">1.1</span></span>
+        </div>
+        <div class="tp-mid">
+          <button class="icon-btn" id="btnStart" type="button" data-t-title="Al principio (Inicio)" data-t-aria="Al principio"></button>
+          <button class="icon-btn" id="btnPrevBeat" type="button" data-t-title="Pulso anterior (Mayús+←)" data-t-aria="Pulso anterior"></button>
+          <button class="play" id="btnPlay" type="button" data-t-aria="Reproducir" aria-label="Reproducir"></button>
+          <button class="icon-btn" id="btnNextBeat" type="button" data-t-title="Pulso siguiente (Mayús+→)" data-t-aria="Pulso siguiente"></button>
+          <button class="icon-btn" id="btnLoop" type="button" data-t-title="Bucle (L)" data-t-aria="Bucle"></button>
+        </div>
+        <div class="tp-right">
+          <div class="meters" id="meters" aria-hidden="true"><i></i><i></i></div>
+          <button class="icon-btn hide-s" id="btnSnap" type="button" data-t-title="Guardar fotograma (PNG)" data-t-aria="Fotograma"></button>
+          <button class="icon-btn" id="btnFull" type="button" data-t-title="Pantalla completa" data-t-aria="Pantalla completa"></button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="inspector" id="inspector" aria-label="Propiedades"></aside>
+  </main>
+
+  <section class="timeline" id="timeline">
+    <div class="tl-tools" id="tlTools"></div>
+    <div class="tl-body" id="tlBody"></div>
+  </section>
+
+  <nav class="mobile-tabs" id="mobileTabs"></nav>
+</div>
+
+<input type="file" id="fileInput" hidden multiple accept="video/*,audio/*,image/*,.mp3,.wav,.m4a,.flac,.ogg,.opus,.mp4,.mov,.webm,.mkv">
+<div id="modalRoot"></div>
+<div id="toasts" aria-live="polite"></div>
+</body>
+</html>

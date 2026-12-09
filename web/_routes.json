@@ -1,6 +1,17 @@
 {
   "version": 1,
-  "description": "Pages Functions solo en las páginas (comprobación de Cloudflare al entrar) y en la API del Web Player. Lo demás (archivos, /tv, /jam, changelog) va directo.",
-  "include": ["/", "/index.html", "/download", "/download/*", "/privacy", "/privacy/*", "/web-player", "/web-player/*", "/__zp/*"],
+  "description": "Pages Functions solo en las páginas (comprobación de Cloudflare al entrar) y en la API del Web Player. Lo demás (archivos, /tv, /jam, changelog) va directo. ZeroPlayer Studio: solo su API (/studio/api/*).",
+  "include": [
+    "/",
+    "/index.html",
+    "/download",
+    "/download/*",
+    "/privacy",
+    "/privacy/*",
+    "/web-player",
+    "/web-player/*",
+    "/__zp/*",
+    "/studio/api/*"
+  ],
   "exclude": []
 }

@@ -15,3 +15,6 @@ desktop/build/
 # Claves de firma: nunca en el repositorio
 *.keystore
 *.jks
+
+# Pruebas locales de Cloudflare
+.wrangler/
