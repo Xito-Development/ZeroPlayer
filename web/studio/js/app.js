@@ -338,9 +338,11 @@ export class App extends Emitter {
     if (typeof files === 'string') { const l = yt.parseLinks(files); if (l.length) return this.addYouTube(l, {at: opts.at}); toast(t('No hay enlaces de YouTube en el texto'), 'error'); return; }
     const list = [...files].filter(f => media.kindOf(f));
     if (!list.length) { toast(t('Formato no compatible'), 'error'); return; }
+    store.persist();
     let at = opts.at ?? null;
     const added = [];
     for (const f of list) {
+      if (!(await store.hasRoom(f.size))) { toast(t('No queda espacio en este dispositivo para «{n}». Borra proyectos que ya no uses (o expórtalos a .zpstudio y bórralos) y vuelve a probar.', {n: f.name}), 'error', 9000); continue; }
       const tt = toast(t('Importando {n}…', {n: f.name}), 'info', 60000);
       try {
         tel.crumb('importar ' + media.kindOf(f));
@@ -352,7 +354,10 @@ export class App extends Emitter {
           if (cs?.length && at != null) at = Math.max(...cs.map(P.clipEnd));
         }
         if (info.type === 'audio' && info.duration > 8) this.analyse(info.id, {quiet: true});
-      } catch (e) { reportError(e, 'import'); toast(e.message || t('No se pudo importar'), 'error', 5000); }
+      } catch (e) {
+        if (e?.name === 'QuotaExceededError' || /quota/i.test(e?.message || '')) toast(t('No queda espacio en este dispositivo para «{n}». Borra proyectos que ya no uses (o expórtalos a .zpstudio y bórralos) y vuelve a probar.', {n: f.name}), 'error', 9000);
+        else { reportError(e, 'import'); toast(e.message || t('No se pudo importar'), 'error', 5000); }
+      }
       finally { tt.remove(); }
     }
     if (added.length) { this.commit(t('Importar')); this.save(); toast(added.length === 1 ? t('Añadido: {n}', {n: added[0].name}) : t('{n} archivos añadidos', {n: added.length}), 'ok'); }

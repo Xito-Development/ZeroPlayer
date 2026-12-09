@@ -77,6 +77,13 @@ export async function kvGet(k, def = null) { try { const db = await open(); cons
 export async function kvSet(k, v) { return tx('kv', 'readwrite', s => s.put(v, k)); }
 
 /** Espacio usado / disponible (aproximado, lo da el navegador) */
+/** Pide al navegador que no borre los proyectos por su cuenta cuando le falte espacio */
+export async function persist() { try { if (navigator.storage?.persisted && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch {} }
+/** ¿Cabe un archivo de `bytes` en este dispositivo? (deja un 5 % de margen) */
+export async function hasRoom(bytes) {
+  const u = await usage();
+  return !u.quota || u.used + bytes < u.quota * 0.95;
+}
 export async function usage() {
   try { const e = await navigator.storage.estimate(); return {used: e.usage || 0, quota: e.quota || 0}; } catch { return {used: 0, quota: 0}; }
 }

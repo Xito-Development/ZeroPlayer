@@ -85,9 +85,9 @@ export function settings(app) {
       el('p.hint', {}, t('Los proyectos y sus archivos se guardan solo en este dispositivo (en el navegador). Para pasarlos a otro dispositivo usa «Nube» o exporta el archivo .zpstudio.'))),
     section(t('Acerca de'),
       el('div.about', {}, el('span.wordmark', {}, el('img', {src: 'img/zp-logo.svg', alt: '', width: 36, height: 36}), 'ZeroPlayer ', el('b', {}, 'Studio')),
-        el('p', {}, 'ZeroPlayer Studio v' + P.APP_VERSION + ' · by firework Innovations'),
+        el('p', {}, 'ZeroPlayer Studio v' + P.APP_VERSION), el('img.about-studios', {src: `img/studios-h-${app.prefs.theme === 'light' ? 'negro' : 'blanco'}.svg`, alt: 'firework Studios by firework Innovations', width: 220, height: 31}),
         el('p.hint', {}, t('Hecho en el navegador: tus archivos no salen de tu dispositivo salvo cuando compartes un proyecto.')),
-        el('div.row.wrap.center', {}, el('a.link', {href: '/', target: '_blank', rel: 'noopener'}, 'zeroplayer.pages.dev'), el('a.link', {href: 'https://firework-innovations.pages.dev/', target: '_blank', rel: 'noopener'}, 'firework Innovations')))));
+        el('div.row.wrap.center', {}, el('a.link', {href: '/', target: '_blank', rel: 'noopener'}, 'zeroplayer.pages.dev'), el('a.link', {href: 'https://firework-innovations.pages.dev/', target: '_blank', rel: 'noopener'}, 'firework Studios')))));
   modal({title: t('Ajustes'), body, wide: true, actions: [{label: t('Cerrar'), primary: true}]});
 }
 
@@ -209,18 +209,27 @@ function cloudDlg(app) {
   const prog = progressBox(); prog.node.hidden = true;
   const copy = async s => { try { await navigator.clipboard.writeText(s); toast(t('Copiado'), 'ok', 1200); } catch { toast(s, 'info', 6000); } };
   const off = app.on('sync', st => { if (st === 'uploading' || st === 'downloading') { prog.node.hidden = false; prog.set(sync.progress, st === 'uploading' ? t('Subiendo… {p}%', {p: Math.round(sync.progress * 100)}) : t('Descargando… {p}%', {p: Math.round(sync.progress * 100)})); } else { prog.node.hidden = true; if (body.isConnected) render(); } });
+  const tsBox = el('div.ts-box'); tsBox.hidden = true;
   async function render() {
     body.innerHTML = '';
     if (!sync.linked) {
+      const cfg = await share.cloudCfg();
+      const big = Object.values(p.media).filter(m => m.type !== 'youtube' && (m.size || 0) > cfg.fileMB * 1048576);
       body.append(
         el('p', {}, t('Guarda el proyecto en la nube y ábrelo en otros PCs o móviles con un código. Los cambios se sincronizan solos: editas en uno y sigues en otro.')),
         el('ul.ticks', {},
           el('li', {}, ytN ? t('Los vídeos y canciones de YouTube van solo como enlace: no ocupan nada.') : t('Solo se suben tus archivos una vez; después solo viajan los cambios.')),
-          el('li', {}, t('Tus archivos: {s} (máximo 300 MB cada uno).', {s: fmtBytes(size)})),
-          el('li', {}, t('Se guarda 30 días desde el último cambio.'))),
+          el('li', {}, t('Tus archivos: {s} (máximo {f} MB cada uno y {p} MB por proyecto).', {s: fmtBytes(size), f: cfg.fileMB, p: cfg.projectMB})),
+          big.length ? el('li.storage-warn', {}, t('No caben en la nube y se quedarán solo en este dispositivo: {n}', {n: big.slice(0, 3).map(m => '«' + m.name + '»').join(', ') + (big.length > 3 ? ' +' + (big.length - 3) : '')})) : null,
+          el('li', {}, t('Tus archivos se guardan {b} días desde la última vez que se abre o cambia el proyecto; el proyecto, {k} días.', {b: cfg.blobDays, k: cfg.keepDays}))),
+        tsBox,
         el('button.btn.primary.block.big', {type: 'button', onclick: async e => {
-          e.currentTarget.disabled = true; prog.node.hidden = false; prog.set(0, t('Preparando…'));
-          try { await sync.enable(); render(); } catch (err) { reportError(err, 'cloud.enable'); toast(err.message || t('No se pudo activar la nube'), 'error', 7000); e.currentTarget.disabled = false; }
+          const btn = e.currentTarget; btn.disabled = true;
+          try {
+            const ts = await share.turnstileToken(tsBox, app.prefs.theme);
+            tsBox.hidden = true; prog.node.hidden = false; prog.set(0, t('Preparando…'));
+            await sync.enable(ts); render();
+          } catch (err) { reportError(err, 'cloud.enable'); toast(err.message || t('No se pudo activar la nube'), 'error', 7000); btn.disabled = false; tsBox.hidden = true; prog.node.hidden = true; }
         }, html: ICONS.share + '<span>' + t('Activar la nube y crear código') + '</span>'}), prog.node);
       return;
     }
@@ -236,6 +245,7 @@ function cloudDlg(app) {
         navigator.share ? el('button.btn.ghost.small', {type: 'button', onclick: () => navigator.share({title: 'ZeroPlayer Studio', text: t('Abre mi proyecto «{n}» en ZeroPlayer Studio con el código {c}', {n: p.name, c: share.prettyCode(code)}), url: link}).catch(() => {})}, t('Enviar…')) : null),
       el('div.qr', {html: await share.qrSvg(link)}),
       el('div.kv', {}, el('span', {}, t('Estado')), el('b', {}, st)),
+      (() => { const sk = Object.keys(p.cloud.skip || {}).map(id => p.media[id]).filter(Boolean); return sk.length ? el('p.hint.storage-warn', {}, t('Solo en este dispositivo (no cupieron en la nube): {n}', {n: sk.slice(0, 4).map(m => '«' + m.name + '»').join(', ') + (sk.length > 4 ? ' +' + (sk.length - 4) : '')})) : null; })(),
       p.cloud.at ? el('div.kv', {}, el('span', {}, t('Última sincronización')), el('b', {}, new Date(p.cloud.at).toLocaleString())) : null,
       prog.node,
       el('div.row.wrap.center', {},

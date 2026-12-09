@@ -300,7 +300,7 @@ export const TEXT_PRESETS = () => [
   {name: t('Impacto'), text: {content: t('¡BOOM!'), font: 'Unbounded', size: 13, weight: 500, upper: true, color: '#FFFFFF', stroke: 1, strokeColor: '#FF2E7E', anim: 'bounce', animOut: 'zoom', y: 0.5}},
   {name: t('Cita'), text: {content: t('«Una frase que inspire»'), font: 'Serif', size: 7, weight: 400, anim: 'type', animOut: 'fade', y: 0.5, shadow: 0.5}},
   {name: t('Neón'), text: {content: t('NEÓN'), font: 'Unbounded', size: 12, weight: 500, color: '#FF8A1F', anim: 'glow', animOut: 'glow', y: 0.5, shadow: 0, spacing: 2}},
-  {name: t('Créditos'), dur: 6, text: {content: t('Hecho con ZeroPlayer Studio\nby firework Innovations'), size: 4.5, weight: 400, anim: 'slide', animOut: 'fade', y: 0.5, shadow: 0.5}},
+  {name: t('Créditos'), dur: 6, text: {content: t('Hecho con ZeroPlayer Studio\nby firework Studios'), size: 4.5, weight: 400, anim: 'slide', animOut: 'fade', y: 0.5, shadow: 0.5}},
 ];
 
 function sideText(app) {

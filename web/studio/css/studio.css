@@ -402,3 +402,9 @@ body.present .present-bar { display: flex; } .present-bar:hover, body.present:no
   .mobile-tabs button span:last-child { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+.about-studios { height: 30px; width: auto; display: block; margin: 4px auto 10px; }
+.loader-brand .byline img { height: 28px; }
+.toast.warn { border-color: #f5b942; } .toast.warn::before { content: '⚠ '; color: #f5b942; }
+.ts-box { display: flex; justify-content: center; min-height: 70px; margin: 10px 0; }
+.storage-warn { color: #f5b942; }
+.home-head .byline img { height: 30px; }

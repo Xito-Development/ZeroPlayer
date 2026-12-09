@@ -46,6 +46,8 @@ function serverError(code) {
     too_big: 'Es demasiado grande para la nube', daily_limit: 'Se ha llegado al límite de subida de hoy. Prueba mañana o exporta el archivo .zpstudio',
     rate_limited: 'Demasiados intentos seguidos. Espera un poco', not_found: 'Ese código no existe o ha caducado', conflict: 'Hay cambios más nuevos en otro dispositivo',
     not_configured: 'La nube no está configurada en el servidor', bad_request: 'Petición no válida', forbidden: 'No permitido',
+    project_full: 'Este proyecto ya ocupa todo su espacio en la nube', storage_full: 'La nube está llena ahora mismo. Tus archivos siguen en este dispositivo',
+    ip_limit: 'Has llegado a tu límite de subida de hoy. Prueba mañana', captcha: 'No se pudo comprobar que no eres un robot. Prueba otra vez',
   }[code];
   return m ? t(m) : null;
 }
@@ -58,7 +60,34 @@ async function api(path, opts = {}) {
 }
 
 /* ---------- nube ---------- */
-export const cloudCreate = name => api('cloud', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name})});
+export const cloudCreate = (name, ts = '') => api('cloud', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name, ts})});
+/** Límites de la nube y clave de Turnstile (se pide una vez) */
+let cfgP = null;
+export function cloudCfg() {
+  cfgP ||= api('cfg').catch(() => { cfgP = null; return {sitekey: '', fileMB: 100, projectMB: 200, blobDays: 14, keepDays: 30}; });
+  return cfgP;
+}
+/** Errores de cupo: el archivo no se sube, pero el proyecto sí se sincroniza */
+export const QUOTA = new Set(['too_big', 'project_full', 'storage_full', 'ip_limit', 'daily_limit']);
+
+/** Comprobación anti-robots de Cloudflare dentro de `box`. Devuelve el token (o '' si el servidor no la pide) */
+let tsScript = null;
+export async function turnstileToken(box, theme = 'dark') {
+  const cfg = await cloudCfg();
+  if (!cfg.sitekey) return '';
+  tsScript ||= new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true;
+    sc.onload = () => res(); sc.onerror = () => { tsScript = null; rej(new Error(t('No se pudo cargar la comprobación anti-robots (¿sin conexión?)'))); };
+    document.head.appendChild(sc);
+  });
+  await tsScript;
+  box.hidden = false; box.innerHTML = '';
+  return new Promise((res, rej) => {
+    window.turnstile.render(box, {sitekey: cfg.sitekey, action: 'studio', theme: theme === 'light' ? 'light' : 'dark', language: document.documentElement.lang || 'auto',
+      callback: tok => res(tok), 'error-callback': () => rej(new Error(t('No se pudo comprobar que no eres un robot. Prueba otra vez'))), 'expired-callback': () => {}});
+  });
+}
 export const cloudMeta = code => api('cloud/' + normCode(code) + '?meta=1', {cache: 'no-store'});
 export const cloudGet = code => api('cloud/' + normCode(code), {cache: 'no-store'});
 export const cloudDelete = code => api('cloud/' + normCode(code), {method: 'DELETE'});
@@ -88,17 +117,17 @@ export async function uploadMedia(code, mid, blob, {onProgress = () => {}, signa
     const body = blob.slice(i * chunk, Math.min(blob.size, (i + 1) * chunk));
     for (let a = 0; ; a++) {
       try { await putPart(`${API}blob/${mid}/${i}`, {'X-Code': normCode(code), 'X-Size': String(blob.size), 'Content-Type': 'application/octet-stream'}, body, l => onProgress((done + l) / blob.size), signal); break; }
-      catch (e) { if (e.name === 'AbortError' || e.code === 'too_big' || e.code === 'daily_limit' || a >= 2) throw e; await new Promise(r => setTimeout(r, 1500 * (a + 1))); }
+      catch (e) { if (e.name === 'AbortError' || QUOTA.has(e.code) || e.code === 'forbidden' || e.code === 'not_found' || a >= 2) throw e; await new Promise(r => setTimeout(r, 1500 * (a + 1))); }
     }
     done += body.size; onProgress(done / blob.size);
   }
-  await api(`blob/${mid}/done`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({size: blob.size, parts, mime: blob.type || ''})});
+  await api(`blob/${mid}/done`, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Code': normCode(code)}, body: JSON.stringify({size: blob.size, parts, mime: blob.type || ''})});
 }
 
 /** Descarga un archivo del proyecto desde la nube */
 export async function downloadMedia(mid, {onProgress = () => {}, signal} = {}) {
   const i = await api('blob/' + mid, {cache: 'no-store', signal});
-  if (!i.complete) throw new Error(t('Ese archivo aún se está subiendo desde el otro dispositivo'));
+  if (!i.complete) { const e = new Error(t('Ese archivo aún se está subiendo desde el otro dispositivo')); e.code = 'incomplete'; throw e; }
   const bufs = []; let got = 0;
   for (let n = 0; n < i.parts; n++) {
     const r = await fetch(`${API}blob/${mid}/${n}`, {signal});

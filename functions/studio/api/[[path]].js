@@ -17,8 +17,16 @@
  *     POST   /studio/api/telemetry
  *     GET    /studio/api/telemetry?token=…   → lectura para arreglarlos (token de administración)
  *
- * Todo caduca solo: proyectos y archivos a los 30 días sin sincronizar, errores a los 30 días.
- * Variables opcionales: STUDIO_FILE_MB (300), STUDIO_DAILY_MB (1500), STUDIO_TEL_DAILY (200), STUDIO_ADMIN_SHA.
+ *   GET    /studio/api/cfg             → límites y clave pública de Turnstile para la app
+ *
+ * Protección del almacenamiento (la base de D1 gratis tiene 500 MB y la comparte el Web Player):
+ *   - Tope total de la nube (STUDIO_TOTAL_MB, 350): si se llena se borra lo caducado y, si sigue llena, no se aceptan
+ *     archivos nuevos (el proyecto y los enlaces de YouTube siguen sincronizándose). Nunca se borra lo de otros.
+ *   - Por archivo STUDIO_FILE_MB (100), por proyecto STUDIO_PROJECT_MB (200), por IP al día STUDIO_IP_DAILY_MB (250),
+ *     en total al día STUDIO_DAILY_MB (800); 10 proyectos nuevos al día por IP y Turnstile al crear (si hay claves).
+ *   - Los archivos caducan a los 14 días sin uso (STUDIO_BLOB_DAYS), los proyectos a los 30, las subidas a medias a las 6 h.
+ *   - Si existe el enlace D1 «STUDIO_DB» (una base solo para Studio) se usa esa y el Web Player queda totalmente aparte.
+ * Variables opcionales: las de arriba, STUDIO_TEL_DAILY (200), STUDIO_ADMIN_SHA, TURNSTILE_SITEKEY/SECRET/HOSTNAMES.
  */
 
 const ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -34,6 +42,26 @@ const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(dat
   status, headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...extra},
 });
 const num = (v, d) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : d; };
+const MB = 1048576, PARTIAL = 6 * 3600000;
+const lim = env => ({
+  file: num(env.STUDIO_FILE_MB, 100) * MB, project: num(env.STUDIO_PROJECT_MB, 200) * MB, total: num(env.STUDIO_TOTAL_MB, 350) * MB,
+  ipDay: num(env.STUDIO_IP_DAILY_MB, 250) * MB, day: num(env.STUDIO_DAILY_MB, 800) * MB, blobKeep: num(env.STUDIO_BLOB_DAYS, 14) * DAY,
+});
+function tsCfg(env) {
+  const sitekey = String(env.TURNSTILE_SITEKEY || '').trim(), secret = String(env.TURNSTILE_SECRET || '').trim();
+  return sitekey && secret ? {sitekey, secret, hosts: String(env.TURNSTILE_HOSTNAMES || '').split(',').map(h => h.trim()).filter(Boolean)} : null;
+}
+async function tsOk(req, env, token) {
+  const cfg = tsCfg(env); if (!cfg) return true;
+  token = String(token || ''); if (!token || token.length > 2048) return false;
+  const hosts = new Set(cfg.hosts.length ? cfg.hosts : [new URL(req.url).hostname]);
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, signal: AbortSignal.timeout(10000),
+      body: new URLSearchParams({secret: cfg.secret, response: token, remoteip: req.headers.get('CF-Connecting-IP') || ''})});
+    const j = r.ok ? await r.json() : null;
+    return !!(j && j.success === true && j.action === 'studio' && hosts.has(j.hostname));
+  } catch { return false; }
+}
 const today = () => new Date().toISOString().slice(0, 10);
 const s = (v, n) => String(v ?? '').slice(0, n);
 
@@ -73,19 +101,29 @@ async function limited(db, key, max, windowMs, add = 1) {
 async function cleanup(db) {
   const now = Date.now();
   await db.batch([
+    db.prepare('DELETE FROM studio_bmeta WHERE complete = 0 AND created < ?').bind(now - PARTIAL),
     db.prepare('DELETE FROM studio_blob WHERE mid IN (SELECT mid FROM studio_bmeta WHERE expires < ?)').bind(now),
     db.prepare('DELETE FROM studio_bmeta WHERE expires < ?').bind(now),
     db.prepare('DELETE FROM studio_proj WHERE expires < ?').bind(now),
     db.prepare('DELETE FROM studio_tel WHERE last < ?').bind(now - KEEP),
     db.prepare('DELETE FROM studio_rate WHERE t < ?').bind(now - 2 * DAY),
+    db.prepare('DELETE FROM studio_bmeta WHERE code NOT IN (SELECT code FROM studio_proj)'),
+    db.prepare('DELETE FROM studio_blob WHERE mid NOT IN (SELECT mid FROM studio_bmeta)'),
   ]);
 }
 
 /* ---------------- nube ---------------- */
-async function cloudCreate(req, db) {
+async function usage(db, code = '') {
+  const b = await db.prepare('SELECT COALESCE(SUM(size), 0) AS t, COALESCE(SUM(CASE WHEN code = ? THEN size ELSE 0 END), 0) AS p, COUNT(*) AS n FROM studio_bmeta').bind(code).first();
+  const j = await db.prepare('SELECT COALESCE(SUM(size), 0) AS t, COUNT(*) AS n FROM studio_proj').first();
+  return {total: b.t + j.t, project: b.p, files: b.n, projects: j.n};
+}
+
+async function cloudCreate(req, db, env) {
   if (!sameOrigin(req)) return json({error: 'forbidden'}, 403);
-  if (await limited(db, 'create:' + await sha(ipOf(req), 8), 30, DAY)) return json({error: 'rate_limited'}, 429);
   let body = {}; try { body = JSON.parse(await req.text() || '{}'); } catch {}
+  if (!(await tsOk(req, env, body.ts))) return json({error: 'captcha'}, 403);
+  if (await limited(db, 'create:' + await sha(ipOf(req), 8), 10, DAY)) return json({error: 'rate_limited'}, 429);
   for (let i = 0; i < 8; i++) {
     const code = newCode(); const now = Date.now();
     const r = await db.prepare('INSERT OR IGNORE INTO studio_proj (code, ver, name, data, size, created, updated, expires) VALUES (?, 0, ?, NULL, 0, ?, ?, ?)')
@@ -95,7 +133,7 @@ async function cloudCreate(req, db) {
   return json({error: 'server_error'}, 500);
 }
 
-async function cloudGet(req, db, code) {
+async function cloudGet(req, db, env, code) {
   // freno a quien prueba códigos al azar
   const ipk = 'look:' + await sha(ipOf(req), 8);
   const row = await db.prepare(new URL(req.url).searchParams.get('meta') ? 'SELECT ver, name, updated, expires, size FROM studio_proj WHERE code = ?' : 'SELECT ver, name, updated, expires, size, data FROM studio_proj WHERE code = ?').bind(code).first();
@@ -104,11 +142,19 @@ async function cloudGet(req, db, code) {
     return json({error: 'not_found'}, 404);
   }
   const out = {code, ver: row.ver, name: row.name, updated: row.updated, expires: row.expires, size: row.size};
-  if (row.data != null) out.project = JSON.parse(row.data);
+  if (row.data != null) {
+    out.project = JSON.parse(row.data);
+    // abrirlo cuenta como usarlo: se alarga la vida del proyecto y de sus archivos
+    const now = Date.now();
+    await db.batch([
+      db.prepare('UPDATE studio_proj SET expires = ? WHERE code = ?').bind(now + KEEP, code),
+      db.prepare('UPDATE studio_bmeta SET expires = ? WHERE code = ? AND complete = 1').bind(now + lim(env).blobKeep, code),
+    ]);
+  }
   return json(out);
 }
 
-async function cloudPut(req, db, code) {
+async function cloudPut(req, db, env, code) {
   if (!sameOrigin(req)) return json({error: 'forbidden'}, 403);
   const text = await req.text();
   if (text.length > MAX_JSON) return json({error: 'too_big'}, 413);
@@ -116,6 +162,7 @@ async function cloudPut(req, db, code) {
   if (!body.project || typeof body.project !== 'object') return json({error: 'bad_request'}, 400);
   const row = await db.prepare('SELECT ver, updated FROM studio_proj WHERE code = ?').bind(code).first();
   if (!row) return json({error: 'not_found'}, 404);
+  if (await limited(db, 'put:' + code, 400, 3600000)) return json({error: 'rate_limited'}, 429);
   if (!body.force && Number(body.base) !== row.ver) return json({error: 'conflict', ver: row.ver, updated: row.updated}, 409);
   const now = Date.now(); const ver = row.ver + 1;
   const data = JSON.stringify(body.project);
@@ -123,13 +170,18 @@ async function cloudPut(req, db, code) {
   const r = await db.prepare('UPDATE studio_proj SET ver = ?, name = ?, data = ?, size = ?, updated = ?, expires = ? WHERE code = ? AND ver = ?')
     .bind(ver, s(body.project.name, 80), data, data.length, now, now + KEEP, code, row.ver).run();
   if (!r.meta.changes) return json({error: 'conflict', ver: row.ver + 1}, 409);
-  if (mids.length) await db.prepare(`UPDATE studio_bmeta SET expires = ? WHERE mid IN (${mids.map(() => '?').join(',')})`).bind(now + KEEP, ...mids).run();
+  // solo los archivos de ESTE proyecto que ya terminaron de subirse
+  if (mids.length) await db.prepare(`UPDATE studio_bmeta SET expires = ? WHERE code = ? AND complete = 1 AND mid IN (${mids.map(() => '?').join(',')})`).bind(now + lim(env).blobKeep, code, ...mids).run();
   return json({ok: true, ver, updated: now});
 }
 
 async function cloudDelete(req, db, code) {
   if (!sameOrigin(req)) return json({error: 'forbidden'}, 403);
-  await db.prepare('DELETE FROM studio_proj WHERE code = ?').bind(code).run();
+  await db.batch([
+    db.prepare('DELETE FROM studio_blob WHERE mid IN (SELECT mid FROM studio_bmeta WHERE code = ?)').bind(code),
+    db.prepare('DELETE FROM studio_bmeta WHERE code = ?').bind(code),
+    db.prepare('DELETE FROM studio_proj WHERE code = ?').bind(code),
+  ]);
   return json({ok: true});
 }
 
@@ -144,32 +196,52 @@ async function blobPut(req, db, env, mid, n) {
   if (!sameOrigin(req)) return json({error: 'forbidden'}, 403);
   const code = (req.headers.get('X-Code') || '').toUpperCase();
   if (!CODE_RE.test(code)) return json({error: 'forbidden'}, 403);
-  const p = await db.prepare('SELECT code FROM studio_proj WHERE code = ?').bind(code).first();
+  const p = await db.prepare('SELECT code FROM studio_proj WHERE code = ? AND expires > ?').bind(code, Date.now()).first();
   if (!p) return json({error: 'not_found'}, 404);
+  const L = lim(env);
   const total = Number(req.headers.get('X-Size') || 0);
-  if (!(total > 0) || total > num(env.STUDIO_FILE_MB, 300) * 1048576) return json({error: 'too_big'}, 413);
-  if (!(n >= 0 && n < Math.ceil(total / PART))) return json({error: 'bad_request'}, 400);
-  const buf = await req.arrayBuffer();
-  const expect = n === Math.ceil(total / PART) - 1 ? total - n * PART : PART;
-  if (buf.byteLength !== expect) return json({error: 'bad_size', expect, got: buf.byteLength}, 400);
-  if (await limited(db, 'up:' + today(), num(env.STUDIO_DAILY_MB, 1500) * 1048576, DAY, buf.byteLength)) return json({error: 'daily_limit'}, 429);
+  if (!(total > 0) || !Number.isInteger(total)) return json({error: 'bad_request'}, 400);
+  const parts = Math.ceil(total / PART);
+  if (!(n >= 0 && n < parts)) return json({error: 'bad_request'}, 400);
+  const meta = await db.prepare('SELECT code, size, complete FROM studio_bmeta WHERE mid = ?').bind(mid).first();
   const now = Date.now();
-  await db.batch([
-    db.prepare('INSERT INTO studio_bmeta (mid, code, size, parts, mime, complete, created, expires) VALUES (?, ?, ?, ?, ?, 0, ?, ?) ON CONFLICT(mid) DO NOTHING')
-      .bind(mid, code, total, Math.ceil(total / PART), '', now, now + KEEP),
-    db.prepare('INSERT OR REPLACE INTO studio_blob (mid, part, data) VALUES (?, ?, ?)').bind(mid, n, buf),
-  ]);
+  if (meta) {
+    // solo el proyecto que empezó la subida puede seguirla, y sin cambiar el tamaño
+    if (meta.code !== code) return json({error: 'forbidden'}, 403);
+    if (meta.complete) return json({ok: true, already: true});
+    if (meta.size !== total) return json({error: 'bad_request'}, 400);
+  } else {
+    if (total > L.file) return json({error: 'too_big', max: L.file}, 413);
+    let u = await usage(db, code);
+    if (u.project + total > L.project) return json({error: 'project_full', max: L.project}, 413);
+    if (u.total + total > L.total) {
+      await cleanup(db); u = await usage(db, code);
+      if (u.total + total > L.total) return json({error: 'storage_full'}, 507);
+    }
+    // el cupo se cobra entero al empezar: así no se puede ir subiendo trozos sueltos sin límite
+    if (await limited(db, 'upip:' + today() + ':' + await sha(ipOf(req), 8), L.ipDay, DAY, total)) return json({error: 'ip_limit'}, 429);
+    if (await limited(db, 'up:' + today(), L.day, DAY, total)) return json({error: 'daily_limit'}, 429);
+    await db.prepare('INSERT INTO studio_bmeta (mid, code, size, parts, mime, complete, created, expires) VALUES (?, ?, ?, ?, ?, 0, ?, ?) ON CONFLICT(mid) DO NOTHING')
+      .bind(mid, code, total, parts, '', now, now + PARTIAL).run();
+  }
+  const buf = await req.arrayBuffer();
+  const expect = n === parts - 1 ? total - n * PART : PART;
+  if (buf.byteLength !== expect) return json({error: 'bad_size', expect, got: buf.byteLength}, 400);
+  await db.prepare('INSERT OR REPLACE INTO studio_blob (mid, part, data) VALUES (?, ?, ?)').bind(mid, n, buf).run();
   return json({ok: true});
 }
 
-async function blobDone(req, db, mid) {
+async function blobDone(req, db, env, mid) {
   if (!sameOrigin(req)) return json({error: 'forbidden'}, 403);
   let body; try { body = JSON.parse(await req.text()); } catch { return json({error: 'bad_request'}, 400); }
-  const m = await db.prepare('SELECT parts FROM studio_bmeta WHERE mid = ?').bind(mid).first();
+  const m = await db.prepare('SELECT parts, code, complete FROM studio_bmeta WHERE mid = ?').bind(mid).first();
   if (!m) return json({error: 'not_found'}, 404);
+  const code = (req.headers.get('X-Code') || body.code || '').toUpperCase();
+  if (code !== m.code) return json({error: 'forbidden'}, 403);
+  if (m.complete) return json({ok: true});
   const c = await db.prepare('SELECT COUNT(*) AS n FROM studio_blob WHERE mid = ?').bind(mid).first();
   if (c.n < m.parts) return json({error: 'incomplete', have: c.n, need: m.parts}, 400);
-  await db.prepare('UPDATE studio_bmeta SET complete = 1, mime = ? WHERE mid = ?').bind(s(body.mime, 80), mid).run();
+  await db.prepare('UPDATE studio_bmeta SET complete = 1, mime = ?, expires = ? WHERE mid = ?').bind(s(body.mime, 80), Date.now() + lim(env).blobKeep, mid).run();
   return json({ok: true});
 }
 
@@ -250,7 +322,8 @@ async function telGet(req, db, env) {
   }
   const since = Date.now() - num(new URL(req.url).searchParams.get('days'), 7) * DAY;
   const rows = await db.prepare('SELECT fp, count, first, last, data FROM studio_tel WHERE last > ? ORDER BY last DESC LIMIT 100').bind(since).all();
-  return json({errors: rows.results.map(r => ({fp: r.fp, count: r.count, first: new Date(r.first).toISOString(), last: new Date(r.last).toISOString(), ...JSON.parse(r.data)}))});
+  const L = lim(env); const u = await usage(db);
+  return json({storage: {usedMB: +(u.total / MB).toFixed(1), limitMB: L.total / MB, files: u.files, projects: u.projects}, errors: rows.results.map(r => ({fp: r.fp, count: r.count, first: new Date(r.first).toISOString(), last: new Date(r.last).toISOString(), ...JSON.parse(r.data)}))});
 }
 
 export async function onRequest(context) {
@@ -262,25 +335,26 @@ export async function onRequest(context) {
       if (path[1] === 'info' && m === 'GET') return ytInfo(req, env, context);
       return json({error: 'not_found'}, 404);
     }
-    const db = env.DB;
-    if (path[0] === 'health') return json({ok: true, db: !!db, ytKey: !!env.YT_API_KEY});
+    const db = env.STUDIO_DB || env.DB;
+    if (path[0] === 'health') return json({ok: true, db: !!db, own: !!env.STUDIO_DB, ytKey: !!env.YT_API_KEY});
+    if (path[0] === 'cfg') { const L = lim(env); return json({sitekey: tsCfg(env)?.sitekey || '', fileMB: L.file / MB, projectMB: L.project / MB, blobDays: L.blobKeep / DAY, keepDays: KEEP / DAY}, 200, {'Cache-Control': 'public, max-age=300'}); }
     if (!db) return json({error: 'not_configured'}, 503);
     await init(db);
     if (Math.random() < 0.02) context.waitUntil?.(cleanup(db).catch(() => {}));
     if (path[0] === 'telemetry') return m === 'POST' ? telPost(req, db, env) : m === 'GET' ? telGet(req, db, env) : json({error: 'not_found'}, 404);
     if (path[0] === 'cloud') {
-      if (path.length === 1 && m === 'POST') return cloudCreate(req, db);
+      if (path.length === 1 && m === 'POST') return cloudCreate(req, db, env);
       const code = (path[1] || '').toUpperCase();
       if (!CODE_RE.test(code)) return json({error: 'not_found'}, 404);
-      if (m === 'GET') return cloudGet(req, db, code);
-      if (m === 'PUT') return cloudPut(req, db, code);
+      if (m === 'GET') return cloudGet(req, db, env, code);
+      if (m === 'PUT') return cloudPut(req, db, env, code);
       if (m === 'DELETE') return cloudDelete(req, db, code);
     }
     if (path[0] === 'blob') {
       const mid = path[1] || '';
       if (!MID_RE.test(mid)) return json({error: 'bad_request'}, 400);
       if (path.length === 2 && m === 'GET') return blobInfo(db, mid);
-      if (path[2] === 'done' && m === 'POST') return blobDone(req, db, mid);
+      if (path[2] === 'done' && m === 'POST') return blobDone(req, db, env, mid);
       if (/^\d+$/.test(path[2] || '')) {
         const n = Number(path[2]);
         if (m === 'PUT') return blobPut(req, db, env, mid, n);

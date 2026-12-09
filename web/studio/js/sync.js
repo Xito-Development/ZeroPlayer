@@ -34,10 +34,10 @@ export class Sync {
   changed() { if (!this.linked) return; this.dirty = true; this.set(navigator.onLine ? 'dirty' : 'offline'); this.pushSoon(4000); }
   pushSoon(ms) { clearTimeout(this.pushT); this.pushT = setTimeout(() => this.push(), ms); }
 
-  async enable() {
+  async enable(ts = '') {
     const p = this.p; if (!p) return;
     this.set('uploading', 0);
-    const r = await cloud.cloudCreate(p.name);
+    const r = await cloud.cloudCreate(p.name, ts);
     p.cloud = {code: r.code, ver: 0, up: {}};
     await this.app.save();
     this.dirty = true; await this.push();
@@ -60,14 +60,31 @@ export class Sync {
     this.busy = true;
     try {
       const up = p.cloud.up ||= {};
-      const todo = Object.values(p.media).filter(m => m.type !== 'youtube' && !up[m.id]);
+      const skip = p.cloud.skip ||= {};
+      const cfg = await cloud.cloudCfg();
+      const now = Date.now();
+      // Los que no cupieron se reintentan cada 6 h (salvo los que son demasiado grandes, que no van a caber nunca)
+      const todo = Object.values(p.media).filter(m => m.type !== 'youtube' && !up[m.id] &&
+        !(skip[m.id] && (skip[m.id].c === 'too_big' || now - skip[m.id].at < 6 * 3600000)));
+      for (const k of Object.keys(skip)) if (!p.media[k]) delete skip[k];
       const total = todo.reduce((a, m) => a + (m.size || 0), 0) || 1; let done = 0;
+      const left = [];
       for (const m of todo) {
         const blob = await store.getBlob(m.id); if (!blob) continue;
+        if (blob.size > cfg.fileMB * 1048576) { skip[m.id] = {c: 'too_big', at: now}; left.push(m); continue; }
         this.set('uploading', done / total);
-        await cloud.uploadMedia(p.cloud.code, m.id, blob, {onProgress: u => this.set('uploading', (done + u * blob.size) / total)});
-        done += blob.size; up[m.id] = true;
+        try {
+          await cloud.uploadMedia(p.cloud.code, m.id, blob, {onProgress: u => this.set('uploading', (done + u * blob.size) / total)});
+          up[m.id] = true; delete skip[m.id];
+        } catch (e) {
+          if (!cloud.QUOTA.has(e.code)) throw e;
+          // no cabe: se queda solo en este dispositivo y el resto del proyecto se sincroniza igual
+          skip[m.id] = {c: e.code, at: now}; left.push(m);
+          if (e.code === 'storage_full' || e.code === 'ip_limit' || e.code === 'daily_limit') { for (const r of todo) if (!up[r.id] && !skip[r.id]) { skip[r.id] = {c: e.code, at: now}; left.push(r); } break; }
+        }
+        done += blob.size;
       }
+      if (left.length) this.quotaNotice(left, skip);
       this.set('uploading', 1);
       const r = await cloud.cloudPut(p.cloud.code, p.cloud.ver, p, force);
       if (this.p !== p) return;
@@ -109,13 +126,27 @@ export class Sync {
       await fetchMissing(remote, u => this.set('downloading', u));
       if (this.p !== p) return;
       remote.id = p.id; remote.created = p.created;
-      remote.cloud = {code: p.cloud.code, ver: r.ver, at: r.updated, up: Object.fromEntries(Object.keys(remote.media).map(k => [k, true]))};
+      remote.cloud = {code: p.cloud.code, ver: r.ver, at: r.updated, up: Object.fromEntries(Object.keys(remote.media).map(k => [k, true])), skip: p.cloud.skip || {}};
       this.dirty = false;
       await this.app.replaceProject(remote);
       this.set('synced');
       toast(t('Actualizado con los cambios de otro dispositivo'), 'ok');
     } catch (e) { reportError(e, 'sync.pull'); this.set('error'); toast(t('No se pudieron traer los cambios') + ': ' + e.message, 'error', 6000); }
     finally { this.busy = false; }
+  }
+
+  /** Aviso (una vez por sesión y motivo) de los archivos que no se han podido subir */
+  quotaNotice(list, skip) {
+    this._noticed ||= new Set();
+    const why = skip[list[0].id]?.c || 'too_big';
+    if (this._noticed.has(why)) return; this._noticed.add(why);
+    const names = list.slice(0, 3).map(m => '«' + m.name + '»').join(', ') + (list.length > 3 ? ' +' + (list.length - 3) : '');
+    const reason = {
+      too_big: t('son demasiado grandes para la nube'), project_full: t('el proyecto ya ocupa todo su espacio en la nube'),
+      storage_full: t('la nube está llena ahora mismo (se reintentará más tarde)'), ip_limit: t('has llegado a tu límite de subida de hoy (se reintentará más tarde)'),
+      daily_limit: t('se ha llegado al límite de subida de hoy (se reintentará más tarde)'),
+    }[why] || '';
+    toast(t('No se han subido {n}: {r}. El resto del proyecto sí se sincroniza; en otro dispositivo tendrás que añadirlos a mano o usar el archivo .zpstudio.', {n: names, r: reason}), 'warn', 12000);
   }
 
   conflict(remote) {
@@ -137,12 +168,21 @@ export async function fetchMissing(project, onProgress = () => {}) {
   const need = [];
   for (const m of Object.values(project.media)) if (m.type !== 'youtube' && !(await store.getBlob(m.id))) need.push(m);
   const total = need.reduce((a, m) => a + (m.size || 0), 0) || 1; let done = 0;
+  let missing = 0;
   for (const m of need) {
-    const blob = await cloud.downloadMedia(m.id, {onProgress: u => onProgress((done + u * (m.size || 0)) / total)});
-    await media.adopt(m, blob); done += m.size || 0;
+    try {
+      const blob = await cloud.downloadMedia(m.id, {onProgress: u => onProgress((done + u * (m.size || 0)) / total)});
+      await media.adopt(m, blob);
+    } catch (e) {
+      // no está en la nube (no cupo, caducó o aún se está subiendo): el clip queda como «falta el archivo»
+      if (e.status === 404 || e.code === 'not_found' || e.code === 'incomplete') missing++;
+      else throw e;
+    }
+    done += m.size || 0;
   }
   onProgress(1);
-  return need.length;
+  if (missing) toast(t('{n} archivos del proyecto no están en la nube (no cupieron o caducaron). Añádelos en este dispositivo con «Sustituir por archivo».', {n: missing}), 'warn', 10000);
+  return need.length - missing;
 }
 
 export const STATUS_TEXT = () => ({off: t('Sin sincronizar'), synced: t('Sincronizado'), dirty: t('Cambios por subir'), uploading: t('Subiendo…'), downloading: t('Descargando…'), offline: t('Sin conexión: se subirá al volver'), conflict: t('Conflicto de cambios'), error: t('Error al sincronizar')});

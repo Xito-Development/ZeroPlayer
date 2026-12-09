@@ -21,7 +21,7 @@ export async function show(app) {
   const head = el('header.home-head', {},
     el('a.home-logo', {href: './', 'aria-label': 'ZeroPlayer Studio'},
       el('span.wordmark', {}, el('img', {src: 'img/zp-logo.svg', alt: '', width: 40, height: 40}), 'ZeroPlayer ', el('b', {}, 'Studio')),
-      el('span.byline', {}, 'by ', el('img', {src: `img/firework-${theme}.svg`, alt: 'firework Innovations', width: 80, height: 32}))),
+      el('span.byline', {}, 'by ', el('img', {src: `img/studios-h-${theme}.svg`, alt: 'firework Studios by firework Innovations', width: 200, height: 28}))),
     el('div.row', {},
       iconBtn('gear', t('Ajustes'), () => dialogs.settings(app)),
       el('a.btn.ghost.small.hide-s', {href: '/', title: 'ZeroPlayer'}, 'ZeroPlayer ↗')));
@@ -43,7 +43,7 @@ export async function show(app) {
   root.append(head, el('main.home-main', {}, hero,
     el('h2.h-sec', {}, t('Nuevo proyecto')), tpl, actions,
     el('h2.h-sec', {}, t('Mis proyectos'), el('span.hint', {}, ' · ' + t('guardados en este dispositivo'))), listBox, usage),
-    el('footer.home-foot', {}, el('span', {}, 'ZeroPlayer Studio v' + P.APP_VERSION + ' · '), el('a', {href: '/'}, 'ZeroPlayer'), el('span', {}, ' · by '), el('a', {href: 'https://firework-innovations.pages.dev/', target: '_blank', rel: 'noopener'}, 'firework Innovations')));
+    el('footer.home-foot', {}, el('span', {}, 'ZeroPlayer Studio v' + P.APP_VERSION + ' · '), el('a', {href: '/'}, 'ZeroPlayer'), el('span', {}, ' · by '), el('a', {href: 'https://firework-innovations.pages.dev/', target: '_blank', rel: 'noopener'}, 'firework Studios by firework Innovations')));
   await renderList(app, listBox);
   store.usage().then(u => { if (u.used) usage.textContent = t('Espacio usado: {u}', {u: fmtBytes(u.used)}) + (u.quota ? ' / ' + fmtBytes(u.quota) : ''); });
   // soltar un .zpstudio en el inicio
