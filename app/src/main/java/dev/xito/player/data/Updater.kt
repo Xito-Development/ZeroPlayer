@@ -34,8 +34,19 @@ object Updater {
     }
 
     val state = MutableStateFlow<State>(State.Idle)
-    val repo: String get() = BuildConfig.UPDATE_REPO
+    /**
+     * Repositorio (usuario/nombre). Si la organización o el repositorio cambian de nombre, se guarda el nombre actual
+     * que devuelve GitHub al preguntar por el ID ([BuildConfig.UPDATE_REPO_ID], que nunca cambia).
+     */
+    val repo: String get() = Prefs.getString("updateRepoLive")?.takeIf { it.contains('/') } ?: BuildConfig.UPDATE_REPO
     val configured: Boolean get() = repo.contains('/')
+
+    /** Saca "usuario/nombre" de un enlace tipo https://github.com/usuario/nombre/releases/tag/v1.2.3 y lo recuerda. */
+    private fun rememberRepo(htmlUrl: String) {
+        val m = Regex("^https://github\\.com/([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)/releases/").find(htmlUrl) ?: return
+        val name = m.groupValues[1]
+        if (name != repo) Prefs.putString("updateRepoLive", name)
+    }
 
     /** "v1.2.10" → [1, 2, 10]. */
     private fun parts(v: String) = v.removePrefix("v").split('.', '-', '+').map { p -> p.takeWhile { it.isDigit() }.toIntOrNull() ?: 0 }
@@ -65,12 +76,29 @@ object Updater {
     /** Las APK de esta app (móvil o TV), sin mezclar unas con otras. */
     private fun mine(name: String) = name.endsWith(".apk") && name.startsWith("ZeroPlayer-TV-") == BuildConfig.IS_TV
 
-    /** Busca la última versión con la API de GitHub (trae notas y huella). */
+    /**
+     * Busca la última versión con la API de GitHub (trae notas y huella). Primero por el ID del repositorio, que no
+     * cambia aunque se renombre la organización; si no, por el nombre (GitHub redirige los nombres viejos).
+     */
     private fun viaApi(): State {
-        val c = GitHubFiles.open("https://api.github.com/repos/$repo/releases/latest", accept = "application/vnd.github+json")
+        val urls = buildList {
+            if (BuildConfig.UPDATE_REPO_ID > 0) add("https://api.github.com/repositories/${BuildConfig.UPDATE_REPO_ID}/releases/latest")
+            add("https://api.github.com/repos/$repo/releases/latest")
+        }
+        var last: Exception = java.io.IOException("api")
+        for (u in urls) {
+            try { return viaApi(u) } catch (e: SecurityException) { throw e } catch (e: Exception) { last = e }
+        }
+        throw last
+    }
+
+    private fun viaApi(url: String): State {
+        val c = GitHubFiles.open(url, accept = "application/vnd.github+json")
         try {
             if (c.responseCode != 200) throw java.io.IOException("api ${c.responseCode}")
             val json = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
+            // Solo la respuesta por ID dice con seguridad cuál es el repositorio de verdad (un nombre viejo lo podría reclamar otro).
+            if ("/repositories/" in url) rememberRepo(json.optString("html_url"))
             val tag = json.getString("tag_name")
             if (!newer(tag, BuildConfig.VERSION_NAME)) return State.UpToDate
             val assets = json.getJSONArray("assets")

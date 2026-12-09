@@ -32,11 +32,33 @@ object Updater {
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
     private var job: kotlinx.coroutines.Job? = null
 
+    /**
+     * Nombre actual del repositorio (usuario/nombre). Si la organización o el repositorio se renombran, se toma el nombre
+     * nuevo de la respuesta de GitHub al preguntar por el ID ([AppInfo.repoId], que nunca cambia).
+     */
+    @Volatile private var liveRepo: String? = null
+    private val repo: String get() = liveRepo ?: AppInfo.repo
+
+    /** Primero por el ID del repositorio (no cambia con un renombre); si no, por el nombre (GitHub redirige los viejos). */
     private fun viaApi(): Status {
-        val c = GitHub.open("https://api.github.com/repos/${AppInfo.repo}/releases/latest", accept = "application/vnd.github+json")
+        val urls = buildList {
+            if (AppInfo.repoId > 0) add("https://api.github.com/repositories/${AppInfo.repoId}/releases/latest")
+            add("https://api.github.com/repos/${AppInfo.repo}/releases/latest")
+        }
+        var last: Throwable = IllegalStateException("api")
+        for (u in urls) {
+            try { return viaApi(u) } catch (e: SecurityException) { throw e } catch (e: Exception) { last = e }
+        }
+        throw last
+    }
+
+    private fun viaApi(url: String): Status {
+        val c = GitHub.open(url, accept = "application/vnd.github+json")
         try {
             if (c.responseCode != 200) error("api ${c.responseCode}")
             val j = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
+            // Solo la respuesta por ID dice con seguridad cuál es el repositorio de verdad (un nombre viejo lo podría reclamar otro).
+            if ("/repositories/" in url) Regex("^https://github\\.com/([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)/releases/").find(j.optString("html_url"))?.let { liveRepo = it.groupValues[1] }
             val tag = j.getString("tag_name").removePrefix("v")
             val assets = j.getJSONArray("assets")
             val exe = (0 until assets.length()).map { assets.getJSONObject(it) }.firstOrNull { it.getString("name").endsWith(".exe", true) } ?: return Status.UpToDate
@@ -47,16 +69,16 @@ object Updater {
 
     /** Sin la API (si GitHub dice "demasiadas consultas"): etiqueta por redirección y novedades de changelog.json. */
     private fun viaWeb(): Status {
-        val tag = GitHub.latestTag(AppInfo.repo) ?: error("tag")
+        val tag = GitHub.latestTag(repo) ?: error("tag")
         val v = tag.removePrefix("v")
         if (!newer(v, AppInfo.version)) return Status.UpToDate
-        val base = "https://github.com/${AppInfo.repo}/releases/download/$tag"
+        val base = "https://github.com/$repo/releases/download/$tag"
         val sums = runCatching { GitHub.readText("$base/SHA256SUMS-windows.txt") }.getOrNull()
         // Versiones solo para el móvil o la tele: no traen el instalador de Windows, así que no hay nada nuevo aquí.
         if (sums == null && runCatching { GitHub.readText("$base/SHA256SUMS.txt") }.isSuccess) return Status.UpToDate
         val sha = runCatching { GitHub.sumFor(sums ?: "", "ZeroPlayer-Setup.exe") }.getOrNull()
         val notes = runCatching {
-            val arr = org.json.JSONArray(GitHub.readText("https://raw.githubusercontent.com/${AppInfo.repo}/main/changelog.json"))
+            val arr = org.json.JSONArray(GitHub.readText("https://raw.githubusercontent.com/$repo/main/changelog.json"))
             val e = (0 until arr.length()).map { arr.getJSONObject(it) }.firstOrNull { it.optString("version") == v } ?: arr.getJSONObject(0)
             val items = e.getJSONArray("items").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
             val ti = e.getJSONObject("title")
@@ -78,7 +100,7 @@ object Updater {
     /** La descarga va aparte: no se corta aunque se cierre la tarjeta. */
     fun startDownload() { synchronized(this) { if (job?.isActive == true) return; job = scope.launch { download() } } }
 
-    fun webUrl() = "https://github.com/${AppInfo.repo}/releases/latest"
+    fun webUrl() = "https://github.com/$repo/releases/latest"
 
     suspend fun download() = withContext(Dispatchers.IO) {
         val a = status.value as? Status.Available ?: return@withContext

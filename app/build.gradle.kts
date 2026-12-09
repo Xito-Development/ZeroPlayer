@@ -12,6 +12,11 @@ val appVersion: String = Properties().apply { rootProject.file("version.properti
 val appVersionCode: Int = appVersion.split('.').map { it.filter(Char::isDigit).toIntOrNull() ?: 0 }.let { (it.getOrElse(0) { 0 } * 10000) + (it.getOrElse(1) { 0 } * 100) + it.getOrElse(2) { 0 } }
 // Repositorio público (usuario/nombre) del que la app descarga las actualizaciones.
 val updateRepo: String = System.getenv("UPDATE_REPO") ?: (project.findProperty("zero.updateRepo") as String? ?: "")
+// Número (ID) de ese repositorio en GitHub. No cambia nunca, aunque se renombre la organización o el repositorio:
+// la app lo usa primero para buscar actualizaciones. Por defecto, el de ZeroPlayer oficial (solo si hay UPDATE_REPO).
+// Si compilas tu propia copia con tu repositorio, pon UPDATE_REPO_ID con el tuyo (o 0 para no usarlo).
+val updateRepoId: String = (System.getenv("UPDATE_REPO_ID") ?: (project.findProperty("zero.updateRepoId") as String?)
+    ?: (if (updateRepo.isNotBlank()) "1457567773" else "0")).filter(Char::isDigit).ifEmpty { "0" }
 
 android {
     namespace = "dev.xito.player"
@@ -24,6 +29,7 @@ android {
         versionCode = appVersionCode
         versionName = appVersion
         buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
+        buildConfigField("long", "UPDATE_REPO_ID", "${updateRepoId}L")
 
     }
 

@@ -21,6 +21,8 @@ object AppInfo {
     private val props = Properties().apply { runCatching { AppInfo::class.java.getResourceAsStream("/zeroplayer.properties")?.use { load(it) } } }
     val version: String = props.getProperty("version", "1.1.0")
     val repo: String = props.getProperty("repo", "")
+    /** ID del repositorio en GitHub: no cambia aunque se renombre la organización (0 = sin ID). */
+    val repoId: Long = props.getProperty("repoId", "0").toLongOrNull() ?: 0
 }
 
 /** Ajustes guardados en el registro de Windows (o en ~/.java en otros sistemas). */

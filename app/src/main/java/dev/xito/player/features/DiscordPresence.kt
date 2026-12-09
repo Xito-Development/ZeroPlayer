@@ -91,11 +91,11 @@ object DiscordPresence {
         t
     }.getOrNull()?.takeIf { it.length > 20 }?.also { tokenCache = it }
 
-    /** Web de ZeroPlayer (para el logo y el botón). */
-    val site: String get() {
-        val repo = BuildConfig.UPDATE_REPO.ifBlank { "Xito-Development/ZeroPlayer" }
-        return "https://${repo.substringBefore('/').lowercase()}.github.io/${repo.substringAfter('/')}/"
-    }
+    /**
+     * Web de ZeroPlayer (para el logo y el botón). Va en Cloudflare Pages: su dirección no depende del nombre de la
+     * organización de GitHub (la de github.io cambiaba al renombrarla y ya no se publica).
+     */
+    val site: String get() = "https://zeroplayer.pages.dev/"
     private val logoUrl get() = site + "assets/discord/logo.png"
 
     fun config(): Config {

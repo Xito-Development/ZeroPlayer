@@ -43,16 +43,25 @@ object GitHubFiles {
         throw IOException("too many redirects")
     }
 
-    /** Etiqueta de la última versión publicada (p. ej. "v1.2.1" o "2026.10.26"), mirando adónde redirige /releases/latest. */
+    /**
+     * Etiqueta de la última versión publicada (p. ej. "v1.2.1" o "2026.10.26"), mirando adónde redirige /releases/latest.
+     * Si el repositorio o la organización cambiaron de nombre, GitHub redirige antes al nombre nuevo: se sigue (máx. 5).
+     */
     fun latestTag(repo: String): String? {
-        val c = URL("https://github.com/$repo/releases/latest").openConnection() as HttpURLConnection
-        c.instanceFollowRedirects = false
-        c.connectTimeout = 10_000; c.readTimeout = 15_000
-        c.setRequestProperty("User-Agent", UA)
-        return try {
-            val loc = c.getHeaderField("Location").orEmpty()
-            loc.substringAfter("/releases/tag/", "").substringBefore('?').takeIf { it.isNotBlank() }?.let { java.net.URLDecoder.decode(it, "UTF-8") }
-        } finally { c.disconnect() }
+        var current = "https://github.com/$repo/releases/latest"
+        repeat(5) {
+            if (!trusted(current)) return null
+            val c = URL(current).openConnection() as HttpURLConnection
+            c.instanceFollowRedirects = false
+            c.connectTimeout = 10_000; c.readTimeout = 15_000
+            c.setRequestProperty("User-Agent", UA)
+            val loc = try { c.getHeaderField("Location").orEmpty() } finally { c.disconnect() }
+            if (loc.isBlank()) return null
+            val tag = loc.substringAfter("/releases/tag/", "").substringBefore('?')
+            if (tag.isNotBlank()) return java.net.URLDecoder.decode(tag, "UTF-8")
+            current = URL(URL(current), loc).toString()
+        }
+        return null
     }
 
     fun readText(url: String, max: Int = 2_000_000): String {

@@ -11,6 +11,8 @@ plugins {
 // Misma versión que la app de Android (version.properties).
 val appVersion = System.getenv("VERSION") ?: Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }.getProperty("version").trim()
 val updateRepo = System.getenv("UPDATE_REPO") ?: ""
+// ID del repositorio en GitHub (no cambia aunque se renombre la organización). Ver app/build.gradle.kts.
+val updateRepoId = (System.getenv("UPDATE_REPO_ID") ?: (if (updateRepo.isNotBlank()) "1457567773" else "0")).filter(Char::isDigit).ifEmpty { "0" }
 
 kotlin { jvmToolchain(21) }
 
@@ -36,9 +38,9 @@ dependencies {
 val genRes = layout.buildDirectory.dir("generated/res")
 val writeInfo by tasks.registering {
     val out = genRes
-    inputs.property("v", appVersion); inputs.property("r", updateRepo)
+    inputs.property("v", appVersion); inputs.property("r", updateRepo); inputs.property("id", updateRepoId)
     outputs.dir(out)
-    doLast { out.get().file("zeroplayer.properties").asFile.apply { parentFile.mkdirs() }.writeText("version=$appVersion\nrepo=$updateRepo\n") }
+    doLast { out.get().file("zeroplayer.properties").asFile.apply { parentFile.mkdirs() }.writeText("version=$appVersion\nrepo=$updateRepo\nrepoId=$updateRepoId\n") }
 }
 sourceSets.main { resources.srcDir(writeInfo) }
 

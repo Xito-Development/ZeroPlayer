@@ -1,5 +1,27 @@
 [
  {
+  "version": "2.28.1",
+  "date": "2026-12-09",
+  "title": {
+   "es": "Actualizaciones más seguras de encontrar y estado de Discord arreglado",
+   "en": "More reliable update checks and a fixed Discord status"
+  },
+  "items": [
+   {
+    "es": "Las actualizaciones se buscan por el número del repositorio de GitHub, que no cambia nunca: siguen llegando aunque cambie el nombre del proyecto en GitHub.",
+    "en": "Updates are looked up by the GitHub repository number, which never changes: they keep arriving even if the project is renamed on GitHub."
+   },
+   {
+    "es": "Si GitHub cambia la dirección de las descargas, el buscador de versiones la sigue en vez de fallar.",
+    "en": "If GitHub moves the download address, the update checker follows it instead of failing."
+   },
+   {
+    "es": "Estado de Discord: el logo y el botón «Ir a ZeroPlayer» vuelven a funcionar (ahora apuntan a zeroplayer.pages.dev).",
+    "en": "Discord status: the logo and the “Go to ZeroPlayer” button work again (they now point to zeroplayer.pages.dev)."
+   }
+  ]
+ },
+ {
   "version": "2.28.0",
   "date": "2026-12-08",
   "title": {
