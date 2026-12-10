@@ -243,11 +243,15 @@ function cloudDlg(app) {
       el('div.code-big', {}, share.prettyCode(code)),
       el('div.row.wrap.center', {},
         el('button.btn.ghost.small', {type: 'button', onclick: () => copy(share.prettyCode(code))}, t('Copiar código')),
-        el('button.btn.ghost.small', {type: 'button', onclick: () => copy(link)}, t('Copiar enlace')),
-        el('button.btn.ghost.small', {type: 'button', onclick: () => copy(share.shareLink(code, true))}, t('Enlace para ver el montaje')),
+        el('button.btn.ghost.small', {type: 'button', title: t('Quien lo abra edita el mismo proyecto que tú'), onclick: () => copy(link)}, t('Enlace para editar juntos')),
+        el('button.btn.ghost.small', {type: 'button', title: t('Se abre a pantalla completa para verlo'), onclick: () => copy(share.shareLink(code, 'v'))}, t('Enlace para ver')),
+        el('button.btn.ghost.small', {type: 'button', title: t('Quien lo abra se guarda su propia copia; sus cambios no te llegan'), onclick: () => copy(share.shareLink(code, 'k'))}, t('Enlace para hacerse una copia')),
         navigator.share ? el('button.btn.ghost.small', {type: 'button', onclick: () => navigator.share({title: 'ZeroPlayer Studio', text: t('Abre mi proyecto «{n}» en ZeroPlayer Studio con el código {c}', {n: p.name, c: share.prettyCode(code)}), url: link}).catch(() => {})}, t('Enviar…')) : null),
       el('div.qr', {html: await share.qrSvg(link)}),
+      el('div.link-show', {}, el('code', {}, link.replace(/^https?:\/\//, ''))),
       el('div.kv', {}, el('span', {}, t('Estado')), el('b', {}, st)),
+      p.lastBy ? el('div.kv', {}, el('span', {}, t('Último cambio')), el('b', {}, p.lastBy === share.deviceName(app) ? t('este dispositivo') : p.lastBy)) : null,
+      el('label.ctl', {}, el('div.ctl-top', {}, el('span', {}, t('Nombre de este dispositivo'))), (() => { const i = el('input.input', {value: share.deviceName(app), maxlength: 40, onchange: () => { app.prefs.device = i.value.trim().slice(0, 40); app.savePrefs(); }}); return i; })()),
       (() => { const sk = Object.keys(p.cloud.skip || {}).map(id => p.media[id]).filter(Boolean); return sk.length ? el('p.hint.storage-warn', {}, t('Solo en este dispositivo (no cupieron en la nube): {n}', {n: sk.slice(0, 4).map(m => '«' + m.name + '»').join(', ') + (sk.length > 4 ? ' +' + (sk.length - 4) : '')})) : null; })(),
       p.cloud.at ? el('div.kv', {}, el('span', {}, t('Última sincronización')), el('b', {}, new Date(p.cloud.at).toLocaleString())) : null,
       prog.node,
@@ -261,9 +265,16 @@ function cloudDlg(app) {
 }
 
 /** Abrir un proyecto con un código (también desde el enlace /studio/#c=CODIGO o #v=CODIGO para verlo) */
-export function openCode(app, preset = '', view = false) {
+export function openCode(app, preset = '', mode = 'edit') {
+  if (mode === true) mode = 'view'; else if (!mode) mode = 'edit';
+  const view = mode === 'view';
   const inp = el('input.input.code-in', {value: share.prettyCode(preset) || '', placeholder: 'ABC-234', maxlength: 7, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', inputmode: 'text'});
-  inp.addEventListener('input', () => { const n = share.normCode(inp.value).slice(0, 6); inp.value = n.length > 3 ? n.slice(0, 3) + '-' + n.slice(3) : n; });
+  inp.addEventListener('input', () => {
+    // también vale pegar el enlace entero (…/s/ABC234, …#c=ABC234)
+    const lk = inp.value.match(/(?:\/[svk]\/|[#?&][cvk]=)([A-Za-z0-9]{3}-?[A-Za-z0-9]{3})/);
+    const n = share.normCode(lk ? lk[1] : inp.value).slice(0, 6); inp.value = n.length > 3 ? n.slice(0, 3) + '-' + n.slice(3) : n;
+  });
+  inp.removeAttribute('maxlength');
   const prog = progressBox(); prog.node.hidden = true;
   let busy = false;
   const go = async () => {
@@ -277,8 +288,9 @@ export function openCode(app, preset = '', view = false) {
       const {fetchMissing} = await import('./sync.js');
       await fetchMissing(P.normalize(r.project), u => prog.set(u, t('Descargando… {p}%', {p: Math.round(u * 100)})));
       prog.set(1, t('Guardando en este dispositivo…'));
-      const rec = await adoptProject(r.project, new Map(), {code, ver: r.ver, at: r.updated});
-      m.close(); toast(t('Proyecto «{n}» abierto', {n: rec.name}), 'ok');
+      const rec = await adoptProject(r.project, new Map(), mode === 'copy' ? null : {code, ver: r.ver, at: r.updated, view});
+      m.close();
+      toast(mode === 'copy' ? t('Copia de «{n}» guardada en este dispositivo (no se sincroniza con el original)', {n: rec.name}) : t('Proyecto «{n}» abierto', {n: rec.name}), 'ok', 3500);
       await app.openProject({data: rec});
       if (view) app.present(true);
     } catch (e) { prog.set(0, e.message); if (e.status !== 404) reportError(e, 'openCode'); }
@@ -286,7 +298,7 @@ export function openCode(app, preset = '', view = false) {
     return false;
   };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-  const m = modal({title: view ? t('Ver montaje') : t('Abrir con código'), body: el('div', {}, el('p', {}, t('Escribe el código del proyecto (lo da el botón «Nube» en el otro dispositivo).')), inp, prog.node),
+  const m = modal({title: view ? t('Ver montaje') : mode === 'copy' ? t('Hacer una copia') : t('Abrir con código'), body: el('div', {}, el('p', {}, t('Escribe el código del proyecto (lo da el botón «Nube» en el otro dispositivo).')), inp, prog.node),
     actions: [{label: t('Cancelar')}, {label: t('Abrir'), primary: true, onClick: go}]});
   if (preset) setTimeout(go, 200);
 }
@@ -296,9 +308,12 @@ export async function adoptProject(project, files, cloudInfo = null) {
   const p = P.normalize(project);
   if (cloudInfo) {
     const all = await store.listProjects();
-    for (const r of all) { const full = await store.getProject(r.id); if (full?.data?.cloud?.code === cloudInfo.code) { p.id = r.id; break; } }
+    let had = null;
+    for (const r of all) { const full = await store.getProject(r.id); if (full?.data?.cloud?.code === cloudInfo.code) { p.id = r.id; had = full.data.cloud; break; } }
     if (!all.some(r => r.id === p.id) && (await store.getProject(p.id))) p.id = uid('p');
     p.cloud = {code: cloudInfo.code, ver: cloudInfo.ver, at: cloudInfo.at, up: Object.fromEntries(Object.keys(p.media).map(k => [k, true]))};
+    // «solo ver» no sube cambios; si en este dispositivo ya se editaba, se queda editable
+    if (cloudInfo.view && !(had && !had.view)) p.cloud.view = true;
   } else {
     const exists = await store.getProject(p.id);
     if (exists) { p.id = uid('p'); p.name = p.name + ' (' + t('copia') + ')'; }
@@ -376,8 +391,9 @@ export function cutTransition(app, a, b) {
 /* ================= modo presentación ================= */
 export function presentBar(app) {
   return el('div.present-bar', {},
+    el('b.present-title', {}, app.project?.name || ''),
     el('button.btn.primary', {type: 'button', onclick: () => app.toggle(), html: ICONS.play + '<span>' + t('Reproducir') + '</span>'}),
-    el('button.btn.ghost', {type: 'button', onclick: () => app.present(false), html: ICONS.gear + '<span>' + t('Editar') + '</span>'}));
+    el('button.btn.ghost', {type: 'button', onclick: () => { app.present(false); if (app.project?.cloud?.view) { delete app.project.cloud.view; app.save(); app.sync.attach(); toast(t('Ahora editas este proyecto: tus cambios se sincronizan con los demás'), 'info', 3500); } }, html: ICONS.gear + '<span>' + t('Editar') + '</span>'}));
 }
 
 /* ================= grabar voz ================= */

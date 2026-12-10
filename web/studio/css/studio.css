@@ -462,3 +462,9 @@ body.big-preview .side, body.big-preview .inspector { display: none !important; 
 .auto-trans.on .row { display: flex; }
 .auto-trans .row select { flex: 1; min-width: 0; }
 .yt-row[draggable="true"] { cursor: grab; }
+.yt-hist { margin: 4px 0 10px; } .yt-hist small { color: var(--muted); }
+.yt-hist .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.link-btn { background: none; border: 0; color: #5df2b0; font-size: 12px; cursor: pointer; padding: 2px 4px; }
+.yt-sub { display: block; color: var(--muted); margin: 6px 0 4px; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.link-show { text-align: center; margin: 4px 0 10px; } .link-show code { font: 600 13px/1.4 ui-monospace, monospace; color: #5df2b0; background: rgba(93,242,176,.08); padding: 4px 10px; border-radius: 8px; user-select: all; }
+.present-title { color: #fff; font-weight: 700; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; margin-right: 6px; text-shadow: 0 1px 4px rgba(0,0,0,.6); }

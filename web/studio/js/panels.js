@@ -196,6 +196,8 @@ function sideYouTube(app) {
     text = (text ?? q.value).trim(); if (!text) return;
     if (yt.isLink(text)) { q.value = ''; app._ytQ = ''; await app.addYouTube(yt.parseLinks(text)); if (isMobile()) closeSheets(); return; }
     app._ytQ = text; q.value = text; sugg.innerHTML = '';
+    // historial de búsquedas (las 10 últimas)
+    const h = (app.prefs.ytHist || []).filter(x => x.toLowerCase() !== text.toLowerCase()); h.unshift(text); app.prefs.ytHist = h.slice(0, 10); app.savePrefs();
     results.innerHTML = ''; results.append(el('div.yt-loading', {}, el('i.spin'), t('Buscando…')));
     try { app._ytRes = await yt.search(text); tel.crumb('buscar youtube'); }
     catch (e) { app._ytRes = null; results.innerHTML = ''; results.append(el('p.warn', {}, e.message)); return; }
@@ -254,6 +256,12 @@ function sideYouTube(app) {
     results.innerHTML = '';
     const r = app._ytRes;
     if (!r) {
+      const hist = app.prefs.ytHist || [];
+      if (hist.length) results.append(el('div.yt-hist', {}, el('div.row', {}, el('small.grow', {}, t('Búsquedas recientes')), el('button.link-btn', {type: 'button', onclick: () => { app.prefs.ytHist = []; app.savePrefs(); paint(); }}, t('Borrar'))),
+        el('div.chips', {}, ...hist.map(hq => el('button.fx-chip', {type: 'button', onclick: () => doSearch(hq)}, hq)))));
+      // vídeos de YouTube que ya están en el proyecto: para volver a añadirlos rápido
+      const used = Object.values(app.project.media).filter(m => m.type === 'youtube');
+      if (used.length) { results.append(el('small.yt-sub', {}, t('En este proyecto'))); for (const m of used.slice(-6).reverse()) results.append(row({id: m.yt, title: m.name, channel: m.channel, thumb: m.thumb, duration: m.duration}, !!m.music && !app.project.clips.some(c => c.mediaId === m.id && c.kind === 'video'))); }
       results.append(el('div.yt-empty', {}, el('span', {html: ICONS.youtube}),
         el('p', {}, t('Busca en YouTube y YouTube Music, o pega un enlace (también funciona pegándolo en cualquier parte del editor).')),
         el('p.hint', {}, t('Los clips de YouTube se reproducen con su reproductor oficial y se pueden recortar, encadenar con transiciones y sincronizar entre PCs. No se pueden exportar a un archivo.'))));
@@ -621,7 +629,12 @@ function clipInspector(app, list) {
     el('div.yt-info', {}, el('img', {src: m.thumb || yt.thumbUrl(m.yt), alt: ''}), el('div', {}, el('b', {}, m.name), el('small', {}, m.channel || ''))),
     c.kind === 'video' ? toggle(t('Silenciar el sonido de este vídeo'), !!c.ytMute, v => set(x => { x.ytMute = v || undefined; }, t('Sonido'))) : null,
     c.kind === 'video' ? sl(t('Volumen'), x => x.volume, (x, v) => { x.volume = v; }, {min: 0, max: 1, step: 0.01, fmt: pct, reset: 1}) : null,
+    sl(t('Fundido de entrada del sonido'), x => x.fadeIn || 0, (x, v) => { x.fadeIn = Math.min(v, x.dur); }, {min: 0, max: Math.min(10, c.dur), step: 0.1, fmt: v => v.toFixed(1) + ' s', reset: 0}),
+    sl(t('Fundido de salida del sonido'), x => x.fadeOut || 0, (x, v) => { x.fadeOut = Math.min(v, x.dur); }, {min: 0, max: Math.min(10, c.dur), step: 0.1, fmt: v => v.toFixed(1) + ' s', reset: 0}),
+    m.ytAlt ? el('p.hint', {}, t('Se usa otra versión: «{n}» (la original no se deja ver fuera de YouTube).', {n: m.ytAlt})) : null,
     el('div.row.wrap', {},
+      el('button.btn.small.ghost', {type: 'button', title: t('Busca otra subida de la misma canción o vídeo (con letra, audio oficial, directo…)'), onclick: async () => { const ok = await app.ytFallback(m, 150); if (!ok) toast(t('No he encontrado otra versión'), 'info'); }}, t('Probar otra versión')),
+      m.ytOrig && m.ytOrig !== m.yt ? el('button.btn.small.ghost', {type: 'button', onclick: () => { m.yt = m.ytOrig; m.thumb = yt.thumbUrl(m.yt); delete m.ytAlt; app.yt.failed.delete(m.yt); app.commit(t('Versión original')); }}, t('Volver a la original')) : null,
       el('button.btn.small.ghost', {type: 'button', onclick: () => app.pickReplace(m.id)}, t('Sustituir por un archivo mío…')),
       el('button.btn.small.ghost', {type: 'button', onclick: () => window.open(yt.watchUrl(m.yt, m.music), '_blank', 'noopener')}, t('Abrir en YouTube'))),
     el('p.hint', {}, t('Se reproduce con el reproductor oficial de YouTube. No se puede exportar a archivo: cámbialo por tu propio archivo para exportarlo.'))));

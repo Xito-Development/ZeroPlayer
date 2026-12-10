@@ -136,7 +136,8 @@ export class YTLayer {
       if (playing && (active || tail || preroll)) {
         if (e.rate !== c.speed) { e.rate = c.speed; try { pl.setPlaybackRate(clamp(c.speed, 0.25, 2)); } catch {} }
         if (state !== 1 && state !== 3) { if (Math.abs(cur - target) > 0.25) { try { pl.seekTo(target, true); } catch {} } try { pl.playVideo(); } catch {} }
-        else if (Math.abs(cur - target) > 0.35 && now - e.lastSeek > 800) { e.lastSeek = now; try { pl.seekTo(target, true); } catch {} }
+        // salto grande (bucle A-B, clic en la regla): enseguida; desfase pequeño: con calma para no dar tirones
+        else if (Math.abs(cur - target) > 0.35 && (now - e.lastSeek > 800 || Math.abs(cur - target) > 1.5)) { e.lastSeek = now; try { pl.seekTo(target, true); } catch {} }
       } else {
         if (state === 1 || state === 3) { try { pl.pauseVideo(); } catch {} }
         // Solo se mueve si ya está en pausa: en YouTube, «seekTo» sobre un vídeo sin empezar lo pone a reproducir

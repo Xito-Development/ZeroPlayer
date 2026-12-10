@@ -8,10 +8,57 @@ import {toast, modal} from './ui.js';
 import {reportError, el, fmtBytes} from './util.js';
 import * as tel from './telemetry.js';
 
+/* ---------- fusión automática de cambios hechos a la vez en dos dispositivos ---------- */
+const SNAP = p => { const c = {...p}; delete c.cloud; delete c.updated; delete c.lastBy; delete c.lastAt; return JSON.stringify(c); };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** Junta por elementos (clips, pistas, archivos, marcadores, ajustes): lo que solo cambió aquí se queda,
+ *  lo que solo cambió allí llega, y si los dos tocaron lo mismo gana lo de este dispositivo. */
+export function merge3(base, local, remote) {
+  const out = JSON.parse(JSON.stringify(remote));
+  const byId = arr => new Map((arr || []).map(x => [x.id, x]));
+  for (const key of ['clips', 'tracks', 'markers']) {
+    const B = byId(base[key]), L = byId(local[key]), R = byId(remote[key]);
+    const res = new Map(R);
+    for (const [id, l] of L) {
+      const b = B.get(id), r = R.get(id);
+      if (!b) { if (!r) res.set(id, l); else if (!same(l, r)) res.set(id, l); }   // nuevo aquí
+      else if (!same(l, b)) res.set(id, l);                                       // cambiado aquí
+    }
+    for (const [id, b] of B) if (!L.has(id) && R.has(id) && same(R.get(id), b)) res.delete(id);   // borrado aquí
+    // orden: el de allí, con lo nuevo de aquí al final (las pistas conservan su orden relativo)
+    const order = (remote[key] || []).map(x => x.id).filter(id => res.has(id));
+    for (const x of local[key] || []) if (res.has(x.id) && !order.includes(x.id)) order.push(x.id);
+    out[key] = order.map(id => res.get(id));
+  }
+  for (const key of ['media', 'analysis']) {
+    const B = base[key] || {}, L = local[key] || {}, R = remote[key] || {};
+    const res = {...R};
+    for (const id of Object.keys(L)) if (!(id in B) || !same(L[id], B[id])) res[id] = L[id];
+    for (const id of Object.keys(B)) if (!(id in L) && id in R && same(R[id], B[id]) && !out.clips.some(c => c.mediaId === id)) delete res[id];
+    out[key] = res;
+  }
+  for (const key of ['settings', 'loop']) {
+    const B = base[key] || {}, L = local[key] || {}, R = remote[key] || {};
+    const res = {...R};
+    for (const k of Object.keys(L)) if (!same(L[k], B[k])) res[k] = L[k];
+    out[key] = res;
+  }
+  if (local.name !== base.name) out.name = local.name;
+  return out;
+}
+
 export class Sync {
   constructor(app) {
     this.app = app; this.status = 'off'; this.busy = false; this.timer = null; this.pushT = null; this.progress = 0;
-    setInterval(() => this.check(), 20000);
+    // Comprobación adaptable: cada 5 s si estás usando el editor o hubo cambios hace poco, cada 25 s si no
+    this.lastAct = Date.now(); this.lastRemote = 0;
+    for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, () => { this.lastAct = Date.now(); }, {passive: true, capture: true});
+    const tick = () => {
+      const now = Date.now(), hot = now - this.lastAct < 180000 || now - this.lastRemote < 120000;
+      this.check(); setTimeout(tick, hot ? 5000 : 25000);
+    };
+    setTimeout(tick, 5000);
+    addEventListener('focus', () => this.check());
     addEventListener('online', () => { if (this.linked) { this.set(this.dirty ? 'dirty' : 'synced'); this.pushSoon(500); this.check(); } });
     addEventListener('offline', () => this.linked && this.set('offline'));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.check(); else if (this.dirty) this.push(); });
@@ -24,14 +71,19 @@ export class Sync {
 
   /** Al abrir un proyecto */
   attach() {
-    this.dirty = false; clearTimeout(this.pushT);
+    this.dirty = !!this.p?.cloud?.dirty; clearTimeout(this.pushT);
     if (!this.linked) { this.set('off'); return; }
-    this.set(navigator.onLine ? 'synced' : 'offline');
+    this.set(!navigator.onLine ? 'offline' : this.p.cloud.view ? 'view' : 'synced');
     this.check(true);
   }
 
   /** Después de cada cambio */
-  changed() { if (!this.linked) return; this.dirty = true; this.set(navigator.onLine ? 'dirty' : 'offline'); this.pushSoon(4000); }
+  changed() {
+    if (!this.linked) return;
+    if (this.p.cloud.view) { if (!this._viewWarned) { this._viewWarned = true; toast(t('Estás en modo «solo ver»: tus cambios no se suben. Pulsa «Editar» (o en la Nube) para editar con los demás.'), 'info', 6000); } return; }
+    if (!this.dirty) { this.dirty = true; this.p.cloud.dirty = true; }
+    this.set(navigator.onLine ? 'dirty' : 'offline'); this.pushSoon(2500);
+  }
   pushSoon(ms) { clearTimeout(this.pushT); this.pushT = setTimeout(() => this.push(), ms); }
 
   async enable(ts = '') {
@@ -56,6 +108,7 @@ export class Sync {
   async push(force = false) {
     clearTimeout(this.pushT);
     const p = this.p; if (!p?.cloud || this.busy) { if (this.busy) this.pushSoon(3000); return; }
+    if (p.cloud.view) { this.set('view'); return; }
     if (!navigator.onLine) { this.set('offline'); return; }
     this.busy = true;
     try {
@@ -86,13 +139,15 @@ export class Sync {
       }
       if (left.length) this.quotaNotice(left, skip);
       this.set('uploading', 1);
+      p.lastBy = cloud.deviceName(this.app); p.lastAt = Date.now();
       const r = await cloud.cloudPut(p.cloud.code, p.cloud.ver, p, force);
       if (this.p !== p) return;
-      p.cloud.ver = r.ver; p.cloud.at = r.updated; this.dirty = false;
+      p.cloud.ver = r.ver; p.cloud.at = r.updated; this.dirty = false; delete p.cloud.dirty;
+      p.cloud.base = SNAP(p);   // punto de partida para juntar cambios si otro dispositivo edita a la vez
       await this.app.save();
       this.set('synced');
     } catch (e) {
-      if (e.code === 'conflict') { this.set('conflict'); this.conflict(e.data); }
+      if (e.code === 'conflict') { this.busy = false; if (!(await this.autoMerge())) { this.set('conflict'); this.conflict(e.data); } }
       else if (e.code === 'not_found') { this.set('error'); toast(t('El proyecto ya no está en la nube (caducó o se borró). Actívalo otra vez para tener un código nuevo.'), 'error', 8000); delete p.cloud; this.app.save(); this.set('off'); }
       else { this.set(navigator.onLine ? 'error' : 'offline'); if (navigator.onLine) { reportError(e, 'sync.push'); toast(t('No se pudo sincronizar') + ': ' + e.message, 'error', 6000); this.pushSoon(30000); } }
     } finally { this.busy = false; }
@@ -106,10 +161,10 @@ export class Sync {
       const m = await cloud.cloudMeta(p.cloud.code);
       if (this.p !== p) return;
       if (m.ver > p.cloud.ver) {
-        if (this.dirty) { this.set('conflict'); this.conflict(m); }
+        if (this.dirty) { if (!(await this.autoMerge())) { this.set('conflict'); this.conflict(m); } }
         else await this.pull();
       } else if (first && this.dirty) this.push();
-      else if (!this.dirty && this.status !== 'synced') this.set('synced');
+      else if (!this.dirty && this.status !== 'synced' && this.status !== 'view') this.set(p.cloud.view ? 'view' : 'synced');
     } catch (e) {
       if (e.code === 'not_found') { this.set('error'); }
       else if (!navigator.onLine) this.set('offline');
@@ -126,12 +181,36 @@ export class Sync {
       await fetchMissing(remote, u => this.set('downloading', u));
       if (this.p !== p) return;
       remote.id = p.id; remote.created = p.created;
-      remote.cloud = {code: p.cloud.code, ver: r.ver, at: r.updated, up: Object.fromEntries(Object.keys(remote.media).map(k => [k, true])), skip: p.cloud.skip || {}};
-      this.dirty = false;
+      remote.cloud = {code: p.cloud.code, ver: r.ver, at: r.updated, up: Object.fromEntries(Object.keys(remote.media).map(k => [k, true])), skip: p.cloud.skip || {}, ...(p.cloud.view ? {view: true} : {})};
+      remote.cloud.base = SNAP(remote);
+      this.dirty = false; this.lastRemote = Date.now();
       await this.app.replaceProject(remote);
-      this.set('synced');
-      toast(t('Actualizado con los cambios de otro dispositivo'), 'ok');
+      this.set(p.cloud.view ? 'view' : 'synced');
+      toast(remote.lastBy && remote.lastBy !== cloud.deviceName(this.app) ? t('Actualizado con los cambios de {d}', {d: remote.lastBy}) : t('Actualizado con los cambios de otro dispositivo'), 'ok', 2200);
     } catch (e) { reportError(e, 'sync.pull'); this.set('error'); toast(t('No se pudieron traer los cambios') + ': ' + e.message, 'error', 6000); }
+    finally { this.busy = false; }
+  }
+
+  /** Hay cambios aquí y allí: se intentan juntar solos. Devuelve true si se pudo. */
+  async autoMerge() {
+    const p = this.p; if (!p?.cloud?.base || this.busy) return false;
+    this.busy = true;
+    try {
+      const r = await cloud.cloudGet(p.cloud.code);
+      if (this.p !== p) return true;
+      const base = JSON.parse(p.cloud.base), local = JSON.parse(SNAP(p)), remote = P.normalize(r.project);
+      const merged = P.normalize(merge3(base, local, remote));
+      await fetchMissing(merged, u => this.set('downloading', u));
+      merged.id = p.id; merged.created = p.created;
+      merged.cloud = {...p.cloud, ver: r.ver, at: r.updated, base: SNAP(remote), dirty: true};
+      for (const id of Object.keys(remote.media)) (merged.cloud.up ||= {})[id] = merged.cloud.up[id] || !(id in local.media);
+      this.lastRemote = Date.now();
+      await this.app.replaceProject(merged);
+      toast(t('Tus cambios se han juntado con los de {d}', {d: r.by || remote.lastBy || t('otro dispositivo')}), 'ok', 3000);
+      tel.crumb('nube fusion');
+      this.busy = false; this.dirty = true; await this.push();
+      return true;
+    } catch (e) { reportError(e, 'sync.merge'); return false; }
     finally { this.busy = false; }
   }
 
@@ -151,7 +230,7 @@ export class Sync {
 
   conflict(remote) {
     if (this._conflictOpen) return; this._conflictOpen = true;
-    const when = remote?.updated ? new Date(remote.updated).toLocaleString() : '';
+    const when = (remote?.updated ? new Date(remote.updated).toLocaleString() : '') + (remote?.by ? ' · ' + remote.by : '');
     modal({title: t('Cambios en otro dispositivo'), closable: false,
       body: el('p', {}, t('Este proyecto se ha cambiado en otro dispositivo ({d}) y aquí también hay cambios sin subir. ¿Con cuáles te quedas?', {d: when})),
       onClose: () => { this._conflictOpen = false; },
@@ -185,5 +264,5 @@ export async function fetchMissing(project, onProgress = () => {}) {
   return need.length - missing;
 }
 
-export const STATUS_TEXT = () => ({off: t('Sin sincronizar'), synced: t('Sincronizado'), dirty: t('Cambios por subir'), uploading: t('Subiendo…'), downloading: t('Descargando…'), offline: t('Sin conexión: se subirá al volver'), conflict: t('Conflicto de cambios'), error: t('Error al sincronizar')});
+export const STATUS_TEXT = () => ({off: t('Sin sincronizar'), synced: t('Sincronizado'), dirty: t('Cambios por subir'), uploading: t('Subiendo…'), downloading: t('Descargando…'), offline: t('Sin conexión: se subirá al volver'), conflict: t('Conflicto de cambios'), error: t('Error al sincronizar'), view: t('Solo ver')});
 export {fmtBytes};

@@ -1,7 +1,7 @@
 /* ZeroPlayer Studio · modelo de datos del proyecto, deshacer/rehacer y utilidades de tiempo */
 import {uid, clamp} from './util.js';
 
-export const APP_VERSION = '1.4.0';
+export const APP_VERSION = '1.5.0';
 export const FORMAT = 1;
 
 export const ASPECTS = {

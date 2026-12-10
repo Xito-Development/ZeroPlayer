@@ -85,6 +85,8 @@ async function init(db) {
     'CREATE TABLE IF NOT EXISTS studio_tel (fp TEXT PRIMARY KEY, day TEXT, count INTEGER, first INTEGER, last INTEGER, data TEXT)',
     'CREATE TABLE IF NOT EXISTS studio_rate (k TEXT PRIMARY KEY, n INTEGER, t INTEGER)',
   ].join('\n'));
+  // columna añadida en la 1.4.1: en qué dispositivo se hizo el último cambio
+  try { await db.exec('ALTER TABLE studio_proj ADD COLUMN lastby TEXT'); } catch {}
   ready = true;
 }
 
@@ -139,12 +141,12 @@ async function cloudCreate(req, db, env) {
 async function cloudGet(req, db, env, code) {
   // freno a quien prueba códigos al azar
   const ipk = 'look:' + await sha(ipOf(req), 8);
-  const row = await db.prepare(new URL(req.url).searchParams.get('meta') ? 'SELECT ver, name, updated, expires, size FROM studio_proj WHERE code = ?' : 'SELECT ver, name, updated, expires, size, data FROM studio_proj WHERE code = ?').bind(code).first();
+  const row = await db.prepare(new URL(req.url).searchParams.get('meta') ? 'SELECT ver, name, updated, expires, size, lastby FROM studio_proj WHERE code = ?' : 'SELECT ver, name, updated, expires, size, lastby, data FROM studio_proj WHERE code = ?').bind(code).first();
   if (!row || row.expires < Date.now()) {
     if (await limited(db, ipk, 40, 600000)) return json({error: 'rate_limited'}, 429);
     return json({error: 'not_found'}, 404);
   }
-  const out = {code, ver: row.ver, name: row.name, updated: row.updated, expires: row.expires, size: row.size};
+  const out = {code, ver: row.ver, name: row.name, updated: row.updated, expires: row.expires, size: row.size, by: row.lastby || ''};
   if (row.data != null) {
     out.project = JSON.parse(row.data);
     // abrirlo cuenta como usarlo: se alarga la vida del proyecto y de sus archivos
@@ -163,15 +165,15 @@ async function cloudPut(req, db, env, code) {
   if (text.length > MAX_JSON) return json({error: 'too_big'}, 413);
   let body; try { body = JSON.parse(text); } catch { return json({error: 'bad_request'}, 400); }
   if (!body.project || typeof body.project !== 'object') return json({error: 'bad_request'}, 400);
-  const row = await db.prepare('SELECT ver, updated FROM studio_proj WHERE code = ?').bind(code).first();
+  const row = await db.prepare('SELECT ver, updated, lastby FROM studio_proj WHERE code = ?').bind(code).first();
   if (!row) return json({error: 'not_found'}, 404);
-  if (await limited(db, 'put:' + code, 400, 3600000)) return json({error: 'rate_limited'}, 429);
-  if (!body.force && Number(body.base) !== row.ver) return json({error: 'conflict', ver: row.ver, updated: row.updated}, 409);
+  if (await limited(db, 'put:' + code, 600, 3600000)) return json({error: 'rate_limited'}, 429);
+  if (!body.force && Number(body.base) !== row.ver) return json({error: 'conflict', ver: row.ver, updated: row.updated, by: row.lastby || ''}, 409);
   const now = Date.now(); const ver = row.ver + 1;
   const data = JSON.stringify(body.project);
   const mids = Object.keys(body.project.media || {}).filter(m => MID_RE.test(m)).slice(0, 400);
-  const r = await db.prepare('UPDATE studio_proj SET ver = ?, name = ?, data = ?, size = ?, updated = ?, expires = ? WHERE code = ? AND ver = ?')
-    .bind(ver, s(body.project.name, 80), data, data.length, now, now + KEEP, code, row.ver).run();
+  const r = await db.prepare('UPDATE studio_proj SET ver = ?, name = ?, data = ?, size = ?, updated = ?, expires = ?, lastby = ? WHERE code = ? AND ver = ?')
+    .bind(ver, s(body.project.name, 80), data, data.length, now, now + KEEP, s(body.project.lastBy, 40), code, row.ver).run();
   if (!r.meta.changes) return json({error: 'conflict', ver: row.ver + 1}, 409);
   // solo los archivos de ESTE proyecto que ya terminaron de subirse
   if (mids.length) await db.prepare(`UPDATE studio_bmeta SET expires = ? WHERE code = ? AND complete = 1 AND mid IN (${mids.map(() => '?').join(',')})`).bind(now + lim(env).blobKeep, code, ...mids).run();

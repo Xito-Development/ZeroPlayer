@@ -39,7 +39,16 @@ export async function unpack(blob) {
 export const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 export const validCode = s => /^[2-9A-HJKMNP-Z]{6}$/.test(normCode(s));
 export const prettyCode = s => normCode(s).replace(/^(.{3})(.{3})$/, '$1-$2');
-export const shareLink = (code, view = false) => location.origin + '/studio/#' + (view ? 'v=' : 'c=') + normCode(code);
+/** Nombre de este dispositivo para «último cambio en…» (se puede cambiar en la ventana Nube) */
+export function deviceName(app) {
+  if (app?.prefs?.device) return app.prefs.device;
+  const ua = navigator.userAgent;
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'Chromebook' : /Linux/.test(ua) ? 'Linux' : t('Dispositivo');
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+  return os + (br ? ' · ' + br : '');
+}
+/** Enlace corto: /s/CODIGO (editar juntos), /v/CODIGO (solo ver), /k/CODIGO (hacerse una copia propia) */
+export const shareLink = (code, kind = 'c') => location.origin + '/' + ({c: 's', v: 'v', k: 'k', true: 'v', false: 's'}[kind] || 's') + '/' + normCode(code);
 
 function serverError(code) {
   const m = {

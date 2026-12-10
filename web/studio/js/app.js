@@ -50,11 +50,13 @@ export class App extends Emitter {
     askPersistentStorage();
     this.bindKeys();
     this.loop();
+    document.addEventListener('visibilitychange', () => this.bgTick());
     // ¿Viene un código en el enlace? (/studio/#c=ABC234)
-    const m = location.hash.match(/([cv])=([A-Za-z0-9-]{6,7})/);
+    // También /s/CODIGO → ?c=, /v/CODIGO → ?v= (solo ver) y /k/CODIGO → ?k= (copia propia)
+    const m = (location.hash + '&' + location.search).match(/[#?&]([cvk])=([A-Za-z0-9-]{6,7})/);
     await home.show(this);
     progress(1);
-    if (m) { history.replaceState(null, '', location.pathname); dialogs.openCode(this, m[2], m[1] === 'v'); }
+    if (m) { history.replaceState(null, '', location.pathname); dialogs.openCode(this, m[2], m[1] === 'v' ? 'view' : m[1] === 'k' ? 'copy' : 'edit'); }
     // Pegar enlaces de YouTube en cualquier sitio (fuera de los campos de texto)
     addEventListener('paste', e => {
       const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'input' || tag === 'textarea') return;
@@ -67,7 +69,10 @@ export class App extends Emitter {
     this.preview = $('#preview'); this.pg = this.preview.getContext('2d', {alpha: false});
     this.previewTop = $('#previewTop'); this.pgTop = this.previewTop.getContext('2d');
     this.yt = new YTLayer(this, $('#ytLayer'));
-    this.yt.onError = (m, code) => toast('YouTube · ' + (m.name || '') + ': ' + ytErrorText(code), 'error', 7000);
+    this.yt.onError = async (m, code) => {
+      if (await this.ytFallback(m, code)) return;
+      toast('YouTube · ' + (m.name || '') + ': ' + ytErrorText(code) + ' — ' + t('Puedes cambiarlo por tu propio archivo (clic derecho en el clip → «Sustituir por un archivo mío…»).'), 'error', 9000);
+    };
     this.on('sync', st => panels.syncBadge(this, st));
     this.timeline = new Timeline(this, $('#tlBody'));
     new ResizeObserver(() => this.layoutPreview()).observe($('#previewWrap'));
@@ -107,12 +112,13 @@ export class App extends Emitter {
 
   /** Sustituye el contenido del proyecto abierto (al traer cambios de la nube) */
   async replaceProject(p) {
-    const keepT = this.playhead; this.pause();
+    const keepT = this.playhead, wasPlaying = this.playing; this.pause();
     this.comp.dispose(); this.yt.clear();
     this.project = p; this.history.reset(p); this.cleanSel();
     await Promise.all(Object.values(p.media).map(m => media.ensureLoaded(m).catch(reportError)));
     await this.save();
     this.playhead = Math.min(keepT, this.duration()); this.layoutPreview(); this.timeline.renderHeads(); this.refreshAll();
+    if (wasPlaying) this.play();   // si estaba sonando, sigue (p. ej. al llegar cambios de otro dispositivo)
   }
 
   /** Guarda una copia del proyecto abierto como proyecto aparte (sin enlace a la nube) */
@@ -229,6 +235,15 @@ export class App extends Emitter {
 
   loop() {
     requestAnimationFrame(() => this.loop());
+    this.tick();
+  }
+  /** Con la pestaña en segundo plano el navegador para requestAnimationFrame: se sigue a un ritmo lento
+   *  para que el bucle A-B, el final de los clips y YouTube vayan a la par */
+  bgTick() {
+    clearInterval(this._bg);
+    if (document.visibilityState === 'hidden') this._bg = setInterval(() => { if (this.playing) this.tick(); }, 250);
+  }
+  tick() {
     const p = this.project; if (!p) return;
     try {
       if (this.playing) {
@@ -421,6 +436,8 @@ export class App extends Emitter {
         const md = mode || (v.music ? 'audio' : 'both');
         // sin posición: se pone a continuación del último clip de la pista (como en CapCut)
         const cs = this.addMediaToTimeline(m.id, {at, mode: md, commit: false});
+        // enlace con minuto (…&t=90): el clip empieza en ese segundo del vídeo
+        if (v.start > 0 && cs?.length) for (const c of cs) { c.in = v.start; if (m.duration > v.start) c.dur = Math.max(0.5, m.duration - v.start); }
         if (cs?.length) { at = Math.max(...cs.map(P.clipEnd)); first ??= Math.min(...cs.map(c => c.start)); }
         // transición automática con el clip anterior (si está activada en el panel de YouTube)
         const au = this.prefs.autoTrans;
@@ -438,14 +455,43 @@ export class App extends Emitter {
     return out;
   }
 
+  /** Un vídeo de YouTube que no se deja insertar (error 101/150/153): busca otra versión de la misma canción
+   *  (vídeo con letra, audio oficial «Topic», directo…) y la pone en su lugar, manteniendo los recortes. */
+  async ytFallback(m, code) {
+    m = this.project?.media[m?.id];
+    if (![101, 150, 153].includes(code) || !m || m.type !== 'youtube') return false;
+    m.ytTried ||= [m.ytOrig || m.yt]; m.ytOrig ||= m.yt;
+    if (m.ytTried.length >= 4 || this._ytFb?.has(m.id)) return false;
+    (this._ytFb ||= new Set()).add(m.id);
+    try {
+      const q = (m.name || '').replace(/\((official|oficial)[^)]*\)|\[(official|oficial)[^\]]*\]/ig, '').trim() + ' ' + (m.channel || '').split(' · ')[0];
+      const r = await yt.search(q.trim());
+      const all = [...r.songs, ...r.videos].filter(x => !m.ytTried.includes(x.id));
+      const norm = x => (x || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+      const want = new Set(norm(m.name));
+      const score = x => { const w = norm(x.title); let hit = 0; for (const k of w) if (want.has(k)) hit++; const dd = m.duration && x.duration ? Math.abs(m.duration - x.duration) : 5; return hit * 3 - Math.min(dd, 30) / 3 + (x.video ? 0 : 1); };
+      const best = all.filter(x => !m.duration || !x.duration || Math.abs(m.duration - x.duration) < 25).sort((a, b) => score(b) - score(a))[0];
+      if (!best) return false;
+      const oldName = m.name;
+      m.ytTried.push(best.id); m.yt = best.id; m.thumb = best.thumb || yt.thumbUrl(best.id); m.ytAlt = best.title;
+      this.yt.failed.delete(best.id);
+      this.commit(t('Otra versión de YouTube')); this.save();
+      toast(t('«{a}» no se deja ver fuera de YouTube. Lo he cambiado por otra versión: «{b}».', {a: oldName, b: best.title}), 'info', 7000);
+      tel.crumb('youtube alternativa');
+      return true;
+    } catch { return false; }
+    finally { this._ytFb.delete(m.id); }
+  }
+
   /** Cuando el reproductor conoce la duración real de un vídeo de YouTube */
   ytDuration(mediaId, d) {
     const m = this.project?.media[mediaId]; if (!m || !(d > 0)) return;
     if (Math.abs((m.duration || 0) - d) < 0.5) return;
     const had = m.duration; m.duration = d;
-    const p = this.project;
+    const p = this.project; let changedClips = false;
     for (const c of [...p.clips].sort((a, b) => a.start - b.start)) {
       if (c.mediaId !== mediaId || !(c.ytGuess || !had)) continue;
+      changedClips = true;
       const oldEnd = P.clipEnd(c);
       c.dur = Math.max(0.5, (d - c.in) / c.speed); delete c.ytGuess;
       const delta = P.clipEnd(c) - oldEnd;
@@ -453,7 +499,8 @@ export class App extends Emitter {
       if (Math.abs(delta) > 0.01) for (const x of p.clips) if (x !== c && x.trackId === c.trackId && x.start >= oldEnd - 0.02) x.start = Math.max(0, x.start + delta);
       if (Math.abs(delta) > 0.01 && c.link) for (const l of p.clips) if (l !== c && l.link === c.link) { const le = P.clipEnd(l); l.dur = c.dur; delete l.ytGuess; for (const x of p.clips) if (x !== l && x.trackId === l.trackId && x.start >= le - 0.02) x.start = Math.max(0, x.start + delta); }
     }
-    this.history.reset(this.project); this.refreshAll(); this.saveSoon(); this.sync.changed();
+    this.history.reset(this.project); this.refreshAll(); this.saveSoon();
+    if (changedClips) this.sync.changed();   // si solo se ha sabido la duración, no hace falta subir nada
   }
 
   /** Vídeos de YouTube sin duración conocida: la pregunta al reproductor oficial */
