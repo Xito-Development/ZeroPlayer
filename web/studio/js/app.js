@@ -224,7 +224,17 @@ export class App extends Emitter {
     this.playhead = tm; this.previewDirty = true; this.timeline.invalidate();
     if (this.playing && !scrub) this.audio.play(this.project, tm, id => this.analysisFor(id));
     else if (this.playing && scrub) { this.audio.stop(); this.playing = false; this.updatePlayBtn(); }
+    // En pausa: YouTube enseña el fotograma de ese momento; al arrastrar el cabezal, además suena (como en un editor)
+    if (!this.playing) { this.yt?.scrub(scrub); if (scrub) this.scrubSound(tm); }
     this.updateTime();
+  }
+  /** Trocito de sonido de tus archivos en el punto donde arrastras el cabezal */
+  scrubSound(tm) {
+    const now = performance.now(); if (now - (this._scrubAt || 0) < 70) return; this._scrubAt = now;
+    if (!this.project.clips.some(c => c.kind === 'audio' && this.project.media[c.mediaId]?.type !== 'youtube' && tm >= c.start && tm < P.clipEnd(c))) return;
+    this.audio.play(this.project, tm, id => this.analysisFor(id), {scrub: true, to: tm + 0.16}).then(() => {
+      clearTimeout(this._scrubStop); this._scrubStop = setTimeout(() => { if (!this.playing) this.audio.stop(); }, 200);
+    }).catch(() => {});
   }
   updatePlayBtn() { const b = $('#btnPlay'); if (b) { b.innerHTML = this.playing ? ICONS.pause : ICONS.play; b.setAttribute('aria-label', this.playing ? t('Pausa') : t('Reproducir')); } document.body.classList.toggle('is-playing', this.playing); }
   updateTime() { const n = $('#timeNow'); if (n) n.textContent = fmtTime(this.playhead); const d = $('#timeDur'); if (d) d.textContent = fmtTime(this.duration()); this.updateBeatReadout(); }

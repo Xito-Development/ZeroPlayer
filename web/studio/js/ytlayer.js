@@ -54,7 +54,7 @@ export class YTLayer {
             if (ev.data === 1) {
               e.primed = true; try { ev.target.unloadModule?.('captions'); } catch {}
               // si empezó a sonar sin que estemos reproduciendo (p. ej. el navegador lo arrancó), se para
-              if (!this.app.playing && !e.preroll) { try { ev.target.pauseVideo(); } catch {} }
+              if (!this.app.playing && !e.preroll && !(this.scrubUntil > performance.now())) { try { ev.target.pauseVideo(); } catch {} }
               this.app.previewDirty = true;
             }
           },
@@ -80,6 +80,15 @@ export class YTLayer {
         e.player.playVideo(); e.lastSeek = performance.now();
       } catch {}
     }
+  }
+
+  /** El cabezal se ha movido en pausa: durante un momento los vídeos de YouTube corren para enseñar el fotograma
+   *  (y, si sound, para que se oiga al arrastrar); después vuelven a la pausa justo en su sitio */
+  scrub(sound) {
+    this.scrubUntil = performance.now() + (sound ? 320 : 260); this.scrubSound = !!sound;
+    this.app.previewDirty = true;
+    clearTimeout(this.scrubT);
+    this.scrubT = setTimeout(() => { this.app.previewDirty = true; this.scrubT = setTimeout(() => { this.app.previewDirty = true; }, 350); }, sound ? 340 : 280);
   }
 
   drop(id) { const e = this.players.get(id); if (!e) return; try { e.player?.destroy(); } catch {} e.wrap.remove(); this.players.delete(id); }
@@ -125,7 +134,8 @@ export class YTLayer {
       const pl = e.player;
       // ---- volumen (curvas de potencia constante) ----
       let vol = 0;
-      if (playing && (active || tailA) && on.has(c.trackId) && !c.ytMute) {
+      const scrubbing = !playing && this.scrubUntil > performance.now() && (active || tailV);
+      if ((playing || (scrubbing && this.scrubSound)) && (active || tailA) && on.has(c.trackId) && !c.ytMute) {
         let f = 1;
         if (active) {
           if (c.fadeIn > 0 && tm < c.start + c.fadeIn) f = eqPow((tm - c.start) / c.fadeIn);
@@ -152,6 +162,10 @@ export class YTLayer {
         if (state !== 1 && state !== 3) { if (Math.abs(cur - target) > 0.25) { try { pl.seekTo(target, true); } catch {} } try { pl.playVideo(); } catch {} }
         // salto grande (bucle A-B, clic en la regla): enseguida; desfase pequeño: con calma para no dar tirones
         else if (Math.abs(cur - target) > 0.35 && (now - e.lastSeek > 800 || Math.abs(cur - target) > 1.5)) { e.lastSeek = now; try { pl.seekTo(target, true); } catch {} }
+      } else if (scrubbing || (!playing && this.scrubUntil > now && active)) {
+        // vistazo al moverse en pausa: corre un instante desde el punto nuevo
+        if (state !== 1 && state !== 3) { try { pl.seekTo(target, true); pl.playVideo(); } catch {} e.lastSeek = now; }
+        else if (Math.abs(cur - target) > 0.3 && now - e.lastSeek > 120) { e.lastSeek = now; try { pl.seekTo(target, true); } catch {} }
       } else {
         if (state === 1 || state === 3) { try { pl.pauseVideo(); } catch {} }
         // Solo se mueve si ya está en pausa: en YouTube, «seekTo» sobre un vídeo sin empezar lo pone a reproducir

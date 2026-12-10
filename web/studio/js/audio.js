@@ -190,7 +190,7 @@ export function buildGraph(ctx, p, from, when, dest, opts = {}) {
   // Metrónomo
   const m = p.settings.metronome;
   let metroTimer = null;
-  if ((opts.live && m.on) || (!opts.live && m.export && opts.withMetronome !== false)) {
+  if (!opts.noMetro && ((opts.live && m.on) || (!opts.live && m.export && opts.withMetronome !== false))) {
     const mg = ctx.createGain(); mg.connect(opts.metroDest || dest); nodes.push(mg);
     const sched = (a, b) => { for (const bt of beatGrid(p, a, b, opts.analysisFor || (() => null))) if (bt.t >= from) click(ctx, mg, at(bt.t), bt.down && m.accent, m.sound, m.volume); };
     if (opts.live) {
@@ -244,12 +244,12 @@ export class LiveAudio {
     this.master.high.gain.setTargetAtTime(s.masterEq.high, t, 0.02);
     this.master.setLim(s.limiter !== false);
   }
-  async play(p, from, analysisFor) {
+  async play(p, from, analysisFor, extra = {}) {
     this.init(p);
     if (this.ctx.state !== 'running') await this.ctx.resume();
     this.stop();
-    this.from = from; this.startCtx = this.ctx.currentTime + 0.06;
-    this.graph = buildGraph(this.ctx, p, from, this.startCtx, this.master.input, {live: true, analysisFor, metroDest: this.metroBus});
+    this.from = from; this.startCtx = this.ctx.currentTime + (extra.scrub ? 0.01 : 0.06);
+    this.graph = buildGraph(this.ctx, p, from, this.startCtx, this.master.input, {live: true, analysisFor, metroDest: this.metroBus, noMetro: !!extra.scrub, ...(extra.to != null ? {to: extra.to} : {})});
     this.playing = true;
   }
   /** Vuelve a montar la mezcla sin parar (cuando cambia algo mientras suena) */

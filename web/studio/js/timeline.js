@@ -469,7 +469,7 @@ export class Timeline {
         if (x > a && x < b) { this.drag = {type: 'loopMove', x0: x, a: p.loop.a, b: p.loop.b}; return; }
       }
       if (e.shiftKey) { const tm = Math.max(0, this.time(x)); p.loop = {on: true, a: tm, b: tm}; this.drag = {type: 'loopB', fresh: true}; return; }
-      this.drag = {type: 'scrub'}; this.app.seek(Math.max(0, this.time(x)), true); return;
+      this.drag = {type: 'scrub', wasPlaying: this.app.playing}; this.app.seek(Math.max(0, this.time(x)), true); return;
     }
     const jn = (this._junctions || []).find(j => Math.abs(j.x - x) < (touch ? 14 : 10) && Math.abs(j.y - y) < (touch ? 14 : 10));
     if (jn) { this.drag = {type: 'junction', j: jn, x0: x, y0: y}; return; }
@@ -615,7 +615,7 @@ export class Timeline {
       this.app.select(d.add ? [...new Set([...this.app.sel, ...ids])] : ids); return;
     }
     if (d.type === 'pan') { if (d.tap) { const h = this.hit(x, y); if (h?.c) this.app.select(linkedOf(this.p, h.c).map(z => z.id)); else { this.app.select([]); this.app.seek(Math.max(0, this.time(x))); } } return; }
-    if (d.type === 'scrub') { this.app.seek(this.app.playhead); return; }
+    if (d.type === 'scrub') { this.app.seek(this.app.playhead); if (d.wasPlaying) this.app.play(); return; }
     if (d.type.startsWith('loop')) { if (this.p.loop.b - this.p.loop.a < 0.05) this.p.loop.on = false; this.app.commit(t('Bucle')); return; }
     if (d.type === 'move') {
       if (!d.moved) {      // toque: si estaba en un grupo, dejar solo este
