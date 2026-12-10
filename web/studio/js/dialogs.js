@@ -228,8 +228,9 @@ function cloudDlg(app) {
         el('button.btn.primary.block.big', {type: 'button', onclick: async e => {
           const btn = e.currentTarget; btn.disabled = true;
           try {
+            prog.node.hidden = false; prog.set(0, t('Comprobando que no eres un robot…'));
             const ts = await share.turnstileToken(tsBox, app.prefs.theme);
-            tsBox.hidden = true; prog.node.hidden = false; prog.set(0, t('Preparando…'));
+            tsBox.hidden = true; prog.set(0, t('Preparando…'));
             await sync.enable(ts); render();
           } catch (err) { reportError(err, 'cloud.enable'); toast(err.message || t('No se pudo activar la nube'), 'error', 7000); btn.disabled = false; tsBox.hidden = true; prog.node.hidden = true; }
         }, html: ICONS.share + '<span>' + t('Activar la nube y crear código') + '</span>'}), prog.node);

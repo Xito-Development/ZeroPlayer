@@ -408,7 +408,7 @@ export class App extends Emitter {
   /** Añade vídeos de YouTube / YouTube Music. v: {id, title, channel, thumb, duration, music}. mode: 'both' | 'video' | 'audio' */
   async addYouTube(list, {at = null, mode = null, toTimeline = true} = {}) {
     const p = this.project; if (!p) return [];
-    const out = [];
+    const out = []; let first = null;
     for (const v0 of list) {
       let v = {...v0};
       if (!v.title || !v.duration) { const i = await yt.info(v.id); v = {...i, ...Object.fromEntries(Object.entries(v).filter(([, x]) => x))}; }
@@ -419,11 +419,16 @@ export class App extends Emitter {
       tel.crumb('youtube ' + (v.music ? 'music' : 'video'));
       if (toTimeline) {
         const md = mode || (v.music ? 'audio' : 'both');
-        const cs = this.addMediaToTimeline(m.id, {at: at ?? this.playhead, mode: md, commit: false});
-        if (cs?.length) at = Math.max(...cs.map(P.clipEnd));
+        // sin posición: se pone a continuación del último clip de la pista (como en CapCut)
+        const cs = this.addMediaToTimeline(m.id, {at, mode: md, commit: false});
+        if (cs?.length) { at = Math.max(...cs.map(P.clipEnd)); first ??= Math.min(...cs.map(c => c.start)); }
       }
     }
-    if (out.length) { this.commit(t('Añadir de YouTube')); this.save(); this.checkYouTubeDurations(); }
+    if (out.length) {
+      this.commit(t('Añadir de YouTube')); this.save(); this.checkYouTubeDurations();
+      // lleva el cabezal al principio de lo añadido para poder recortarlo enseguida (Q / W)
+      if (first != null && !this.playing) { this.seek(first); this.timeline.follow(first); }
+    }
     return out;
   }
 
@@ -432,7 +437,16 @@ export class App extends Emitter {
     const m = this.project?.media[mediaId]; if (!m || !(d > 0)) return;
     if (Math.abs((m.duration || 0) - d) < 0.5) return;
     const had = m.duration; m.duration = d;
-    for (const c of this.project.clips) if (c.mediaId === mediaId && (c.ytGuess || !had)) { c.dur = Math.max(0.5, (d - c.in) / c.speed); delete c.ytGuess; }
+    const p = this.project;
+    for (const c of [...p.clips].sort((a, b) => a.start - b.start)) {
+      if (c.mediaId !== mediaId || !(c.ytGuess || !had)) continue;
+      const oldEnd = P.clipEnd(c);
+      c.dur = Math.max(0.5, (d - c.in) / c.speed); delete c.ytGuess;
+      const delta = P.clipEnd(c) - oldEnd;
+      // lo que se puso detrás contando con la duración provisional se corre para que no se monte encima
+      if (Math.abs(delta) > 0.01) for (const x of p.clips) if (x !== c && x.trackId === c.trackId && x.start >= oldEnd - 0.02) x.start = Math.max(0, x.start + delta);
+      if (Math.abs(delta) > 0.01 && c.link) for (const l of p.clips) if (l !== c && l.link === c.link) { const le = P.clipEnd(l); l.dur = c.dur; delete l.ytGuess; for (const x of p.clips) if (x !== l && x.trackId === l.trackId && x.start >= le - 0.02) x.start = Math.max(0, x.start + delta); }
+    }
     this.history.reset(this.project); this.refreshAll(); this.saveSoon(); this.sync.changed();
   }
 

@@ -84,7 +84,7 @@ export async function turnstileToken(box, theme = 'dark') {
   await tsScript;
   box.hidden = false; box.innerHTML = '';
   return new Promise((res, rej) => {
-    window.turnstile.render(box, {sitekey: cfg.sitekey, action: 'studio', theme: theme === 'light' ? 'light' : 'dark', language: document.documentElement.lang || 'auto',
+    window.turnstile.render(box, {sitekey: cfg.sitekey, action: 'studio', appearance: 'interaction-only', theme: theme === 'light' ? 'light' : 'dark', language: document.documentElement.lang || 'auto',
       callback: tok => res(tok), 'error-callback': () => rej(new Error(t('No se pudo comprobar que no eres un robot. Prueba otra vez'))), 'expired-callback': () => {}});
   });
 }

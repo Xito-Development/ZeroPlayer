@@ -771,5 +771,6 @@ export default {
   "Vista previa grande": "Big preview",
   "Moverse en horizontal": "Scroll horizontally",
   "Moverse por la línea de tiempo": "Move along the timeline",
-  "Repetir el tramo A-B": "Loop the A-B section"
+  "Repetir el tramo A-B": "Loop the A-B section",
+  "Comprobando que no eres un robot…": "Checking you're not a robot\u2026"
 };

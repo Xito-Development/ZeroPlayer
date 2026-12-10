@@ -8,6 +8,12 @@ binding = "DB"
 database_name = "zeroplayer-relay"
 database_id = "2c54f416-f6f3-43a4-b9b3-cf0ff66a7f66"
 
+# ZeroPlayer Studio: su propia base (proyectos y archivos de la nube), aparte del Web Player
+[[d1_databases]]
+binding = "STUDIO_DB"
+database_name = "zeroplayer-studio"
+database_id = "4c4f443a-a80d-4409-9bd9-697b2172f3d4"
+
 # Conexión directa del mando (cloudflare/relay-do)
 [[durable_objects.bindings]]
 name = "SESSION"

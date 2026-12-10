@@ -44,7 +44,7 @@ const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(dat
 const num = (v, d) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : d; };
 const MB = 1048576, PARTIAL = 6 * 3600000;
 const lim = env => ({
-  file: num(env.STUDIO_FILE_MB, 100) * MB, project: num(env.STUDIO_PROJECT_MB, 200) * MB, total: num(env.STUDIO_TOTAL_MB, 350) * MB,
+  file: num(env.STUDIO_FILE_MB, 100) * MB, project: num(env.STUDIO_PROJECT_MB, 200) * MB, total: num(env.STUDIO_TOTAL_MB, env.STUDIO_DB ? 460 : 350) * MB,
   ipDay: num(env.STUDIO_IP_DAILY_MB, 250) * MB, day: num(env.STUDIO_DAILY_MB, 800) * MB, blobKeep: num(env.STUDIO_BLOB_DAYS, 14) * DAY,
 });
 function tsCfg(env) {

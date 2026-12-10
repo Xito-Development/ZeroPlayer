@@ -443,3 +443,16 @@ body.big-preview .side, body.big-preview .inspector { display: none !important; 
 .preview-wrap .ab-info { position: absolute; left: 12px; top: 10px; z-index: 6; margin: 0; backdrop-filter: blur(6px); background: rgba(3,20,12,.72); }
 .tp-left .time { white-space: nowrap; }
 @media (max-width: 640px) { .preview-wrap .ab-info { display: inline-block; font-size: 10px; left: 6px; top: 6px; } }
+/* transporte en móvil: que quepa todo */
+@media (max-width: 820px) {
+  .transport { gap: 4px; }
+  .tp-mid { gap: 2px; min-width: 0; }
+  .tp-mid .icon-btn { width: 34px; height: 34px; }
+  .tp-right { gap: 2px; }
+  .tp-right .meters { display: none; }
+}
+@media (max-width: 440px) {
+  #btnPrevBeat, #btnNextBeat, .tp-left .beat { display: none; }
+  .ab-btn { min-width: 22px; padding: 0 4px; }
+  .tp-right .icon-btn { width: 32px; height: 32px; }
+}
