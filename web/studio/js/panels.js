@@ -49,7 +49,7 @@ export function buildChrome(app) {
   $('#btnPrevBeat').onclick = () => app.seek(app.prevBeat());
   $('#btnNextBeat').onclick = () => app.seek(app.nextBeat());
   $('#btnLoop').onclick = () => app.toggleLoop();
-  setIcon('#btnBig', 'fit');
+  setIcon('#btnBig', 'grid');
   $('#btnBig').onclick = () => app.toggleBigPreview();
   $('#btnYtHide').onclick = () => { app.prefs.ytHidden = !app.prefs.ytHidden; app.savePrefs(); refresh(app); app.previewDirty = true; toast(app.prefs.ytHidden ? t('Vídeos de YouTube ocultos (se sigue oyendo el sonido)') : t('Vídeos de YouTube visibles'), 'info', 1600); };
   $('#btnA').onclick = () => app.setLoopA();
@@ -68,9 +68,11 @@ export function buildChrome(app) {
   app.on('zoom', pps => { zr.value = Math.round(100 * Math.log(pps / 2) / Math.log(600)); });
   const snapB = iconBtn('magnet', t('Imán (N)'), () => { app.project.settings.snap = !app.project.settings.snap; app.commit(t('Imán')); });
   snapB.id = 'btnMagnet';
+  const ripB = iconBtn('link', t('Pista magnética: al recortar o borrar, lo de detrás se acerca y no quedan huecos'), () => { const s0 = app.project.settings; s0.ripple = !s0.ripple; app.commit(t('Pista magnética')); toast(s0.ripple ? t('Pista magnética activada') : t('Pista magnética desactivada'), 'info', 1300); });
+  ripB.id = 'btnRipple';
   tools.append(
     el('div.tl-group', {}, iconBtn('split', t('Dividir (S)'), () => app.splitAtPlayhead()), iconBtn('copy', t('Duplicar (Ctrl+D)'), () => app.duplicateSel()), iconBtn('trash', t('Eliminar (Supr)'), () => app.deleteSel())),
-    el('div.tl-group', {}, snapB, iconBtn('marker', t('Marcador (M)'), () => app.addMarker()), iconBtn('text', t('Añadir texto'), () => app.addText()), iconBtn('mic', t('Grabar voz'), () => dialogs.record(app))),
+    el('div.tl-group', {}, snapB, ripB, iconBtn('marker', t('Marcador (M)'), () => app.addMarker()), iconBtn('text', t('Añadir texto'), () => app.addText()), iconBtn('mic', t('Grabar voz'), () => dialogs.record(app))),
     el('div.tl-spacer'),
     el('div.tl-group.zoom', {}, zoomOut, zr, zoomIn, iconBtn('fit', t('Ajustar (0)'), () => app.timeline.fit())),
     el('div.tl-group', {}, el('button.btn.small.ghost', {type: 'button', onclick: () => app.pickFiles({atPlayhead: true}), html: ICONS.plus + '<span>' + t('Importar') + '</span>'})),
@@ -142,6 +144,7 @@ export function refresh(app) {
   const ab = $('#abInfo'); ab.hidden = !lp.on;
   if (lp.on) ab.textContent = 'A ' + fmtTime(lp.a, 1) + ' → B ' + fmtTime(lp.b, 1) + '  ✕';
   $('#btnMagnet')?.classList.toggle('on', !!s.snap);
+  $('#btnRipple')?.classList.toggle('on', !!s.ripple);
   renderSide(app); refreshInspector(app);
 }
 const refreshSideSoon = debounce(app => renderSide(app), 60);
@@ -207,6 +210,15 @@ function sideYouTube(app) {
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
   q.addEventListener('paste', e => { const txt = e.clipboardData?.getData('text') || ''; if (yt.isLink(txt)) { e.preventDefault(); doSearch(txt); } });
   wrap.append(el('div.yt-searchbar', {}, el('span.ic', {html: ICONS.search}), q, el('button.btn.small.primary', {type: 'button', onclick: () => doSearch()}, t('Buscar'))), sugg);
+  // Transición automática: cada vídeo que añadas entra con esta transición respecto al anterior
+  const au = app.prefs.autoTrans ||= {on: false, type: 'cross', dur: 1};
+  const saveAu = () => app.savePrefs();
+  const auRow = el('div.auto-trans' + (au.on ? '.on' : ''), {},
+    toggle(t('Transición automática al añadir'), au.on, v => { au.on = v; auRow.classList.toggle('on', v); saveAu(); }),
+    el('div.row', {},
+      select('', au.type, [['cross', t('Fundido cruzado')], ['black', t('A negro')], ['white', t('A blanco')], ['slideL', t('Deslizar ←')], ['zoom', t('Zoom')], ['blur', t('Desenfoque')], ['wipe', t('Barrido')]], v => { au.type = v; saveAu(); }),
+      select('', String(au.dur), [['0.5', '0,5 s'], ['1', '1 s'], ['1.5', '1,5 s'], ['2', '2 s'], ['3', '3 s'], ['5', '5 s']], v => { au.dur = +v; saveAu(); })));
+  wrap.append(auRow);
   const tabs = segmented([['songs', t('Canciones')], ['videos', t('Vídeos')]], app._ytTab || 'songs', v => { app._ytTab = v; paint(); });
   wrap.append(tabs);
   if (app._ytPrev) {
@@ -225,7 +237,7 @@ function sideYouTube(app) {
   wrap.append(results);
   function row(v, asMusic) {
     const add = (mode) => { app.addYouTube([{...v, music: asMusic}], {mode}); if (isMobile()) closeSheets(); };
-    return el('div.yt-row', {},
+    return el('div.yt-row', {draggable: !isMobile(), title: t('Arrástralo a la línea de tiempo o pulsa +'), ondragstart: e => { e.dataTransfer.setData('text/x-zp-yt', JSON.stringify({...v, music: asMusic})); e.dataTransfer.effectAllowed = 'copy'; }},
       el('button.yt-th', {type: 'button', title: t('Vista previa'), onclick: () => { app._ytPrev = v; renderSide(app); }}, el('img', {src: v.thumb, alt: '', loading: 'lazy'}), v.duration ? el('span.yt-d', {}, fmtTime(v.duration, 0)) : null),
       el('div.yt-tx', {}, el('b', {}, v.title), el('small', {}, v.channel)),
       el('div.yt-acts', {},

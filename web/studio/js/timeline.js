@@ -436,7 +436,9 @@ export class Timeline {
       e.preventDefault(); const r = cv.getBoundingClientRect();
       const tm = Math.max(0, this.time(e.clientX - r.left)); const i = this.trackAt(e.clientY - r.top);
       const id = e.dataTransfer.getData('text/x-fw-media');
-      if (id) this.app.addMediaToTimeline(id, {at: this.snap(tm), trackIndex: i});
+      const ytv = e.dataTransfer.getData('text/x-zp-yt');
+      if (ytv) { try { const v = JSON.parse(ytv); this.app.addYouTube([v], {at: this.snap(tm), mode: v.music ? 'audio' : 'both'}); } catch {} }
+      else if (id) this.app.addMediaToTimeline(id, {at: this.snap(tm), trackIndex: i});
       else if (e.dataTransfer.files?.length) this.app.importFiles([...e.dataTransfer.files], {at: tm, trackIndex: i});
       this.snapLine = null;
     });

@@ -772,5 +772,19 @@ export default {
   "Moverse en horizontal": "Scroll horizontally",
   "Moverse por la línea de tiempo": "Move along the timeline",
   "Repetir el tramo A-B": "Loop the A-B section",
-  "Comprobando que no eres un robot…": "Checking you're not a robot\u2026"
+  "Comprobando que no eres un robot…": "Checking you're not a robot\u2026",
+  "Recortar al tramo A-B": "Trim to A-B section",
+  "Recortar el clip al tramo A-B": "Trim clip to the A-B section",
+  "Poner esta transición en todos los cortes de la pista": "Put this transition on every cut of the track",
+  "Transición puesta en {n} cortes": "Transition added to {n} cuts",
+  "Transición automática al añadir": "Automatic transition when adding",
+  "Arrástralo a la línea de tiempo o pulsa +": "Drag it to the timeline or press +",
+  "Cerrar los huecos de esta pista": "Close the gaps on this track",
+  "Cerrar huecos": "Close gaps",
+  "{n} huecos cerrados": "{n} gaps closed",
+  "No había huecos": "There were no gaps",
+  "Pista magnética: al recortar o borrar, lo de detrás se acerca y no quedan huecos": "Magnetic track: when trimming or deleting, what comes after moves up and no gaps are left",
+  "Pista magnética": "Magnetic track",
+  "Pista magnética activada": "Magnetic track on",
+  "Pista magnética desactivada": "Magnetic track off"
 };

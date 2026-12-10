@@ -312,6 +312,38 @@ export async function adoptProject(project, files, cloudInfo = null) {
 }
 
 /* ================= transición en un corte ================= */
+/** Pone la transición `type` de `d` segundos en el corte entre a (sale) y b (entra), con fundido cruzado del sonido si withAudio */
+export function applyCutTransition(P_, a, b, type, d, withAudio) {
+  d = clamp(d, 0.05, Math.max(0.05, Math.min(10, b.dur)));
+  b.transIn = {type, dur: d, audio: withAudio};
+  if (type !== 'cross') a.transOut = {type: type === 'fade' ? 'fade' : 'none', dur: Math.min(d, a.dur)};
+  else a.transOut = {type: 'none', dur: a.transOut?.dur || 0.5};
+  // Sonido: fundido CRUZADO de verdad (el de antes sigue sonando y baja mientras sube el nuevo).
+  // Vale para los vídeos/canciones de YouTube y para los audios de la misma pista que se tocan en el corte.
+  const at = b.start;
+  for (const c of P_.clips) {
+    const isSound = c.kind === 'audio' || P_.media[c.mediaId]?.type === 'youtube';
+    if (!isSound) continue;
+    const startsHere = Math.abs(c.start - at) < 0.06, endsHere = Math.abs(P.clipEnd(c) - at) < 0.06;
+    if (!startsHere && !endsHere) continue;
+    if (!withAudio) { if (c.transIn?.audio && startsHere) c.transIn.audio = false; continue; }
+    const prev = startsHere && P_.clips.find(x => x !== c && x.trackId === c.trackId && Math.abs(P.clipEnd(x) - at) < 0.06);
+    const next = endsHere && P_.clips.find(x => x !== c && x.trackId === c.trackId && Math.abs(x.start - at) < 0.06);
+    if (startsHere) {
+      c.fadeIn = Math.min(d, c.dur);
+      if (prev) { c.transIn = c === b ? b.transIn : {...(c.transIn || {}), type: c.transIn?.type && c.transIn.type !== 'none' ? c.transIn.type : 'cross', dur: d, audio: true}; prev.fadeOut = 0; }
+    }
+    if (endsHere && !next) c.fadeOut = Math.min(d, c.dur);   // sin nada detrás: se apaga suave
+  }
+}
+/** La misma transición en todos los cortes (clips que se tocan) de una pista. Devuelve cuántos */
+export function applyToAllCuts(P_, trackId, type, d, withAudio) {
+  const list = P_.clips.filter(c => c.trackId === trackId).sort((x, y) => x.start - y.start);
+  let n = 0;
+  for (let i = 1; i < list.length; i++) if (Math.abs(P.clipEnd(list[i - 1]) - list[i].start) < 0.06) { applyCutTransition(P_, list[i - 1], list[i], type, d, withAudio); n++; }
+  return n;
+}
+
 export function cutTransition(app, a, b) {
   const names = {none: t('Ninguna'), fade: t('Fundido'), cross: t('Fundido cruzado'), black: t('A negro'), white: t('A blanco'), slideL: t('Deslizar ←'), slideR: t('Deslizar →'), slideU: t('Deslizar ↑'), slideD: t('Deslizar ↓'), zoom: t('Zoom'), zoomOut: t('Rebote'), wipe: t('Barrido'), circle: t('Círculo'), blur: t('Desenfoque'), spin: t('Giro'), glitch: t('Glitch'), flash: t('Destello')};
   let type = b.transIn?.type && b.transIn.type !== 'none' ? b.transIn.type : 'cross';
@@ -319,37 +351,22 @@ export function cutTransition(app, a, b) {
   const grid = el('div.trans-grid');
   for (const k of Object.keys(names)) if (k !== 'none') grid.append(el('button.trans' + (k === type ? '.on' : ''), {type: 'button', dataset: {t: k}, onclick: e => { type = k; for (const x of grid.children) x.classList.remove('on'); e.currentTarget.classList.add('on'); }}, el('span.tv', {}, el('i')), el('span', {}, names[k])));
   const audio = toggle(t('Fundir también el audio'), true, () => {});
+  const allCuts = toggle(t('Poner esta transición en todos los cortes de la pista'), false, () => {});
   const body = el('div', {},
     el('p.hint', {}, t('Entre «{a}» y «{b}».', {a: app.project.media[a.mediaId]?.name || t('Texto'), b: app.project.media[b.mediaId]?.name || t('Texto')})),
     el('label.ctl', {}, el('div.ctl-top', {}, el('span', {}, t('Duración (segundos)'))), durIn),
     el('div.row.wrap', {}, ...[0.3, 0.5, 1, 1.5, 2, 3].map(v => el('button.btn.small.ghost', {type: 'button', onclick: () => { durIn.value = v; }}, v + ' s'))),
-    grid, audio);
+    grid, audio, allCuts);
   modal({title: t('Transición en el corte'), wide: true, body, actions: [
     {label: t('Quitar'), danger: true, onClick: () => { b.transIn = {type: 'none', dur: b.transIn?.dur || 0.5}; a.transOut = {type: 'none', dur: a.transOut?.dur || 0.5}; app.commit(t('Quitar transición')); }},
     {label: t('Cancelar')},
     {label: t('Aplicar'), primary: true, onClick: () => {
-      const d = clamp(+durIn.value || 1, 0.05, Math.max(0.05, Math.min(10, b.dur)));
+      const d = clamp(+durIn.value || 1, 0.05, 10);
       app._lastTransDur = d;
-      const withAudio = audio.querySelector('input').checked;
-      b.transIn = {type, dur: d, audio: withAudio};
-      if (type !== 'cross') a.transOut = {type: type === 'fade' ? 'fade' : 'none', dur: Math.min(d, a.dur)};
-      else a.transOut = {type: 'none', dur: a.transOut?.dur || 0.5};
-      // Sonido: fundido CRUZADO de verdad (el de antes sigue sonando y baja mientras sube el nuevo).
-      // Vale para los vídeos/canciones de YouTube y para los audios de la misma pista que se tocan en el corte.
-      const P_ = app.project, at = b.start;
-      for (const c of P_.clips) {
-        const isSound = c.kind === 'audio' || P_.media[c.mediaId]?.type === 'youtube';
-        if (!isSound) continue;
-        const startsHere = Math.abs(c.start - at) < 0.06, endsHere = Math.abs(P.clipEnd(c) - at) < 0.06;
-        if (!startsHere && !endsHere) continue;
-        if (!withAudio) { if (c.transIn?.audio && startsHere) c.transIn.audio = false; continue; }
-        const prev = startsHere && P_.clips.find(x => x !== c && x.trackId === c.trackId && Math.abs(P.clipEnd(x) - at) < 0.06);
-        const next = endsHere && P_.clips.find(x => x !== c && x.trackId === c.trackId && Math.abs(x.start - at) < 0.06);
-        if (startsHere) {
-          c.fadeIn = Math.min(d, c.dur);
-          if (prev) { c.transIn = c === b ? b.transIn : {...(c.transIn || {}), type: c.transIn?.type && c.transIn.type !== 'none' ? c.transIn.type : 'cross', dur: d, audio: true}; prev.fadeOut = 0; }
-        }
-        if (endsHere && !next) c.fadeOut = Math.min(d, c.dur);   // sin nada detrás: se apaga suave
+      applyCutTransition(app.project, a, b, type, d, audio.querySelector('input').checked);
+      if (allCuts.querySelector('input').checked) {
+        const n = applyToAllCuts(app.project, b.trackId, type, d, audio.querySelector('input').checked);
+        toast(t('Transición puesta en {n} cortes', {n}), 'ok', 2000);
       }
       tel.crumb('transicion corte ' + type);
       app.commit(t('Transición'));

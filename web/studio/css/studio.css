@@ -456,3 +456,9 @@ body.big-preview .side, body.big-preview .inspector { display: none !important; 
   .ab-btn { min-width: 22px; padding: 0 4px; }
   .tp-right .icon-btn { width: 32px; height: 32px; }
 }
+.auto-trans { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.auto-trans .row { display: none; gap: 6px; margin-top: 8px; }
+.auto-trans.on { border-color: rgba(93,242,176,.4); background: rgba(93,242,176,.05); }
+.auto-trans.on .row { display: flex; }
+.auto-trans .row select { flex: 1; min-width: 0; }
+.yt-row[draggable="true"] { cursor: grab; }

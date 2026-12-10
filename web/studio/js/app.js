@@ -422,6 +422,12 @@ export class App extends Emitter {
         // sin posición: se pone a continuación del último clip de la pista (como en CapCut)
         const cs = this.addMediaToTimeline(m.id, {at, mode: md, commit: false});
         if (cs?.length) { at = Math.max(...cs.map(P.clipEnd)); first ??= Math.min(...cs.map(c => c.start)); }
+        // transición automática con el clip anterior (si está activada en el panel de YouTube)
+        const au = this.prefs.autoTrans;
+        if (au?.on && cs?.length) for (const c of cs) {
+          const prev = p.clips.find(x => x !== c && x.trackId === c.trackId && Math.abs(P.clipEnd(x) - c.start) < 0.06);
+          if (prev) dialogs.applyCutTransition(p, prev, c, au.type || 'cross', au.dur || 1, true);
+        }
       }
     }
     if (out.length) {
@@ -510,6 +516,7 @@ export class App extends Emitter {
   }
 
   deleteSel(ripple = false) {
+    ripple = ripple || !!this.project.settings.ripple;
     const ids = [...this.sel]; if (!ids.length) return;
     const locked = ids.some(id => this.trackOfClip(this.clip(id))?.lock); if (locked) { this.toastLocked(); return; }
     if (ripple) P.rippleDelete(this.project, ids); else this.project.clips = this.project.clips.filter(c => !this.sel.has(c.id));
@@ -574,11 +581,19 @@ export class App extends Emitter {
     let list = this.selected().filter(c => tm > c.start && tm < P.clipEnd(c));
     if (!list.length) list = p.clips.filter(c => tm > c.start && tm < P.clipEnd(c) && !this.trackOfClip(c)?.lock);
     if (!list.length) { toast(t('Coloca el cabezal sobre un clip')); return; }
+    const mag = !!p.settings.ripple, done = new Set();
     for (const c of list) {
-      if (side === 'start') { const d = tm - c.start; if (!c.afx?.reverse) c.in += d * c.speed; c.start = tm; c.dur -= d; }
-      else c.dur = tm - c.start;
+      if (done.has(c.id)) continue; done.add(c.id);
+      const oldEnd = P.clipEnd(c);
+      if (side === 'start') {
+        const d = tm - c.start; if (!c.afx?.reverse) c.in += d * c.speed; c.dur -= d;
+        if (mag) { rippleAfterTrim(c, oldEnd, -d); } else c.start = tm;
+      } else { c.dur = tm - c.start; if (mag) rippleAfterTrim(c, oldEnd, -(oldEnd - tm)); }
+      delete c.ytGuess;
       c.fadeIn = Math.min(c.fadeIn, c.dur); c.fadeOut = Math.min(c.fadeOut, c.dur - c.fadeIn);
     }
+    // con pista magnética, lo de detrás se acerca para no dejar hueco
+    function rippleAfterTrim(c, oldEnd, delta) { P.rippleShift(p, c.trackId, oldEnd, delta, c); }
     this.commit(side === 'start' ? t('Recortar el principio') : t('Recortar el final'));
   }
 
@@ -655,6 +670,19 @@ export class App extends Emitter {
     toast(t('B en {t}', {t: fmtTime(p.loop.b, 2)}), 'info', 900);
     if (this.playhead >= p.loop.b || this.playhead < p.loop.a) this.seek(p.loop.a);
   }
+  /** Deja el clip (y su pareja enlazada) solo con la parte que cae dentro del tramo A-B */
+  trimToLoop(c) {
+    const p = this.project, {a, b} = p.loop;
+    const group = c.link ? p.clips.filter(x => x.link === c.link) : [c];
+    for (const x of group) {
+      const s0 = Math.max(x.start, a), e0 = Math.min(P.clipEnd(x), b);
+      if (e0 - s0 < 0.05) continue;
+      const oldStart = x.start, oldEnd = P.clipEnd(x);
+      x.in += (s0 - x.start) * x.speed; x.dur = e0 - s0; delete x.ytGuess;
+      if (p.settings.ripple) P.rippleShift(p, x.trackId, oldEnd, -((s0 - oldStart) + (oldEnd - e0)), x); else x.start = s0;
+    }
+    this.commit(t('Recortar al tramo A-B'));
+  }
   loopRange(a, b, play = true) {
     const p = this.project; p.loop = {on: true, a: Math.max(0, a), b: Math.max(a + 0.05, b)};
     this.commit(t('Repetir tramo A-B')); this.seek(p.loop.a); if (play && !this.playing) this.play();
@@ -672,6 +700,7 @@ export class App extends Emitter {
       c.kind === 'video' && m?.hasAudio && !c.link && m.type !== 'youtube' ? {label: t('Extraer el audio a otra pista'), icon: 'wave', onClick: () => panels.extractAudio(this, c)} : null,
       m?.type === 'youtube' ? {label: t('Sustituir por un archivo mío…'), icon: 'upload', onClick: () => this.pickReplace(m.id)} : null,
       m?.type === 'youtube' ? {label: t('Abrir en YouTube'), icon: 'link', onClick: () => window.open(yt.watchUrl(m.yt, m.music), '_blank', 'noopener')} : null,
+      this.project.loop.on && this.project.loop.a < P.clipEnd(c) && this.project.loop.b > c.start && (this.project.loop.a > c.start + 0.01 || this.project.loop.b < P.clipEnd(c) - 0.01) ? {label: t('Recortar el clip al tramo A-B'), icon: 'scissors', onClick: () => this.trimToLoop(c)} : null,
       {label: many ? t('Repetir la selección (A-B)') : t('Repetir este clip (A-B)'), icon: 'loop', key: 'L', onClick: () => { const cs = this.project.clips.filter(z => this.sel.has(z.id)); const list = cs.length ? cs : [c]; this.loopRange(Math.min(...list.map(z => z.start)), Math.max(...list.map(z => P.clipEnd(z)))); }},
       {label: t('Transición de entrada…'), icon: 'trans', onClick: () => { const prev = this.project.clips.filter(z => z.trackId === c.trackId && Math.abs(P.clipEnd(z) - c.start) < 0.06)[0]; if (prev) dialogs.cutTransition(this, prev, c); else { this.select([c.id]); this.setSide('trans'); } }},
       c.kind === 'audio' && m?.type !== 'youtube' ? {label: this.analysisFor(c.mediaId) ? t('Ver el ritmo') : t('Detectar ritmo (BPM)'), icon: 'beat', onClick: () => { this.setSide('beat'); if (!this.analysisFor(c.mediaId)) this.analyse(c.mediaId); }} : null,
@@ -693,6 +722,7 @@ export class App extends Emitter {
       {label: t('Añadir marcador'), icon: 'marker', onClick: () => this.addMarker(tm)},
       {label: t('Importar archivos…'), icon: 'upload', onClick: () => { this.seek(tm); this.pickFiles({atPlayhead: true}); }},
       '-',
+      tr ? {label: t('Cerrar los huecos de esta pista'), icon: 'magnet', onClick: () => { const n = P.closeGaps(this.project, tr.id); this.commit(t('Cerrar huecos')); toast(n ? t('{n} huecos cerrados', {n}) : t('No había huecos'), 'info', 1400); }} : null,
       {label: t('Añadir pista…'), icon: 'plus', onClick: () => this.addTrackMenu(x, y)},
     ]);
   }

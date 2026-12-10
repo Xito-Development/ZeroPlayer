@@ -1,7 +1,7 @@
 /* ZeroPlayer Studio · modelo de datos del proyecto, deshacer/rehacer y utilidades de tiempo */
 import {uid, clamp} from './util.js';
 
-export const APP_VERSION = '1.3.1';
+export const APP_VERSION = '1.4.0';
 export const FORMAT = 1;
 
 export const ASPECTS = {
@@ -24,7 +24,7 @@ export function newProject(opts = {}) {
     created: Date.now(), updated: Date.now(),
     settings: {
       aspect: opts.aspect || '16:9', width: w, height: h, fps: 30, bg: '#000000', bgMode: 'color',
-      bpm: 120, timeSig: 4, gridOffset: 0, snap: true, master: 1, limiter: true,
+      bpm: 120, timeSig: 4, gridOffset: 0, snap: true, ripple: true, master: 1, limiter: true,
       masterEq: {low: 0, mid: 0, high: 0}, metronome: {on: false, volume: 0.6, accent: true, sound: 'click', countIn: 1, export: false, follow: ''},
       latencyMs: 0,
     },
@@ -175,6 +175,26 @@ export function linkedOf(p, c) {
   return p.clips.filter(x => x.link === c.link);
 }
 
+/** Pista magnética: corre `delta` segundos todo lo que empieza en `from` o después en esa pista (y sus parejas enlazadas) */
+export function rippleShift(p, trackId, from, delta, skip = null) {
+  if (Math.abs(delta) < 1e-4) return;
+  const moved = new Set(skip ? [skip.id] : []);
+  for (const c of p.clips) {
+    if (c.trackId !== trackId || c.start < from - 0.02 || moved.has(c.id)) continue;
+    c.start = Math.max(0, c.start + delta); moved.add(c.id);
+    if (c.link) for (const l of p.clips) if (l.link === c.link && !moved.has(l.id) && l.trackId !== trackId) { l.start = Math.max(0, l.start + delta); moved.add(l.id); }
+  }
+}
+/** Quita todos los huecos de una pista (los clips quedan seguidos desde el primero) */
+export function closeGaps(p, trackId) {
+  const list = p.clips.filter(c => c.trackId === trackId).sort((a, b) => a.start - b.start);
+  let n = 0;
+  for (let i = 1; i < list.length; i++) {
+    const gap = list[i].start - clipEnd(list[i - 1]);
+    if (gap > 0.01) { rippleShift(p, trackId, list[i].start, -gap); n++; }
+  }
+  return n;
+}
 export function rippleDelete(p, ids) {
   const set = new Set(ids);
   const removed = p.clips.filter(c => set.has(c.id));

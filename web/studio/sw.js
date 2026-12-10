@@ -1,5 +1,5 @@
 /* ZeroPlayer Studio · funciona sin conexión (guarda la app en caché; tus proyectos ya están en el dispositivo) */
-const VERSION = 'zp-studio-v1.3.1';
+const VERSION = 'zp-studio-v1.4.0';
 const SHELL = [
   './', 'carga', 'carga.js', 'css/studio.css', 'manifest.webmanifest',
   'js/main.js', 'js/app.js', 'js/util.js', 'js/i18n.js', 'js/i18n-en.js', 'js/project.js', 'js/store.js', 'js/media.js', 'js/audio.js',
