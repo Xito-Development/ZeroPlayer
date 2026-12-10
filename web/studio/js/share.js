@@ -104,6 +104,16 @@ export function cloudPut(code, base, project, force = false) {
   const clean = {...project}; delete clean.cloud;
   return api('cloud/' + normCode(code), {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({base, force, project: clean})});
 }
+/** Al cerrar la página: último intento de subir los cambios (solo si caben en una petición «keepalive», < 60 KB) */
+export function cloudPutOnExit(code, base, project) {
+  try {
+    const clean = {...project}; delete clean.cloud;
+    const body = JSON.stringify({base, force: false, project: clean});
+    if (body.length > 60000) return false;
+    fetch(API + 'cloud/' + normCode(code), {method: 'PUT', headers: {'Content-Type': 'application/json'}, body, keepalive: true}).catch(() => {});
+    return true;
+  } catch { return false; }
+}
 
 function putPart(url, headers, body, onProgress, signal) {
   return new Promise((res, rej) => {

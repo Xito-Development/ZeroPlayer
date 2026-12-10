@@ -18,6 +18,8 @@ export function parseLinks(text) {
   return out;
 }
 export const isLink = text => RE.test(String(text || ''));
+/** Enlace de lista de reproducción o álbum (…list=PL…) sin vídeo concreto */
+export function playlistId(text) { const m = String(text || '').match(/[?&]list=([A-Za-z0-9_-]{10,80})/); return m && !RE.test(text) ? m[1] : null; }
 export const thumbUrl = id => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 export const watchUrl = (id, music) => (music ? 'https://music.youtube.com/watch?v=' : 'https://www.youtube.com/watch?v=') + id;
 
@@ -36,16 +38,29 @@ export async function info(id) {
 }
 
 /** Búsqueda en YouTube Music y YouTube (la misma del Web Player de ZeroPlayer, sin clave) */
-export async function search(q) {
-  const hl = (navigator.language || 'es').slice(0, 2);
-  const r = await fetch('/web-player/api?' + new URLSearchParams({a: 'ytm', op: 'search', hl, q}));
+const HL = () => (navigator.language || 'es').slice(0, 2);
+async function ytm(params) {
+  const r = await fetch('/web-player/api?' + new URLSearchParams({a: 'ytm', hl: HL(), ...params}));
   if (!r.ok) throw new Error(r.status === 429 ? t('Demasiadas búsquedas seguidas. Espera un momento.') : t('No se pudo buscar en YouTube'));
-  const j = await r.json();
-  const items = (j.tracks || []).filter(x => /^[A-Za-z0-9_-]{11}$/.test(x.id || '')).map(x => ({
-    id: x.id, title: x.t || '', channel: [x.a, x.al].filter(Boolean).join(' · '), thumb: x.th || thumbUrl(x.id), duration: x.d || 0, video: !!x.v,
-  }));
-  return {songs: items.filter(x => !x.video), videos: items.filter(x => x.video)};
+  return r.json();
 }
+const mapTracks = list => (list || []).filter(x => /^[A-Za-z0-9_-]{11}$/.test(x.id || '')).map(x => ({
+  id: x.id, title: x.t || '', channel: [x.a, x.al].filter(Boolean).join(' · '), thumb: x.th || thumbUrl(x.id), duration: x.d || 0, video: !!x.v,
+}));
+export async function search(q) {
+  const j = await ytm({op: 'search', q});
+  const items = mapTracks(j.tracks);
+  const lists = (j.collections || []).filter(c => c.id && ['ALBUM', 'PLAYLIST', 'ARTIST', 'SINGLE', 'EP'].includes(String(c.kind).toUpperCase()))
+    .map(c => ({id: c.id, title: c.title || '', sub: c.subtitle || '', thumb: c.thumb || '', kind: String(c.kind).toUpperCase()}));
+  return {songs: items.filter(x => !x.video), videos: items.filter(x => x.video), lists};
+}
+/** Canciones de un álbum, lista o artista */
+export async function page(id, kind = '') {
+  const j = await ytm({op: 'page', id, kind});
+  return {title: j.title || '', sub: j.subtitle || '', thumb: j.thumb || '', tracks: mapTracks(j.tracks)};
+}
+/** Canciones parecidas (la «radio» de YouTube Music a partir de una canción) */
+export async function radio(id) { return mapTracks((await ytm({op: 'radio', id})).tracks).filter(x => x.id !== id); }
 export async function suggest(q) {
   try { const r = await fetch('/web-player/api?' + new URLSearchParams({a: 'ytm', op: 'suggest', hl: (navigator.language || 'es').slice(0, 2), q})); return r.ok ? (await r.json()).items || [] : []; } catch { return []; }
 }

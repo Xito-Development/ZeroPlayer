@@ -59,6 +59,11 @@ export class Sync {
     };
     setTimeout(tick, 5000);
     addEventListener('focus', () => this.check());
+    // cerrar la pestaña con cambios sin subir: se intenta enviarlos (si ya no llegan, se suben al volver a abrir)
+    addEventListener('pagehide', () => {
+      const p = this.p;
+      if (this.dirty && p?.cloud && !p.cloud.view && navigator.onLine && !this.busy) { p.lastBy = cloud.deviceName(this.app); cloud.cloudPutOnExit(p.cloud.code, p.cloud.ver, p); }
+    });
     addEventListener('online', () => { if (this.linked) { this.set(this.dirty ? 'dirty' : 'synced'); this.pushSoon(500); this.check(); } });
     addEventListener('offline', () => this.linked && this.set('offline'));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.check(); else if (this.dirty) this.push(); });

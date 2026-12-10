@@ -74,7 +74,7 @@ export function buildChrome(app) {
     el('div.tl-group', {}, iconBtn('split', t('Dividir (S)'), () => app.splitAtPlayhead()), iconBtn('copy', t('Duplicar (Ctrl+D)'), () => app.duplicateSel()), iconBtn('trash', t('Eliminar (Supr)'), () => app.deleteSel())),
     el('div.tl-group', {}, snapB, ripB, iconBtn('marker', t('Marcador (M)'), () => app.addMarker()), iconBtn('text', t('Añadir texto'), () => app.addText()), iconBtn('mic', t('Grabar voz'), () => dialogs.record(app))),
     el('div.tl-spacer'),
-    el('div.tl-group.zoom', {}, zoomOut, zr, zoomIn, iconBtn('fit', t('Ajustar (0)'), () => app.timeline.fit())),
+    el('div.tl-group.zoom', {}, zoomOut, zr, zoomIn, iconBtn('fit', t('Ajustar (Z)'), () => app.timeline.fit())),
     el('div.tl-group', {}, el('button.btn.small.ghost', {type: 'button', onclick: () => app.pickFiles({atPlayhead: true}), html: ICONS.plus + '<span>' + t('Importar') + '</span>'})),
   );
 
@@ -195,6 +195,8 @@ function sideYouTube(app) {
   const doSearch = async (text) => {
     text = (text ?? q.value).trim(); if (!text) return;
     if (yt.isLink(text)) { q.value = ''; app._ytQ = ''; await app.addYouTube(yt.parseLinks(text)); if (isMobile()) closeSheets(); return; }
+    const pl = yt.playlistId(text);
+    if (pl) { q.value = ''; return openList({id: pl, title: t('Lista de reproducción'), kind: 'PLAYLIST'}); }
     app._ytQ = text; q.value = text; sugg.innerHTML = '';
     // historial de búsquedas (las 10 últimas)
     const h = (app.prefs.ytHist || []).filter(x => x.toLowerCase() !== text.toLowerCase()); h.unshift(text); app.prefs.ytHist = h.slice(0, 10); app.savePrefs();
@@ -221,7 +223,7 @@ function sideYouTube(app) {
       select('', au.type, [['cross', t('Fundido cruzado')], ['black', t('A negro')], ['white', t('A blanco')], ['slideL', t('Deslizar ←')], ['zoom', t('Zoom')], ['blur', t('Desenfoque')], ['wipe', t('Barrido')]], v => { au.type = v; saveAu(); }),
       select('', String(au.dur), [['0.5', '0,5 s'], ['1', '1 s'], ['1.5', '1,5 s'], ['2', '2 s'], ['3', '3 s'], ['5', '5 s']], v => { au.dur = +v; saveAu(); })));
   wrap.append(auRow);
-  const tabs = segmented([['songs', t('Canciones')], ['videos', t('Vídeos')]], app._ytTab || 'songs', v => { app._ytTab = v; paint(); });
+  const tabs = segmented([['songs', t('Canciones')], ['videos', t('Vídeos')], ['lists', t('Álbumes')]], app._ytTab || 'songs', v => { app._ytTab = v; app._ytCol = null; paint(); });
   wrap.append(tabs);
   if (app._ytPrev) {
     // Vista previa SIN reproducción automática: se ve la portada y solo suena si le das al botón
@@ -249,11 +251,41 @@ function sideYouTube(app) {
           {label: t('Añadir solo el vídeo (sin sonido)'), icon: 'eye', onClick: () => add('video')},
           {label: t('Añadir solo la música / el audio'), icon: 'wave', onClick: () => add('audio')},
           {label: t('Vista previa'), icon: 'play', onClick: () => { app._ytPrev = v; renderSide(app); }},
+          {label: t('Canciones parecidas'), icon: 'sparkle', onClick: () => similar(v)},
           {label: t('Abrir en YouTube'), icon: 'link', onClick: () => window.open(yt.watchUrl(v.id, asMusic), '_blank', 'noopener')},
         ]); })));
   }
+  async function openList(c) {
+    results.innerHTML = ''; results.append(el('div.yt-loading', {}, el('i.spin'), t('Cargando…')));
+    try { const pg = await yt.page(c.id, c.kind); app._ytCol = {...c, ...pg, title: pg.title || c.title, sub: pg.sub || c.sub}; app._ytTab = 'lists'; tel.crumb('youtube lista'); }
+    catch (e) { results.innerHTML = ''; results.append(el('p.warn', {}, e.message)); return; }
+    paint();
+  }
+  async function similar(v) {
+    results.innerHTML = ''; results.append(el('div.yt-loading', {}, el('i.spin'), t('Buscando parecidas…')));
+    try { const list = await yt.radio(v.id); app._ytCol = {id: 'radio:' + v.id, title: t('Parecidas a «{n}»', {n: v.title}), sub: 'YouTube Music', thumb: v.thumb, tracks: list}; app._ytTab = 'lists'; tel.crumb('youtube parecidas'); }
+    catch (e) { results.innerHTML = ''; results.append(el('p.warn', {}, e.message)); return; }
+    paint();
+  }
+  app._ytSimilar = similar;
+  function paintCollection(c) {
+    const addAll = async (mode) => {
+      const list = c.tracks.slice(0, 50);
+      if (c.tracks.length > 50) toast(t('Se añaden las 50 primeras'), 'info', 2500);
+      await app.addYouTube(list.map(x => ({...x, music: !x.video})), {mode}); if (isMobile()) closeSheets();
+    };
+    results.append(el('div.yt-col', {},
+      el('button.link-btn', {type: 'button', onclick: () => { app._ytCol = null; paint(); }}, '← ' + t('Volver')),
+      el('div.yt-col-head', {}, c.thumb ? el('img', {src: c.thumb, alt: ''}) : null, el('div', {}, el('b', {}, c.title), el('small', {}, [c.sub, t('{n} canciones', {n: c.tracks.length})].filter(Boolean).join(' · ')))),
+      c.tracks.length ? el('div.row.wrap', {},
+        el('button.btn.small.primary', {type: 'button', onclick: () => addAll('audio')}, t('Añadir todas (música)')),
+        el('button.btn.small.ghost', {type: 'button', onclick: () => addAll('both')}, t('Añadir todas (vídeo)'))) : null));
+    if (!c.tracks.length) results.append(el('p.hint.center', {}, t('Sin resultados')));
+    for (const v of c.tracks) results.append(row(v, !v.video));
+  }
   function paint() {
     results.innerHTML = '';
+    if (app._ytCol) { paintCollection(app._ytCol); return; }
     const r = app._ytRes;
     if (!r) {
       const hist = app.prefs.ytHist || [];
@@ -267,7 +299,16 @@ function sideYouTube(app) {
         el('p.hint', {}, t('Los clips de YouTube se reproducen con su reproductor oficial y se pueden recortar, encadenar con transiciones y sincronizar entre PCs. No se pueden exportar a un archivo.'))));
       return;
     }
-    const tab = app._ytTab || 'songs'; const list = tab === 'songs' ? r.songs : r.videos;
+    const tab = app._ytTab || 'songs';
+    if (tab === 'lists') {
+      if (!r.lists?.length) { results.append(el('p.hint.center', {}, t('Sin resultados'))); return; }
+      const kindName = k => ({ALBUM: t('Álbum'), SINGLE: t('Sencillo'), EP: 'EP', PLAYLIST: t('Lista'), ARTIST: t('Artista')})[k] || k;
+      for (const c of r.lists) results.append(el('button.yt-row.yt-list', {type: 'button', onclick: () => openList(c)},
+        el('span.yt-th', {}, c.thumb ? el('img', {src: c.thumb, alt: '', loading: 'lazy'}) : null),
+        el('div.yt-tx', {}, el('b', {}, c.title), el('small', {}, kindName(c.kind) + (c.sub ? ' · ' + c.sub.split(' • ').slice(1).join(' · ') : '')))));
+      return;
+    }
+    const list = tab === 'songs' ? r.songs : r.videos;
     if (!list.length) { results.append(el('p.hint.center', {}, t('Sin resultados'))); return; }
     for (const v of list) results.append(row(v, tab === 'songs'));
   }
@@ -633,6 +674,7 @@ function clipInspector(app, list) {
     sl(t('Fundido de salida del sonido'), x => x.fadeOut || 0, (x, v) => { x.fadeOut = Math.min(v, x.dur); }, {min: 0, max: Math.min(10, c.dur), step: 0.1, fmt: v => v.toFixed(1) + ' s', reset: 0}),
     m.ytAlt ? el('p.hint', {}, t('Se usa otra versión: «{n}» (la original no se deja ver fuera de YouTube).', {n: m.ytAlt})) : null,
     el('div.row.wrap', {},
+      el('button.btn.small.ghost', {type: 'button', title: t('Canciones parecidas para seguir la mezcla'), onclick: () => { app._ytCol = null; app.setSide('yt'); openSide(app, true); setTimeout(() => app._ytSimilar?.({id: m.yt, title: m.name, thumb: m.thumb}), 60); }}, t('Canciones parecidas')),
       el('button.btn.small.ghost', {type: 'button', title: t('Busca otra subida de la misma canción o vídeo (con letra, audio oficial, directo…)'), onclick: async () => { const ok = await app.ytFallback(m, 150); if (!ok) toast(t('No he encontrado otra versión'), 'info'); }}, t('Probar otra versión')),
       m.ytOrig && m.ytOrig !== m.yt ? el('button.btn.small.ghost', {type: 'button', onclick: () => { m.yt = m.ytOrig; m.thumb = yt.thumbUrl(m.yt); delete m.ytAlt; app.yt.failed.delete(m.yt); app.commit(t('Versión original')); }}, t('Volver a la original')) : null,
       el('button.btn.small.ghost', {type: 'button', onclick: () => app.pickReplace(m.id)}, t('Sustituir por un archivo mío…')),
