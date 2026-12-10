@@ -27,7 +27,7 @@ export async function show(app) {
       el('a.btn.ghost.small.hide-s', {href: '/', title: 'ZeroPlayer'}, 'ZeroPlayer ↗')));
   const hero = el('section.home-hero', {},
     el('h1', {}, el('span.fire', {}, t('Mezcla vídeo y música')), el('br'), t('al ritmo, en tu navegador.')),
-    el('p', {}, t('Edita, detecta el BPM y los cambios de la canción, añade transiciones y efectos, exporta en MP4 o MP3 y comparte tus proyectos con un código.')));
+    el('p', {}, t('Busca en YouTube y YouTube Music o usa tus archivos, recorta, encadena con transiciones, detecta el BPM y sigue editando en otro PC con un código.')));
   const tpl = el('div.tpl-grid');
   for (const tp of TEMPLATES()) {
     const ratio = tp.aspect.replace(':', '/');
@@ -35,9 +35,11 @@ export async function show(app) {
       el('span.tpl-shape', {}, el('i', {style: {aspectRatio: tp.music || tp.podcast ? '16/9' : ratio}, html: tp.music ? ICONS.wave : tp.podcast ? ICONS.mic : ICONS.media})),
       el('b', {}, tp.name), el('small', {}, tp.sub)));
   }
+  const install = el('button.btn.ghost', {type: 'button', hidden: !window.zpInstall, onclick: async () => { const ev = window.zpInstall; if (!ev) return; ev.prompt(); try { await ev.userChoice; } catch {} window.zpInstall = null; install.hidden = true; }, html: ICONS.export + '<span>' + t('Instalar como app') + '</span>'});
+  addEventListener('zp-installable', () => { install.hidden = false; });
   const actions = el('div.home-actions', {},
     el('button.btn.ghost', {type: 'button', onclick: () => dialogs.openCode(app), html: ICONS.key + '<span>' + t('Abrir con código') + '</span>'}),
-    el('button.btn.ghost', {type: 'button', onclick: () => openFile(app), html: ICONS.folder + '<span>' + t('Abrir archivo .zpstudio') + '</span>'}));
+    el('button.btn.ghost', {type: 'button', onclick: () => openFile(app), html: ICONS.folder + '<span>' + t('Abrir archivo .zpstudio') + '</span>'}), install);
   const listBox = el('div.proj-grid');
   const usage = el('p.hint.center');
   root.append(head, el('main.home-main', {}, hero,
@@ -59,7 +61,8 @@ async function renderList(app, box) {
   for (const r of list) {
     const ratio = (P.ASPECTS[r.aspect] || [16, 9]).join('/');
     const card = el('div.proj-card', {tabindex: 0, role: 'button', onclick: e => { if (!e.target.closest('.icon-btn')) open(app, r.id); }, onkeydown: e => { if (e.key === 'Enter') open(app, r.id); }},
-      el('div.pc-thumb', {style: {aspectRatio: ratio}}, r.thumb ? el('img', {src: r.thumb, alt: ''}) : el('span', {html: ICONS.media})),
+      el('div.pc-thumb', {style: {aspectRatio: ratio}}, r.thumb ? el('img', {src: r.thumb, alt: '', loading: 'lazy'}) : el('span', {html: ICONS.media}),
+        r.cloud ? el('span.pc-cloud' + (r.cloud.view ? '.view' : ''), {title: r.cloud.view ? t('Solo ver') : t('Sincronizado con la nube')}, el('span', {html: ICONS.cloud}), r.cloud.view ? t('Solo ver') : share.prettyCode(r.cloud.code)) : null),
       el('div.pc-info', {}, el('b', {}, r.name),
         el('small', {}, new Date(r.updated).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) + ' · ' + fmtTime(r.duration || 0, 0) + (r.size ? ' · ' + fmtBytes(r.size) : ''))),
       iconBtn('more', t('Opciones'), e => { e.stopPropagation(); const b = e.currentTarget.getBoundingClientRect(); projMenu(app, r, b.left, b.bottom, box); }));

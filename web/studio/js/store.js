@@ -43,7 +43,7 @@ export async function listProjects() {
   const db = await open();
   const all = await req(db.transaction('projects').objectStore('projects').getAll());
   // La lista no necesita el proyecto entero
-  return all.map(p => ({id: p.id, name: p.name, updated: p.updated, created: p.created, thumb: p.thumb, duration: p.duration || 0, size: p.size || 0, aspect: p.aspect}))
+  return all.map(p => ({id: p.id, name: p.name, updated: p.updated, created: p.created, thumb: p.thumb, duration: p.duration || 0, size: p.size || 0, aspect: p.aspect, cloud: p.data?.cloud ? {code: p.data.cloud.code, view: !!p.data.cloud.view} : null}))
     .sort((a, b) => b.updated - a.updated);
 }
 

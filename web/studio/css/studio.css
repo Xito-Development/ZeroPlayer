@@ -468,3 +468,7 @@ body.big-preview .side, body.big-preview .inspector { display: none !important; 
 .yt-sub { display: block; color: var(--muted); margin: 6px 0 4px; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
 .link-show { text-align: center; margin: 4px 0 10px; } .link-show code { font: 600 13px/1.4 ui-monospace, monospace; color: #5df2b0; background: rgba(93,242,176,.08); padding: 4px 10px; border-radius: 8px; user-select: all; }
 .present-title { color: #fff; font-weight: 700; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; margin-right: 6px; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.pc-thumb { position: relative; }
+.pc-cloud { position: absolute; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: rgba(3,20,12,.8); color: #5df2b0; font: 700 11px/1 var(--mono, ui-monospace, monospace); backdrop-filter: blur(4px); }
+.pc-cloud svg { width: 12px; height: 12px; }
+.pc-cloud.view { color: #f5b942; }

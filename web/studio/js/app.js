@@ -151,6 +151,12 @@ export class App extends Emitter {
 
   thumbFor(p) {
     try {
+      // proyecto solo con YouTube: el lienzo sale negro, así que se usa la portada del primer vídeo
+      const vis = p.clips.filter(c => c.kind === 'video' || c.kind === 'image');
+      if (vis.length && vis.every(c => p.media[c.mediaId]?.type === 'youtube')) {
+        const first = vis.sort((a, b) => a.start - b.start)[0]; const m = p.media[first.mediaId];
+        if (m?.thumb) return m.thumb;
+      }
       if (!this.preview || this.project !== p || !this.preview.width) return this._lastThumb || null;
       const c = document.createElement('canvas'); const w = 240; const h = Math.round(w * p.settings.height / p.settings.width);
       c.width = w; c.height = Math.min(h, 427); c.getContext('2d').drawImage(this.preview, 0, 0, c.width, c.height);
@@ -200,6 +206,8 @@ export class App extends Emitter {
     if (this.project.loop.on && (this.playhead < this.project.loop.a || this.playhead >= this.project.loop.b)) this.playhead = this.project.loop.a;
     else if (this.playhead >= d - 0.02 && d > 0) this.playhead = 0;
     this.playing = true; this.updatePlayBtn();
+    // Dentro del mismo toque/clic: los navegadores (sobre todo en móvil) solo dejan sonar a YouTube si arranca aquí
+    try { this.yt.kick(this.project, this.playhead); } catch {}
     tel.crumb('play');
     try { await this.audio.play(this.project, this.playhead, id => this.analysisFor(id)); }
     catch (e) { reportError(e, 'play'); this.playing = false; this.updatePlayBtn(); toast(t('No se pudo reproducir el audio'), 'error'); }
@@ -803,6 +811,8 @@ export class App extends Emitter {
       const act = {
         ' ': () => this.toggle(),
         'k': () => this.toggle(),
+        'j': () => this.seek(Math.max(0, this.playhead - 5)),
+        'f': () => !mod && $('#btnFull')?.click(),
         's': () => !mod && this.splitAtPlayhead(),
         'q': () => !mod && this.trimToPlayhead('start'),
         'w': () => !mod && this.trimToPlayhead('end'),

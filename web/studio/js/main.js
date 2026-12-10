@@ -35,6 +35,8 @@ async function start() {
   if (tel.consent() == null) setTimeout(() => dialogs.consent(), 500);
 }
 
+// «Instalar como app» (PWA): el botón aparece en el inicio cuando el navegador lo permite
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.zpInstall = e; dispatchEvent(new Event('zp-installable')); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js', {scope: './'}).catch(() => {}));
 }

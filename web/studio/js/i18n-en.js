@@ -818,5 +818,9 @@ export default {
   "Nombre de este dispositivo": "This device's name",
   "Dispositivo": "Device",
   "Tus cambios se han juntado con los de {d}": "Your changes were merged with {d}'s",
-  "otro dispositivo": "another device"
+  "otro dispositivo": "another device",
+  "Sincronizado con la nube": "Synced with the cloud",
+  "Instalar como app": "Install as an app",
+  "Atrás 5 segundos": "Back 5 seconds",
+  "Busca en YouTube y YouTube Music o usa tus archivos, recorta, encadena con transiciones, detecta el BPM y sigue editando en otro PC con un código.": "Search YouTube and YouTube Music or use your own files, trim, chain clips with transitions, detect the BPM and keep editing on another PC with a code."
 };

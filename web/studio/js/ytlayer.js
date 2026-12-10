@@ -68,6 +68,20 @@ export class YTLayer {
     return e;
   }
 
+  /** Arranca ya (dentro del gesto del usuario) los reproductores de lo que suena en `tm` */
+  kick(p, tm) {
+    const on = audibleTracks(p);
+    for (const c of p.clips) {
+      if (!this.isYT(p, c) || tm < c.start || tm >= clipEnd(c)) continue;
+      const e = this.players.get(c.id); if (!e?.ready || !e.player) continue;
+      try {
+        e.player.seekTo(Math.max(0, srcTime(c, tm)), true);
+        if (on.has(c.trackId) && !c.ytMute && c.volume > 0 && !(c.fadeIn > 0 && tm < c.start + 0.05)) { e.player.unMute(); e.vol = -1; } else e.player.mute();
+        e.player.playVideo(); e.lastSeek = performance.now();
+      } catch {}
+    }
+  }
+
   drop(id) { const e = this.players.get(id); if (!e) return; try { e.player?.destroy(); } catch {} e.wrap.remove(); this.players.delete(id); }
   clear() { for (const id of [...this.players.keys()]) this.drop(id); }
 

@@ -57,7 +57,7 @@ export function shortcuts() {
     ['Inicio / Fin', t('Principio / final')], ['M', t('Añadir marcador')], ['L', t('Repetir el tramo A-B')], ['N', t('Imán (pegar a pulsos y clips)')],
     ['B', t('Metrónomo')], ['T', t('Marcar el tempo con toques')], ['+ / - / 0', t('Acercar / alejar / ajustar')], ['Ctrl + E', t('Exportar')],
     ['Alt + arrastrar', t('Mover sin imán / sin el clip enlazado')], ['Mayús + arrastrar en la regla', t('Crear bucle')], ['Ctrl + rueda', t('Zoom en la línea de tiempo')],
-    ['[ / ]', t('Marcar A / B del tramo que se repite')], ['Q / W', t('Recortar principio / final hasta el cabezal')], ['V', t('Vista previa grande')],
+    ['J', t('Atrás 5 segundos')], ['F', t('Pantalla completa')], ['[ / ]', t('Marcar A / B del tramo que se repite')], ['Q / W', t('Recortar principio / final hasta el cabezal')], ['V', t('Vista previa grande')],
     ['Mayús + rueda · rueda sobre la regla', t('Moverse en horizontal')], ['Botón central + arrastrar', t('Moverse por la línea de tiempo')],
   ];
   modal({title: t('Atajos de teclado'), wide: true, body: el('div.keys', {}, ...rows.map(([k, d]) => el('div.krow', {}, el('kbd', {}, k), el('span', {}, d)))), actions: [{label: t('Cerrar'), primary: true}]});
