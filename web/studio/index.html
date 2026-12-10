@@ -28,10 +28,10 @@
 
 <!-- Pantalla de carga: animación del kit de marca (icono «Despliegue + carga») -->
 <div id="loader" role="status" aria-live="polite">
-  <iframe id="loaderAnim" src="carga?fondo=0&amp;ui=0" title="" aria-hidden="true" tabindex="-1"></iframe>
+  <iframe id="loaderAnim" src="carga?fondo=0&amp;ui=0&amp;margen=1.7" title="" aria-hidden="true" tabindex="-1"></iframe>
   <div class="loader-brand">
     <span class="wordmark"><img src="img/zp-logo.svg" alt="" width="40" height="40">ZeroPlayer <b>Studio</b></span>
-    <span class="byline">by <img src="img/studios-h-blanco.svg" alt="firework Studios by firework Innovations" width="234" height="33"></span>
+    <span class="byline-anim"><small>by</small><img src="img/studios-anim.webp" alt="firework Studios by firework Innovations" width="720" height="100" decoding="async"></span>
   </div>
   <div class="loader-bar"><div id="loaderFill"></div></div>
   <p id="loaderTxt" data-t>Preparando el estudio…</p>
@@ -77,6 +77,7 @@
         <div id="ytLayer" class="yt-layer" hidden></div>
         <canvas id="previewTop" class="preview-top" width="640" height="360" aria-hidden="true"></canvas>
         <button class="empty-add" id="emptyAdd" type="button" hidden><span class="ea-ic">+</span><b data-t>Añade vídeos, música o imágenes</b><small data-t>o arrástralos aquí</small></button>
+        <button class="ab-info" id="abInfo" type="button" hidden data-t-title="Tramo A-B · clic para quitarlo"></button>
         <div class="drop-hint" id="dropHint"><span data-t>Suelta aquí tus vídeos, canciones o imágenes</span></div>
       </div>
       <div class="transport">
@@ -89,11 +90,17 @@
           <button class="icon-btn" id="btnPrevBeat" type="button" data-t-title="Pulso anterior (Mayús+←)" data-t-aria="Pulso anterior"></button>
           <button class="play" id="btnPlay" type="button" data-t-aria="Reproducir" aria-label="Reproducir"></button>
           <button class="icon-btn" id="btnNextBeat" type="button" data-t-title="Pulso siguiente (Mayús+→)" data-t-aria="Pulso siguiente"></button>
-          <button class="icon-btn" id="btnLoop" type="button" data-t-title="Bucle (L)" data-t-aria="Bucle"></button>
+          <button class="icon-btn" id="btnLoop" type="button" data-t-title="Repetir el tramo A-B (L)" data-t-aria="Repetir tramo"></button>
+          <span class="ab-group">
+            <button class="ab-btn" id="btnA" type="button" data-t-title="Marcar el inicio del tramo (A) en el cabezal ( [ )">A</button>
+            <button class="ab-btn" id="btnB" type="button" data-t-title="Marcar el final del tramo (B) en el cabezal ( ] )">B</button>
+          </span>
         </div>
         <div class="tp-right">
           <div class="meters" id="meters" aria-hidden="true"><i></i><i></i></div>
+          <button class="icon-btn yt-hide-btn" id="btnYtHide" type="button" hidden data-t-title="Ocultar o mostrar los vídeos de YouTube (siguen sonando)"></button>
           <button class="icon-btn hide-s" id="btnSnap" type="button" data-t-title="Guardar fotograma (PNG)" data-t-aria="Fotograma"></button>
+          <button class="icon-btn hide-s" id="btnBig" type="button" data-t-title="Vista previa grande (V): oculta los paneles laterales"></button>
           <button class="icon-btn" id="btnFull" type="button" data-t-title="Pantalla completa" data-t-aria="Pantalla completa"></button>
         </div>
       </div>

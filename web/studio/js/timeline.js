@@ -16,7 +16,10 @@ export class Timeline {
     this.headsInner = el('div.tl-heads-inner');
     this.heads.append(el('div.tl-corner'), this.headsInner);
     this.canvas = el('canvas.tl-canvas');
-    this.area = el('div.tl-area', {}, this.canvas);
+    // Barra para deslizarse en horizontal (arrastrar, clic para saltar, rueda encima)
+    this.hthumb = el('div.tl-hthumb');
+    this.hbar = el('div.tl-hbar', {title: t('Desliza para moverte por la línea de tiempo')}, this.hthumb);
+    this.area = el('div.tl-area', {}, this.canvas, this.hbar);
     wrap.append(this.heads, this.area);
     this.g = this.canvas.getContext('2d');
     this.pps = 60; this.scrollX = 0; this.scrollY = 0;
@@ -60,6 +63,33 @@ export class Timeline {
     const d = Math.max(5, this.app.duration() + 1);
     this.pps = clamp((this.W - 20) / d, 2, 1200); this.scrollX = 0; this.dirty = true; this.app.emit('zoom', this.pps);
   }
+  /** Largo total que se puede recorrer (segundos) */
+  span() { return Math.max(this.app.duration() + Math.max(8, this.W / this.pps * 0.5), this.scrollX + this.W / this.pps); }
+  setScrollX(v) { this.scrollX = clamp(v, 0, Math.max(0, this.span() - this.W / this.pps)); this.dirty = true; }
+  updateBar() {
+    if (!this.W) return;
+    const total = this.span(), vis = this.W / this.pps;
+    const w = clamp(vis / total, 0.04, 1) * this.W, x = (this.scrollX / total) * this.W;
+    this.hthumb.style.width = w + 'px'; this.hthumb.style.transform = `translateX(${Math.min(x, this.W - w)}px)`;
+    this.hbar.classList.toggle('full', vis >= total - 0.01);
+  }
+  bindBar() {
+    let d = null;
+    this.hbar.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation();
+      const r = this.hbar.getBoundingClientRect(); const total = this.span();
+      if (e.target !== this.hthumb) {   // clic en la barra: centra esa zona
+        this.setScrollX((e.clientX - r.left) / r.width * total - this.W / this.pps / 2);
+      }
+      d = {x0: e.clientX, s0: this.scrollX, k: total / r.width};
+      this.hbar.setPointerCapture(e.pointerId); this.hbar.classList.add('drag');
+    });
+    this.hbar.addEventListener('pointermove', e => { if (d) this.setScrollX(d.s0 + (e.clientX - d.x0) * d.k); });
+    const end = () => { d = null; this.hbar.classList.remove('drag'); };
+    this.hbar.addEventListener('pointerup', end); this.hbar.addEventListener('pointercancel', end);
+    this.hbar.addEventListener('wheel', e => { e.preventDefault(); this.setScrollX(this.scrollX + (e.deltaX || e.deltaY) / this.pps); }, {passive: false});
+  }
+
   /** Mantiene el cabezal a la vista mientras suena */
   follow(tm) {
     const x = this.x(tm);
@@ -93,6 +123,7 @@ export class Timeline {
   draw() {
     const g = this.g, p = this.p, W = this.W, H = this.H;
     if (!p || !W) return;
+    this.updateBar();
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const css = getComputedStyle(document.body);
     const C = {bg: css.getPropertyValue('--tl-bg').trim() || '#0f111c', row: css.getPropertyValue('--tl-row').trim() || '#141726', line: css.getPropertyValue('--line').trim() || 'rgba(255,255,255,.08)', text: css.getPropertyValue('--fg').trim() || '#e9ecf5', dim: css.getPropertyValue('--muted').trim() || '#8a90a8'};
@@ -384,7 +415,9 @@ export class Timeline {
       e.preventDefault();
       const r = cv.getBoundingClientRect();
       if (e.ctrlKey || e.metaKey) { this.zoom(Math.exp(-e.deltaY * 0.0025), e.clientX - r.left); return; }
-      if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { this.scrollX = Math.max(0, this.scrollX + (e.deltaX || e.deltaY) / this.pps); }
+      const canV = this.totalH() > this.H - RULER;
+      // Mayús, rueda lateral del ratón/panel táctil, o no hay más pistas que ver → en horizontal
+      if (e.shiftKey || e.altKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !canV || e.clientY - r.top < RULER) { this.setScrollX(this.scrollX + (e.deltaX || e.deltaY) / this.pps); }
       else { this.scrollY = clamp(this.scrollY + e.deltaY, 0, Math.max(0, this.totalH() - (this.H - RULER))); }
       this.dirty = true;
     }, {passive: false});
@@ -407,6 +440,7 @@ export class Timeline {
       else if (e.dataTransfer.files?.length) this.app.importFiles([...e.dataTransfer.files], {at: tm, trackIndex: i});
       this.snapLine = null;
     });
+    this.bindBar();
     this.heads.addEventListener('wheel', e => { e.preventDefault(); this.scrollY = clamp(this.scrollY + e.deltaY, 0, Math.max(0, this.totalH() - (this.H - RULER))); this.dirty = true; }, {passive: false});
   }
 
@@ -421,6 +455,8 @@ export class Timeline {
     }
     const touch = e.pointerType === 'touch';
     this.downAt = {x, y, time: performance.now()};
+    // Botón central del ratón: arrastrar para moverse
+    if (e.button === 1) { e.preventDefault(); this.drag = {type: 'pan', x0: x, y0: y, sx: this.scrollX, sy: this.scrollY, moved: true}; this.canvas.style.cursor = 'grabbing'; return; }
     // Regla: cabezal / bucle
     if (y < RULER) {
       const p = this.p;
@@ -478,7 +514,7 @@ export class Timeline {
     const p = this.p; const tm = this.time(x);
     switch (d.type) {
       case 'scrub': this.app.seek(Math.max(0, tm), true); break;
-      case 'pan': if (d.moved) { this.scrollX = Math.max(0, d.sx - dx / this.pps); this.scrollY = clamp(d.sy - dy, 0, Math.max(0, this.totalH() - (this.H - RULER))); this.dirty = true; } break;
+      case 'pan': if (d.moved) { this.setScrollX(d.sx - dx / this.pps); this.scrollY = clamp(d.sy - dy, 0, Math.max(0, this.totalH() - (this.H - RULER))); this.dirty = true; } break;
       case 'marquee': d.x1 = x; d.y1 = y; this.dirty = true; break;
       case 'loopA': p.loop.a = clamp(this.snap(tm), 0, p.loop.b - 0.05); this.dirty = true; break;
       case 'loopB': p.loop.b = Math.max(p.loop.a + 0.05, this.snap(tm)); this.dirty = true; break;
@@ -559,6 +595,7 @@ export class Timeline {
     this.pointers.delete(e.pointerId);
     clearTimeout(this.lp);
     const d = this.drag; this.drag = null; this.snapLine = null; this.dirty = true;
+    if (d?.type === 'pan') this.canvas.style.cursor = '';
     if (!d) return;
     if (d.type === 'pinch') { this.app.emit('zoom', this.pps); return; }
     if (d.type === 'junction') { if (!d.moved) this.app.transitionAt(d.j.a, d.j.b, e.clientX, e.clientY); return; }

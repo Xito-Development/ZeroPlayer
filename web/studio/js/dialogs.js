@@ -54,9 +54,11 @@ export function shortcuts() {
     ['Espacio / K', t('Reproducir / pausa')], ['S', t('Dividir en el cabezal')], ['Supr', t('Eliminar')], ['Mayús + Supr', t('Eliminar y cerrar hueco')],
     ['Ctrl + Z / Ctrl + Y', t('Deshacer / rehacer')], ['Ctrl + C / V / D', t('Copiar / pegar / duplicar')], ['Ctrl + A', t('Seleccionar todo')],
     ['← / →', t('Fotograma anterior / siguiente')], ['Mayús + ← / →', t('Pulso anterior / siguiente')], ['↑ / ↓', t('Corte anterior / siguiente')],
-    ['Inicio / Fin', t('Principio / final')], ['M', t('Añadir marcador')], ['L', t('Activar bucle')], ['N', t('Imán (pegar a pulsos y clips)')],
+    ['Inicio / Fin', t('Principio / final')], ['M', t('Añadir marcador')], ['L', t('Repetir el tramo A-B')], ['N', t('Imán (pegar a pulsos y clips)')],
     ['B', t('Metrónomo')], ['T', t('Marcar el tempo con toques')], ['+ / - / 0', t('Acercar / alejar / ajustar')], ['Ctrl + E', t('Exportar')],
     ['Alt + arrastrar', t('Mover sin imán / sin el clip enlazado')], ['Mayús + arrastrar en la regla', t('Crear bucle')], ['Ctrl + rueda', t('Zoom en la línea de tiempo')],
+    ['[ / ]', t('Marcar A / B del tramo que se repite')], ['Q / W', t('Recortar principio / final hasta el cabezal')], ['V', t('Vista previa grande')],
+    ['Mayús + rueda · rueda sobre la regla', t('Moverse en horizontal')], ['Botón central + arrastrar', t('Moverse por la línea de tiempo')],
   ];
   modal({title: t('Atajos de teclado'), wide: true, body: el('div.keys', {}, ...rows.map(([k, d]) => el('div.krow', {}, el('kbd', {}, k), el('span', {}, d)))), actions: [{label: t('Cerrar'), primary: true}]});
 }
@@ -327,15 +329,26 @@ export function cutTransition(app, a, b) {
     {label: t('Aplicar'), primary: true, onClick: () => {
       const d = clamp(+durIn.value || 1, 0.05, Math.max(0.05, Math.min(10, b.dur)));
       app._lastTransDur = d;
-      b.transIn = {type, dur: d};
+      const withAudio = audio.querySelector('input').checked;
+      b.transIn = {type, dur: d, audio: withAudio};
       if (type !== 'cross') a.transOut = {type: type === 'fade' ? 'fade' : 'none', dur: Math.min(d, a.dur)};
-      if (audio.querySelector('input').checked) {
-        // fundido del sonido: los audios que acaban o empiezan en el corte
-        for (const c of app.project.clips) {
-          if (c.kind !== 'audio' && !(app.project.media[c.mediaId]?.type === 'youtube')) continue;
-          if (Math.abs(P.clipEnd(c) - b.start) < 0.06) c.fadeOut = Math.min(d, c.dur);
-          if (Math.abs(c.start - b.start) < 0.06) c.fadeIn = Math.min(d, c.dur);
+      else a.transOut = {type: 'none', dur: a.transOut?.dur || 0.5};
+      // Sonido: fundido CRUZADO de verdad (el de antes sigue sonando y baja mientras sube el nuevo).
+      // Vale para los vídeos/canciones de YouTube y para los audios de la misma pista que se tocan en el corte.
+      const P_ = app.project, at = b.start;
+      for (const c of P_.clips) {
+        const isSound = c.kind === 'audio' || P_.media[c.mediaId]?.type === 'youtube';
+        if (!isSound) continue;
+        const startsHere = Math.abs(c.start - at) < 0.06, endsHere = Math.abs(P.clipEnd(c) - at) < 0.06;
+        if (!startsHere && !endsHere) continue;
+        if (!withAudio) { if (c.transIn?.audio && startsHere) c.transIn.audio = false; continue; }
+        const prev = startsHere && P_.clips.find(x => x !== c && x.trackId === c.trackId && Math.abs(P.clipEnd(x) - at) < 0.06);
+        const next = endsHere && P_.clips.find(x => x !== c && x.trackId === c.trackId && Math.abs(x.start - at) < 0.06);
+        if (startsHere) {
+          c.fadeIn = Math.min(d, c.dur);
+          if (prev) { c.transIn = c === b ? b.transIn : {...(c.transIn || {}), type: c.transIn?.type && c.transIn.type !== 'none' ? c.transIn.type : 'cross', dur: d, audio: true}; prev.fadeOut = 0; }
         }
+        if (endsHere && !next) c.fadeOut = Math.min(d, c.dur);   // sin nada detrás: se apaga suave
       }
       tel.crumb('transicion corte ' + type);
       app.commit(t('Transición'));

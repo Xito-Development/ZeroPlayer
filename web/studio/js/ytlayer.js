@@ -2,7 +2,7 @@
  * Cada clip de YouTube se reproduce con el reproductor oficial (youtube-nocookie) colocado encima del lienzo.
  * Las transiciones y los filtros se hacen con CSS (opacidad, movimiento, filtros, recortes). */
 import {clamp} from './util.js';
-import {clipEnd, srcTime, audibleTracks} from './project.js';
+import {clipEnd, srcTime, audibleTracks, crossTail, eqPow} from './project.js';
 import {loadPlayerApi} from './yt.js';
 import {PRESETS} from './render.js';
 import {t} from './i18n.js';
@@ -47,14 +47,15 @@ export class YTLayer {
             e.ready = true; ev.target.mute(); e.vol = 0;
             const d = ev.target.getDuration?.() || 0;
             if (d > 0) this.app.ytDuration?.(m.id, d);
-            // «Despierta» el reproductor (en silencio) para que en pausa se vea el fotograma y no la portada con el botón
-            if (!this.app.playing) { e.priming = true; try { ev.target.playVideo(); } catch {} }
+            // No se reproduce solo: hasta darle a Reproducir se ve la portada del vídeo
             this.app.previewDirty = true;
           },
           onStateChange: ev => {
             if (ev.data === 1) {
               e.primed = true; try { ev.target.unloadModule?.('captions'); } catch {}
-              if (e.priming && !this.app.playing) { e.priming = false; try { ev.target.pauseVideo(); } catch {} this.app.previewDirty = true; }
+              // si empezó a sonar sin que estemos reproduciendo (p. ej. el navegador lo arrancó), se para
+              if (!this.app.playing && !e.preroll) { try { ev.target.pauseVideo(); } catch {} }
+              this.app.previewDirty = true;
             }
           },
           onError: ev => {
@@ -86,50 +87,60 @@ export class YTLayer {
     const vis = new Set(this.app.comp.visible(p, tm).map(v => v.c.id));
     const keep = new Set();
     const order = new Map(p.tracks.map((tr, i) => [tr.id, p.tracks.length - i]));
+    const hideVideo = !!this.app.prefs?.ytHidden;
     for (const c of p.clips) {
       if (!this.isYT(p, c)) continue;
       const m = p.media[c.mediaId];
       const tr = p.tracks.find(x => x.id === c.trackId);
-      const active = tm >= c.start && tm < clipEnd(c);
+      const end = clipEnd(c);
+      const active = tm >= c.start && tm < end;
       const soon = !active && c.start > tm && c.start - tm < PRELOAD;
-      const tail = !active && vis.has(c.id);          // cola de un fundido cruzado
+      const xt = crossTail(p, c, m.duration > 0 ? m.duration : Infinity);
+      const tailA = !active && xt > 0 && tm >= end && tm < end + xt;   // cola de sonido del fundido cruzado
+      const tailV = !active && vis.has(c.id);                          // cola de imagen del fundido cruzado
+      const tail = tailA || tailV;
       if (!active && !soon && !tail) continue;
       keep.add(c.id);
       const e = this.ensure(c, m);
-      const isVideo = c.kind === 'video' && !tr?.hidden;
+      const isVideo = c.kind === 'video' && !tr?.hidden && !hideVideo;
       // ---- aspecto ----
       const st = e.wrap.style;
-      if (!(active || tail) || !isVideo) { st.visibility = 'hidden'; st.opacity = '0'; }
-      else this.style(e, c, tm, W, H, order.get(c.trackId) || 1, tail);
+      if (!(active || tailV) || !isVideo) { st.visibility = 'hidden'; st.opacity = '0'; }
+      else this.style(e, c, tm, W, H, order.get(c.trackId) || 1, tailV);
       if (!e.ready || !e.player) continue;
       const pl = e.player;
-      // ---- volumen ----
+      // ---- volumen (curvas de potencia constante) ----
       let vol = 0;
-      if (playing && active && on.has(c.trackId)) {
+      if (playing && (active || tailA) && on.has(c.trackId) && !c.ytMute) {
         let f = 1;
-        if (c.fadeIn > 0 && tm < c.start + c.fadeIn) f = (tm - c.start) / c.fadeIn;
-        if (c.fadeOut > 0 && tm > clipEnd(c) - c.fadeOut) f = Math.min(f, (clipEnd(c) - tm) / c.fadeOut);
-        vol = clamp(c.volume * (tr?.volume ?? 1) * (p.settings.master ?? 1) * clamp(f, 0, 1), 0, 1);
-        if (c.ytMute) vol = 0;
+        if (active) {
+          if (c.fadeIn > 0 && tm < c.start + c.fadeIn) f = eqPow((tm - c.start) / c.fadeIn);
+          if (!xt && c.fadeOut > 0 && tm > end - c.fadeOut) f = Math.min(f, eqPow((end - tm) / c.fadeOut));
+        } else f = eqPow(1 - (tm - end) / xt);
+        vol = clamp(c.volume * (tr?.volume ?? 1) * (p.settings.master ?? 1) * f, 0, 1);
       }
       const v100 = Math.round(vol * 100);
-      if (Math.abs(v100 - e.vol) >= 2 || (v100 === 0) !== (e.vol === 0)) {
+      if (Math.abs(v100 - e.vol) >= 1 || (v100 === 0) !== (e.vol === 0)) {
         e.vol = v100;
         try { if (v100 === 0) pl.mute(); else { pl.unMute(); pl.setVolume(v100); } } catch {}
       }
       // ---- tiempo ----
-      const target = active || tail ? Math.max(0, srcTime(c, tm)) : c.in;
       const now = performance.now();
       let cur = 0; try { cur = pl.getCurrentTime() || 0; } catch {}
       const state = (() => { try { return pl.getPlayerState(); } catch { return -1; } })();
-      if (playing) e.priming = false;
-      if (playing && (active || tail)) {
+      // Arranque anticipado: el que entra empieza a correr (en silencio y oculto) un poco antes para que no haya hueco en el corte
+      const lead = soon ? c.start - tm : 0;
+      const preroll = playing && soon && lead < 1.2 && c.in - lead * c.speed >= 0.05;
+      e.preroll = preroll;
+      const target = active || tail ? Math.max(0, srcTime(c, tm)) : preroll ? c.in - lead * c.speed : c.in;
+      if (playing && (active || tail || preroll)) {
         if (e.rate !== c.speed) { e.rate = c.speed; try { pl.setPlaybackRate(clamp(c.speed, 0.25, 2)); } catch {} }
         if (state !== 1 && state !== 3) { if (Math.abs(cur - target) > 0.25) { try { pl.seekTo(target, true); } catch {} } try { pl.playVideo(); } catch {} }
-        else if (Math.abs(cur - target) > 0.4 && now - e.lastSeek > 900) { e.lastSeek = now; try { pl.seekTo(target, true); } catch {} }
+        else if (Math.abs(cur - target) > 0.35 && now - e.lastSeek > 800) { e.lastSeek = now; try { pl.seekTo(target, true); } catch {} }
       } else {
-        if (!e.priming && (state === 1 || state === 3)) { try { pl.pauseVideo(); } catch {} }
-        if (!e.priming && Math.abs(cur - target) > 0.06 && now - e.lastSeek > 140) { e.lastSeek = now; try { pl.seekTo(target, true); } catch {} }
+        if (state === 1 || state === 3) { try { pl.pauseVideo(); } catch {} }
+        // Solo se mueve si ya está en pausa: en YouTube, «seekTo» sobre un vídeo sin empezar lo pone a reproducir
+        if (state === 2 && Math.abs(cur - target) > 0.06 && now - e.lastSeek > 140) { e.lastSeek = now; try { pl.seekTo(target, true); } catch {} }
       }
     }
     for (const id of [...this.players.keys()]) if (!keep.has(id)) { const e = this.players.get(id); try { e.player?.pauseVideo(); } catch {} e.wrap.style.visibility = 'hidden'; if (!p.clips.find(c => c.id === id)) this.drop(id); }

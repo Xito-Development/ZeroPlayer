@@ -1,7 +1,7 @@
 /* ZeroPlayer Studio · modelo de datos del proyecto, deshacer/rehacer y utilidades de tiempo */
 import {uid, clamp} from './util.js';
 
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.3.0';
 export const FORMAT = 1;
 
 export const ASPECTS = {
@@ -82,6 +82,17 @@ export function normalize(p) {
 export const clipEnd = c => c.start + c.dur;
 /** Tiempo dentro del archivo para un instante del proyecto */
 export const srcTime = (c, t) => c.in + (t - c.start) * c.speed;
+/** Fundido cruzado de sonido: si el clip siguiente de la misma pista entra con transición y «fundir también el audio»,
+ *  este clip sigue sonando (bajando) durante esa transición. Devuelve los segundos de cola (0 si no hay). */
+export function crossTail(p, c, srcDur = Infinity) {
+  const end = clipEnd(c);
+  const n = p.clips.find(x => x !== c && x.trackId === c.trackId && Math.abs(x.start - end) < 0.08 && x.transIn?.audio && x.transIn.type !== 'none' && x.transIn.dur > 0);
+  if (!n) return 0;
+  const left = (srcDur - (c.in + c.dur * c.speed)) / (c.speed || 1);   // material que queda después del final
+  return Math.max(0, Math.min(n.transIn.dur, n.dur, left));
+}
+/** Curva de potencia constante para fundidos (suena más natural que una recta) */
+export const eqPow = u => Math.sin(Math.max(0, Math.min(1, u)) * Math.PI / 2);
 export function projectDuration(p) {
   let d = 0;
   for (const c of p.clips) d = Math.max(d, clipEnd(c));

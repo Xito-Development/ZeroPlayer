@@ -38,6 +38,7 @@ export class App extends Emitter {
   /* ================= arranque ================= */
   async boot(progress) {
     this.applyTheme();
+    document.body.classList.toggle('big-preview', !!this.prefs.bigPreview && !isMobile());
     media.setOnChange(() => { this.timeline?.invalidate(); this.previewDirty = true; this.emit('media'); });
     this.comp.onNeedsDraw = () => { this.previewDirty = true; };
     progress(0.3);
@@ -613,6 +614,38 @@ export class App extends Emitter {
     ]);
   }
 
+  toggleBigPreview(on = !document.body.classList.contains('big-preview')) {
+    document.body.classList.toggle('big-preview', on); $('#btnBig')?.classList.toggle('on', on);
+    this.prefs.bigPreview = on; this.savePrefs();
+    setTimeout(() => { this.layoutPreview(); this.timeline.resize(); }, 30);
+  }
+
+  /* ---------- tramo A-B (repetir) ---------- */
+  toggleLoop() {
+    const p = this.project, d = Math.max(1, this.duration());
+    if (!p.loop.on && (p.loop.b - p.loop.a < 0.1 || p.loop.a >= d)) { p.loop.a = this.playhead; p.loop.b = Math.min(this.playhead + 4, Math.max(this.playhead + 0.5, d)); }
+    p.loop.on = !p.loop.on;
+    if (p.loop.on && (this.playhead < p.loop.a || this.playhead >= p.loop.b)) this.seek(p.loop.a);
+    this.commit(p.loop.on ? t('Repetir tramo A-B') : t('Quitar tramo A-B'));
+  }
+  setLoopA(tm = this.playhead) {
+    const p = this.project; p.loop.a = Math.max(0, tm);
+    if (!p.loop.on || p.loop.b <= p.loop.a + 0.05) p.loop.b = Math.max(p.loop.a + 0.5, Math.min(p.loop.a + 4, this.duration() || p.loop.a + 4));
+    p.loop.on = true; this.commit(t('Inicio del tramo (A)'));
+    toast(t('A en {t}', {t: fmtTime(p.loop.a, 2)}), 'info', 900);
+  }
+  setLoopB(tm = this.playhead) {
+    const p = this.project; p.loop.b = Math.max(0.05, tm);
+    if (!p.loop.on || p.loop.a >= p.loop.b - 0.05) p.loop.a = Math.max(0, p.loop.b - 4);
+    p.loop.on = true; this.commit(t('Final del tramo (B)'));
+    toast(t('B en {t}', {t: fmtTime(p.loop.b, 2)}), 'info', 900);
+    if (this.playhead >= p.loop.b || this.playhead < p.loop.a) this.seek(p.loop.a);
+  }
+  loopRange(a, b, play = true) {
+    const p = this.project; p.loop = {on: true, a: Math.max(0, a), b: Math.max(a + 0.05, b)};
+    this.commit(t('Repetir tramo A-B')); this.seek(p.loop.a); if (play && !this.playing) this.play();
+  }
+
   clipMenu(c, x, y) {
     const many = this.sel.size > 1; const m = this.project.media[c.mediaId];
     menu(x, y, [
@@ -625,6 +658,7 @@ export class App extends Emitter {
       c.kind === 'video' && m?.hasAudio && !c.link && m.type !== 'youtube' ? {label: t('Extraer el audio a otra pista'), icon: 'wave', onClick: () => panels.extractAudio(this, c)} : null,
       m?.type === 'youtube' ? {label: t('Sustituir por un archivo mío…'), icon: 'upload', onClick: () => this.pickReplace(m.id)} : null,
       m?.type === 'youtube' ? {label: t('Abrir en YouTube'), icon: 'link', onClick: () => window.open(yt.watchUrl(m.yt, m.music), '_blank', 'noopener')} : null,
+      {label: many ? t('Repetir la selección (A-B)') : t('Repetir este clip (A-B)'), icon: 'loop', key: 'L', onClick: () => { const cs = this.project.clips.filter(z => this.sel.has(z.id)); const list = cs.length ? cs : [c]; this.loopRange(Math.min(...list.map(z => z.start)), Math.max(...list.map(z => P.clipEnd(z)))); }},
       {label: t('Transición de entrada…'), icon: 'trans', onClick: () => { const prev = this.project.clips.filter(z => z.trackId === c.trackId && Math.abs(P.clipEnd(z) - c.start) < 0.06)[0]; if (prev) dialogs.cutTransition(this, prev, c); else { this.select([c.id]); this.setSide('trans'); } }},
       c.kind === 'audio' && m?.type !== 'youtube' ? {label: this.analysisFor(c.mediaId) ? t('Ver el ritmo') : t('Detectar ritmo (BPM)'), icon: 'beat', onClick: () => { this.setSide('beat'); if (!this.analysisFor(c.mediaId)) this.analyse(c.mediaId); }} : null,
       c.kind === 'audio' && m?.type !== 'youtube' ? {label: t('Quitar silencios'), icon: 'scissors', onClick: () => panels.removeSilences(this, c)} : null,
@@ -683,10 +717,11 @@ export class App extends Emitter {
         'w': () => !mod && this.trimToPlayhead('end'),
         'Delete': () => this.deleteSel(e.shiftKey), 'Backspace': () => this.deleteSel(e.shiftKey),
         'z': () => mod && (e.shiftKey ? this.redo() : this.undo()), 'y': () => mod && this.redo(),
-        'd': () => mod && this.duplicateSel(), 'c': () => mod && this.copySel(), 'v': () => mod && this.paste(),
+        'd': () => mod && this.duplicateSel(), 'c': () => mod && this.copySel(), 'v': () => mod ? this.paste() : this.toggleBigPreview(),
         'a': () => mod && this.select(this.project.clips.map(c => c.id)),
         'm': () => !mod && this.addMarker(),
-        'l': () => { const p = this.project; if (!p.loop.on && p.loop.b - p.loop.a < 0.1) { p.loop.a = this.playhead; p.loop.b = this.playhead + 4; } p.loop.on = !p.loop.on; this.commit(t('Bucle')); },
+        'l': () => this.toggleLoop(),
+        '[': () => this.setLoopA(), ']': () => this.setLoopB(),
         'n': () => { this.project.settings.snap = !this.project.settings.snap; this.commit(t('Imán')); toast(this.project.settings.snap ? t('Imán activado') : t('Imán desactivado'), 'info', 1000); },
         'b': () => { const m = this.project.settings.metronome; m.on = !m.on; this.commit(t('Metrónomo')); if (this.playing) this.refreshAudio(); },
         't': () => { const b = this.tap.tap(); if (b) { this.project.settings.bpm = b; this.commit(t('Tempo')); toast(b + ' BPM', 'info', 700); } },

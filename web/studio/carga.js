@@ -27,6 +27,7 @@ if (G.kind === 'anuncio') {                                     // mismos márge
 else if (MARCO === 'banner') { VW = bw / 0.60; VH = VW / 3; if (bh / VH > 0.66) { VH = bh / 0.66; VW = VH * 3; } }
 else if (MARCO === 'cuadrado') { VW = VH = Math.max(bw, bh) / (G.simple ? 0.84 : 0.72); }
 else { VW = bw / 0.62; VH = VW * 9 / 16; }
+{ const k = Math.min(3, Math.max(1, parseFloat(Q.get('margen')) || 1)); VW *= k; VH *= k; }   // margen extra para que el brillo no se corte
 svg.setAttribute('viewBox', `${LC.x - VW / 2} ${LC.y - VH / 2} ${VW} ${VH}`);
 { const f = document.getElementById('flash'); f.setAttribute('x', LC.x - VW); f.setAttribute('y', LC.y - VH);
   f.setAttribute('width', VW * 2); f.setAttribute('height', VH * 2); }

@@ -55,7 +55,7 @@ function serverError(code) {
 async function api(path, opts = {}) {
   const r = await fetch(API + path, opts);
   let j = null; try { j = await r.json(); } catch {}
-  if (!r.ok) { const e = new Error(serverError(j?.error) || (t('Error del servidor') + ' ' + r.status)); e.code = j?.error; e.status = r.status; e.data = j; throw e; }
+  if (!r.ok) { const e = new Error((serverError(j?.error) || (t('Error del servidor') + ' ' + r.status)) + (j?.why ? ' (' + String(j.why).slice(0, 80) + ')' : '')); e.code = j?.error; e.status = r.status; e.data = j; throw e; }
   return j;
 }
 

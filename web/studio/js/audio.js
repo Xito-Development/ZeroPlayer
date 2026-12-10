@@ -1,6 +1,6 @@
 /* ZeroPlayer Studio · motor de audio (Web Audio): mezcla, efectos, ducking, metrónomo y render sin conexión */
 import {dbToGain, clamp} from './util.js';
-import {clipEnd, audibleTracks} from './project.js';
+import {clipEnd, audibleTracks, crossTail, eqPow} from './project.js';
 import * as media from './media.js';
 
 /* ---------- utilidades de nodos ---------- */
@@ -129,11 +129,12 @@ export function buildGraph(ctx, p, from, when, dest, opts = {}) {
   for (const c of p.clips) {
     if (c.kind !== 'audio') continue;
     const out = trackOut.get(c.trackId); if (!out) continue;
-    const end = Math.min(clipEnd(c), until);
-    if (end <= from + 0.001 || c.start >= until) continue;
     const a = c.afx || {};
     const buf = a.reverse ? media.reversedOf(c.mediaId) : media.bufferOf(c.mediaId);
     if (!buf) continue;
+    const xt = a.reverse ? 0 : crossTail(p, c, buf.duration);   // sigue sonando bajo el clip siguiente
+    const cEnd = clipEnd(c), end = Math.min(cEnd + xt, until);
+    if (end <= from + 0.001 || c.start >= until) continue;
     const t0 = Math.max(from, c.start);
     let off = c.in + (t0 - c.start) * c.speed;
     if (a.reverse) off = buf.duration - (c.in + c.dur * c.speed) + (t0 - c.start) * c.speed;
@@ -143,9 +144,21 @@ export function buildGraph(ctx, p, from, when, dest, opts = {}) {
     // Volumen del clip con fundidos
     const g = ctx.createGain();
     const base = c.volume * dbToGain(a.gain || 0);
-    const env = t => { let v = 1; if (c.fadeIn > 0 && t < c.start + c.fadeIn) v = (t - c.start) / c.fadeIn; if (c.fadeOut > 0 && t > clipEnd(c) - c.fadeOut) v = Math.min(v, (clipEnd(c) - t) / c.fadeOut); return clamp(v, 0, 1) * base; };
+    const env = t => {
+      let v = 1;
+      if (c.fadeIn > 0 && t < c.start + c.fadeIn) v = eqPow((t - c.start) / c.fadeIn);
+      if (!xt && c.fadeOut > 0 && t > cEnd - c.fadeOut) v = Math.min(v, eqPow((cEnd - t) / c.fadeOut));
+      if (t > cEnd) v = xt > 0 ? Math.min(v, eqPow(1 - (t - cEnd) / xt)) : 0;
+      return clamp(v, 0, 1) * base;
+    };
+    // curva por tramos cortos (potencia constante) en los fundidos
+    const pts = new Set([t0, end]);
+    const seg = (s0, s1) => { for (let k = 1; k <= 12; k++) pts.add(s0 + (s1 - s0) * k / 12); };
+    if (c.fadeIn > 0) seg(c.start, c.start + c.fadeIn);
+    if (!xt && c.fadeOut > 0) seg(cEnd - c.fadeOut, cEnd);
+    if (xt > 0) seg(cEnd, cEnd + xt);
     g.gain.setValueAtTime(env(t0), at(t0));
-    for (const pt of [c.start + c.fadeIn, clipEnd(c) - c.fadeOut, clipEnd(c)]) if (pt > t0 && pt <= end + 1e-6) g.gain.linearRampToValueAtTime(env(pt), at(pt));
+    for (const pt of [...pts].sort((x, y) => x - y)) if (pt > t0 + 1e-4 && pt <= end + 1e-6) g.gain.linearRampToValueAtTime(env(pt), at(pt));
 
     let chain = src; const link = n => { chain.connect(n); chain = n; nodes.push(n); };
     link(g);

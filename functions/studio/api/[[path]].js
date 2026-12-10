@@ -59,8 +59,10 @@ async function tsOk(req, env, token) {
     const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, signal: AbortSignal.timeout(10000),
       body: new URLSearchParams({secret: cfg.secret, response: token, remoteip: req.headers.get('CF-Connecting-IP') || ''})});
     const j = r.ok ? await r.json() : null;
-    return !!(j && j.success === true && j.action === 'studio' && hosts.has(j.hostname));
-  } catch { return false; }
+    if (j && j.success === true && j.action === 'studio' && hosts.has(j.hostname)) return true;
+    tsOk.why = j ? (j['error-codes'] || []).concat(j.success ? ['action:' + j.action, 'host:' + j.hostname] : []).join(',') : 'http_' + r.status;
+    return false;
+  } catch (e) { tsOk.why = 'fetch'; return false; }
 }
 const today = () => new Date().toISOString().slice(0, 10);
 const s = (v, n) => String(v ?? '').slice(0, n);
@@ -122,7 +124,8 @@ async function usage(db, code = '') {
 async function cloudCreate(req, db, env) {
   if (!sameOrigin(req)) return json({error: 'forbidden'}, 403);
   let body = {}; try { body = JSON.parse(await req.text() || '{}'); } catch {}
-  if (!(await tsOk(req, env, body.ts))) return json({error: 'captcha'}, 403);
+  tsOk.why = '';
+  if (!(await tsOk(req, env, body.ts))) return json({error: 'captcha', why: tsOk.why || (body.ts ? 'invalid' : 'missing')}, 403);
   if (await limited(db, 'create:' + await sha(ipOf(req), 8), 10, DAY)) return json({error: 'rate_limited'}, 429);
   for (let i = 0; i < 8; i++) {
     const code = newCode(); const now = Date.now();

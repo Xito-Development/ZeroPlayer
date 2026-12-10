@@ -48,7 +48,13 @@ export function buildChrome(app) {
   $('#btnStart').onclick = () => app.seek(app.project.loop.on ? app.project.loop.a : 0);
   $('#btnPrevBeat').onclick = () => app.seek(app.prevBeat());
   $('#btnNextBeat').onclick = () => app.seek(app.nextBeat());
-  $('#btnLoop').onclick = () => { const p = app.project; if (!p.loop.on && p.loop.b - p.loop.a < 0.1) { p.loop.a = app.playhead; p.loop.b = app.playhead + 4; } if (!p.loop.on && (p.loop.b <= p.loop.a || p.loop.a > app.duration())) { p.loop.a = app.playhead; p.loop.b = app.playhead + 4; } p.loop.on = !p.loop.on; app.commit(t('Bucle')); };
+  $('#btnLoop').onclick = () => app.toggleLoop();
+  setIcon('#btnBig', 'fit');
+  $('#btnBig').onclick = () => app.toggleBigPreview();
+  $('#btnYtHide').onclick = () => { app.prefs.ytHidden = !app.prefs.ytHidden; app.savePrefs(); refresh(app); app.previewDirty = true; toast(app.prefs.ytHidden ? t('Vídeos de YouTube ocultos (se sigue oyendo el sonido)') : t('Vídeos de YouTube visibles'), 'info', 1600); };
+  $('#btnA').onclick = () => app.setLoopA();
+  $('#btnB').onclick = () => app.setLoopB();
+  $('#abInfo').onclick = () => { app.project.loop.on = false; app.commit(t('Quitar tramo A-B')); };
   $('#btnSnap').onclick = async () => { try { const r = await exporter.snapshot(app.project, app.comp, app.playhead, 1080); downloadBlob(r.blob, safeName(app.project.name) + ' ' + fmtTime(app.playhead, 0).replace(':', '-') + '.png'); } catch (e) { reportError(e, 'snapshot'); toast(e.message, 'error'); } };
   $('#btnFull').onclick = () => { const w = $('#previewWrap'); if (document.fullscreenElement) document.exitFullscreen(); else (w.requestFullscreen || w.webkitRequestFullscreen)?.call(w); };
   $('#previewWrap').addEventListener('click', e => { if (e.target.id === 'preview') app.toggle(); });
@@ -127,7 +133,14 @@ export function refresh(app) {
   const s = app.project.settings;
   $('#bpmLbl').textContent = Math.round(s.bpm * 10) / 10;
   $('#btnMetro').classList.toggle('on', !!s.metronome.on);
-  $('#btnLoop').classList.toggle('on', !!app.project.loop.on);
+  $('#btnBig')?.classList.toggle('on', document.body.classList.contains('big-preview'));
+  const lp = app.project.loop;
+  $('#btnLoop').classList.toggle('on', !!lp.on);
+  $('#btnA').classList.toggle('on', !!lp.on); $('#btnB').classList.toggle('on', !!lp.on);
+  const yb = $('#btnYtHide'); const hasYT = app.yt?.any(app.project);
+  yb.hidden = !hasYT; yb.innerHTML = app.prefs.ytHidden ? ICONS.eyeOff : ICONS.eye; yb.classList.toggle('on', !!app.prefs.ytHidden);
+  const ab = $('#abInfo'); ab.hidden = !lp.on;
+  if (lp.on) ab.textContent = 'A ' + fmtTime(lp.a, 1) + ' → B ' + fmtTime(lp.b, 1) + '  ✕';
   $('#btnMagnet')?.classList.toggle('on', !!s.snap);
   renderSide(app); refreshInspector(app);
 }
@@ -197,9 +210,17 @@ function sideYouTube(app) {
   const tabs = segmented([['songs', t('Canciones')], ['videos', t('Vídeos')]], app._ytTab || 'songs', v => { app._ytTab = v; paint(); });
   wrap.append(tabs);
   if (app._ytPrev) {
-    wrap.append(el('div.yt-prev', {},
-      el('iframe', {src: `https://www.youtube-nocookie.com/embed/${app._ytPrev.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`, allow: 'autoplay; encrypted-media; picture-in-picture', allowfullscreen: true, title: app._ytPrev.title || 'YouTube'}),
-      el('div.row', {}, el('b.grow.ellipsis', {}, app._ytPrev.title), iconBtn('close', t('Cerrar'), () => { app._ytPrev = null; renderSide(app); }))));
+    // Vista previa SIN reproducción automática: se ve la portada y solo suena si le das al botón
+    const pv = app._ytPrev;
+    const screen = el('div.yt-prev-screen');
+    const poster = el('button.yt-prev-poster', {type: 'button', title: t('Reproducir la vista previa'), onclick: () => {
+      if (app.playing) app.pause();
+      screen.innerHTML = '';
+      screen.append(el('iframe', {src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(pv.id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1`, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin', title: pv.title || 'YouTube'}));
+    }}, el('img', {src: pv.thumb || yt.thumbUrl(pv.id), alt: ''}), el('span.yt-prev-play', {html: ICONS.play}));
+    screen.append(poster);
+    wrap.append(el('div.yt-prev', {}, screen,
+      el('div.row', {}, el('b.grow.ellipsis', {}, pv.title), iconBtn('close', t('Ocultar la vista previa'), () => { app._ytPrev = null; renderSide(app); }))));
   }
   wrap.append(results);
   function row(v, asMusic) {

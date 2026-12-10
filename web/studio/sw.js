@@ -1,12 +1,12 @@
 /* ZeroPlayer Studio · funciona sin conexión (guarda la app en caché; tus proyectos ya están en el dispositivo) */
-const VERSION = 'zp-studio-v1.2.0';
+const VERSION = 'zp-studio-v1.3.0';
 const SHELL = [
   './', 'carga', 'carga.js', 'css/studio.css', 'manifest.webmanifest',
   'js/main.js', 'js/app.js', 'js/util.js', 'js/i18n.js', 'js/i18n-en.js', 'js/project.js', 'js/store.js', 'js/media.js', 'js/audio.js',
   'js/render.js', 'js/timeline.js', 'js/analysis.js', 'js/analysis-worker.js', 'js/export.js', 'js/share.js', 'js/telemetry.js',
   'js/ui.js', 'js/panels.js', 'js/dialogs.js', 'js/home.js', 'js/yt.js', 'js/ytlayer.js', 'js/sync.js',
   'vendor/mp4-muxer.mjs', 'vendor/webm-muxer.mjs', 'vendor/lamejs.mjs', 'vendor/qrcode.mjs',
-  'img/zp-logo.svg', 'img/studios-h-blanco.svg', 'img/studios-h-negro.svg', 'img/icono-192.png', 'img/icono-512.png',
+  'img/zp-logo.svg', 'img/studios-h-blanco.svg', 'img/studios-h-negro.svg', 'img/studios-anim.webp', 'img/icono-192.png', 'img/icono-512.png',
   'fonts/outfit-400.woff2', 'fonts/outfit-700.woff2', 'fonts/unbounded-500.woff2',
 ];
 
