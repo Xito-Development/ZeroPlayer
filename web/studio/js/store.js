@@ -2,9 +2,10 @@
  *   projects : {id, name, updated, created, thumb, data(json del proyecto)}
  *   blobs    : archivos de medios (clave = id del medio)
  *   kv       : ajustes varios
+ *   snaps    : versiones guardadas de cada proyecto (clave «idProyecto|fecha»)
  */
 const DB_NAME = 'zeroplayer-studio';
-const DB_VER = 1;
+const DB_VER = 2;
 let dbp = null;
 
 function open() {
@@ -16,10 +17,17 @@ function open() {
       if (!db.objectStoreNames.contains('projects')) db.createObjectStore('projects', {keyPath: 'id'});
       if (!db.objectStoreNames.contains('blobs')) db.createObjectStore('blobs');
       if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if (!db.objectStoreNames.contains('snaps')) db.createObjectStore('snaps');
     };
-    r.onsuccess = () => resolve(r.result);
+    r.onsuccess = () => {
+      const db = r.result;
+      // si otra pestaña con una versión nueva necesita actualizar la base, esta la suelta (y avisa)
+      db.onversionchange = () => { db.close(); dbp = null; dispatchEvent(new Event('zp-db-upgraded')); };
+      resolve(db);
+    };
     r.onerror = () => reject(r.error || new Error('IndexedDB no disponible'));
-    r.onblocked = () => reject(new Error('IndexedDB bloqueado por otra pestaña'));
+    // otra pestaña antigua la tiene abierta: se espera a que la cierre (no se falla)
+    r.onblocked = () => dispatchEvent(new Event('zp-db-blocked'));
   });
   return dbp;
 }
@@ -58,6 +66,7 @@ export async function putProject(rec) {
 
 export async function deleteProject(id) {
   const rec = await getProject(id);
+  deleteSnaps(id).catch(() => {});
   await tx('projects', 'readwrite', s => s.delete(id));
   if (!rec) return;
   // Borra los archivos que ya no use ningún otro proyecto
@@ -87,3 +96,20 @@ export async function hasRoom(bytes) {
 export async function usage() {
   try { const e = await navigator.storage.estimate(); return {used: e.usage || 0, quota: e.quota || 0}; } catch { return {used: 0, quota: 0}; }
 }
+
+/* ---------- historial de versiones ---------- */
+const snapRange = pid => IDBKeyRange.bound(pid + '|', pid + '|\uffff');
+/** Guarda una versión del proyecto (texto JSON) y deja solo las `keep` más recientes */
+export async function addSnap(pid, json, label = '', keep = 40) {
+  const at = Date.now();
+  await tx('snaps', 'readwrite', s => s.put({pid, at, label, json, size: json.length}, pid + '|' + String(at).padStart(14, '0')));
+  const keys = await tx('snaps', 'readonly', s => s.getAllKeys(snapRange(pid)));
+  if (keys.length > keep) await tx('snaps', 'readwrite', s => { for (const k of keys.slice(0, keys.length - keep)) s.delete(k); });
+}
+/** Versiones de un proyecto, de la más nueva a la más vieja (sin el contenido) */
+export async function listSnaps(pid) {
+  const all = await tx('snaps', 'readonly', s => s.getAll(snapRange(pid)));
+  return (all || []).map(x => ({at: x.at, label: x.label, size: x.size})).reverse();
+}
+export async function getSnap(pid, at) { return tx('snaps', 'readonly', s => s.get(pid + '|' + String(at).padStart(14, '0'))); }
+export async function deleteSnaps(pid) { const keys = await tx('snaps', 'readonly', s => s.getAllKeys(snapRange(pid))); if (keys?.length) await tx('snaps', 'readwrite', s => { for (const k of keys) s.delete(k); }); }

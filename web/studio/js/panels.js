@@ -49,6 +49,8 @@ export function buildChrome(app) {
   $('#btnPrevBeat').onclick = () => app.seek(app.prevBeat());
   $('#btnNextBeat').onclick = () => app.seek(app.nextBeat());
   $('#btnLoop').onclick = () => app.toggleLoop();
+  setIcon('#btnHistory', 'history');
+  $('#btnHistory').onclick = () => dialogs.versions(app);
   setIcon('#btnBig', 'grid');
   $('#btnBig').onclick = () => app.toggleBigPreview();
   $('#btnYtHide').onclick = () => { app.prefs.ytHidden = !app.prefs.ytHidden; app.savePrefs(); refresh(app); app.previewDirty = true; toast(app.prefs.ytHidden ? t('Vídeos de YouTube ocultos (se sigue oyendo el sonido)') : t('Vídeos de YouTube visibles'), 'info', 1600); };

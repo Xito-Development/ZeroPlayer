@@ -80,7 +80,19 @@ export class App extends Emitter {
   }
 
   /* ================= proyecto ================= */
+  /** Vuelve a una versión guardada (la actual se guarda antes como versión, por si acaso) */
+  async restoreSnap(at) {
+    const sn = await store.getSnap(this.project.id, at); if (!sn) return;
+    await this.snapMaybe(t('Antes de volver a una versión'), true);
+    const data = P.normalize(JSON.parse(sn.json));
+    data.id = this.project.id; data.cloud = this.project.cloud;
+    await this.replaceProject(data);
+    this.history.reset(this.project); this.commit(t('Volver a una versión'));
+    toast(t('Proyecto devuelto a la versión de {d}', {d: new Date(at).toLocaleString()}), 'ok', 3500);
+  }
+
   async openProject(rec) {
+    this._snapAt = 0; this._snapJson = null; this._snapOpen = null;
     this.closeProjectState();
     const p = P.normalize(rec.data || rec);
     this.project = p; this.history.reset(p); this.sel.clear(); this.playhead = 0;
@@ -112,6 +124,7 @@ export class App extends Emitter {
 
   /** Sustituye el contenido del proyecto abierto (al traer cambios de la nube) */
   async replaceProject(p) {
+    if (this.project) await this.snapMaybe(p.lastBy ? t('Antes de los cambios de {d}', {d: p.lastBy}) : t('Antes de traer cambios'), true);
     const keepT = this.playhead, wasPlaying = this.playing; this.pause();
     this.comp.dispose(); this.yt.clear();
     this.project = p; this.history.reset(p); this.cleanSel();
@@ -143,8 +156,24 @@ export class App extends Emitter {
 
   async save() {
     if (!this.project) return;
-    try { await this.persist(this.project); this.setSaveState('saved'); }
+    try { await this.persist(this.project); this.setSaveState('saved'); this.snapMaybe(); }
     catch (e) { reportError(e, 'save'); this.setSaveState('error'); toast(t('No se pudo guardar: falta espacio en el dispositivo'), 'error', 6000); }
+  }
+
+  /** Versión automática cada 5 minutos de trabajo (si algo ha cambiado) */
+  async snapMaybe(label = '', force = false) {
+    const p = this.project; if (!p) return;
+    try {
+      const c = {...p}; delete c.cloud; const json = JSON.stringify(c);
+      const now = Date.now();
+      if (json === this._snapJson) return;                                   // nada nuevo desde la última versión
+      if (!this._snapAt) { this._snapAt = now; this._snapJson = json; this._snapOpen = json; if (!force) return; }   // al abrir: solo se apunta
+      // al primer cambio de verdad se guarda cómo estaba al abrirlo
+      if (this._snapOpen && json !== this._snapOpen) { const o = this._snapOpen; this._snapOpen = null; await store.addSnap(p.id, o, t('Al abrir el proyecto')); }
+      if (!force && now - this._snapAt < 300000) return;                     // como mucho una cada 5 minutos
+      this._snapAt = now; this._snapJson = json;
+      await store.addSnap(p.id, json, label);
+    } catch {}
   }
 
   setSaveState(s) { const n = $('#saveState'); if (!n) return; n.dataset.s = s; n.textContent = {saving: t('Guardando…'), saved: t('Guardado'), error: t('Sin guardar')}[s] || ''; }
@@ -821,6 +850,7 @@ export class App extends Emitter {
       const act = {
         ' ': () => this.toggle(),
         'k': () => this.toggle(),
+        'h': () => !mod && dialogs.versions(this),
         'j': () => this.seek(Math.max(0, this.playhead - 5)),
         'f': () => !mod && $('#btnFull')?.click(),
         's': () => !mod && this.splitAtPlayhead(),

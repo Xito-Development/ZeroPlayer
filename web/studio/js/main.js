@@ -4,6 +4,7 @@ import {App} from './app.js';
 import {$, sleep, reportError} from './util.js';
 import {t} from './i18n.js';
 import * as dialogs from './dialogs.js';
+import {toast} from './ui.js';
 
 tel.install();
 
@@ -35,6 +36,9 @@ async function start() {
   if (tel.consent() == null) setTimeout(() => dialogs.consent(), 500);
 }
 
+// Base local: otra pestaña de Studio (antigua) impide actualizarla, o esta pestaña se ha quedado antigua
+addEventListener('zp-db-blocked', () => toast(t('Cierra las otras pestañas de ZeroPlayer Studio para terminar de actualizar'), 'warn', 10000));
+addEventListener('zp-db-upgraded', () => toast(t('Hay una versión nueva de Studio abierta en otra pestaña: recarga esta página'), 'warn', 15000));
 // «Instalar como app» (PWA): el botón aparece en el inicio cuando el navegador lo permite
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.zpInstall = e; dispatchEvent(new Event('zp-installable')); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

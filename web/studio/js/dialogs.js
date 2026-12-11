@@ -57,7 +57,7 @@ export function shortcuts() {
     ['0 · Inicio / Fin', t('Principio / final')], ['1 … 9', t('Ir al marcador 1 … 9')], ['M', t('Añadir marcador')], ['L', t('Repetir el tramo A-B')], ['N', t('Imán (pegar a pulsos y clips)')],
     ['B', t('Metrónomo')], ['T', t('Marcar el tempo con toques')], ['+ / - / Z', t('Acercar / alejar / ajustar')], ['Ctrl + E', t('Exportar')],
     ['Alt + arrastrar', t('Mover sin imán / sin el clip enlazado')], ['Mayús + arrastrar en la regla', t('Crear bucle')], ['Ctrl + rueda', t('Zoom en la línea de tiempo')],
-    ['J', t('Atrás 5 segundos')], ['F', t('Pantalla completa')], ['[ / ]', t('Marcar A / B del tramo que se repite')], ['Q / W', t('Recortar principio / final hasta el cabezal')], ['V', t('Vista previa grande')],
+    ['J', t('Atrás 5 segundos')], ['H', t('Versiones guardadas')], ['F', t('Pantalla completa')], ['[ / ]', t('Marcar A / B del tramo que se repite')], ['Q / W', t('Recortar principio / final hasta el cabezal')], ['V', t('Vista previa grande')],
     ['Mayús + rueda · rueda sobre la regla', t('Moverse en horizontal')], ['Botón central + arrastrar', t('Moverse por la línea de tiempo')],
   ];
   modal({title: t('Atajos de teclado'), wide: true, body: el('div.keys', {}, ...rows.map(([k, d]) => el('div.krow', {}, el('kbd', {}, k), el('span', {}, d)))), actions: [{label: t('Cerrar'), primary: true}]});
@@ -134,7 +134,8 @@ export function exportDialog(app) {
         moreBtn('wave', t('Pistas por separado'), t('Cada pista de audio en un WAV (ZIP)'), () => run('stems')),
         moreBtn('camera', t('Fotograma actual'), t('Imagen PNG del cabezal'), () => run('png')),
         moreBtn('text', t('Subtítulos'), t('Los textos como archivo .srt'), () => run('srt')),
-        moreBtn('folder', t('Archivo del proyecto'), t('.zpstudio con todo, para guardar o pasar'), () => run('pack'))));
+        moreBtn('folder', t('Archivo del proyecto'), t('.zpstudio con todo, para guardar o pasar'), () => run('pack')),
+        moreBtn('youtube', t('Capítulos para YouTube'), t('Copia la lista «0:00 Canción» para la descripción'), () => copyChapters(p))));
     }
     if (st.tab !== 'more') {
       pane.append(select(t('Qué exportar'), st.range, [['all', t('Todo el proyecto') + ' · ' + fmtTime(app.duration(), 1)], ...(p.loop.on ? [['loop', t('Solo el bucle') + ' · ' + fmtTime(p.loop.b - p.loop.a, 1)]] : [])], v => { st.range = v; }));
@@ -326,6 +327,51 @@ export async function adoptProject(project, files, cloudInfo = null) {
   return p;
 }
 
+function copyChapters(p) {
+  const txt = chaptersText(p);
+  if (!txt) { toast(t('No hay canciones ni marcadores para hacer la lista'), 'info'); return; }
+  navigator.clipboard.writeText(txt).then(() => toast(t('Lista de capítulos copiada'), 'ok', 2000), () => modal({title: t('Lista de canciones / capítulos'), body: el('textarea.input', {rows: 10, value: txt, readOnly: true}), actions: [{label: t('Cerrar')}]}));
+}
+/** «0:00 Canción» por cada canción o vídeo seguido de la pista principal (o los marcadores si hay) */
+export function chaptersText(p) {
+  const fmt = x => { x = Math.max(0, Math.round(x)); const h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), s = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+  let items = p.markers.filter(m => (m.label || '').trim()).sort((a, b) => a.t - b.t).map(m => ({t: m.t, name: m.label.trim()}));
+  if (items.length < 2) {
+    const tracks = p.tracks.filter(tr => tr.kind === 'video').concat(p.tracks.filter(tr => tr.kind === 'audio'));
+    let best = [];
+    for (const tr of tracks) {
+      const cs = p.clips.filter(c => c.trackId === tr.id && (c.kind === 'video' || c.kind === 'audio')).sort((a, b) => a.start - b.start);
+      const list = [];
+      for (const c of cs) { const name = (p.media[c.mediaId]?.name || '').replace(/\.[a-z0-9]{2,4}$/i, ''); if (!list.length || list[list.length - 1].mid !== c.mediaId) list.push({t: c.start, name, mid: c.mediaId}); }
+      if (list.length > best.length) best = list;
+    }
+    items = best;
+  }
+  if (!items.length) return '';
+  items[0] = {...items[0], t: 0};   // YouTube pide que el primero empiece en 0:00
+  return items.map(x => fmt(x.t) + ' ' + x.name).join('\n');
+}
+
+/* ================= versiones guardadas ================= */
+export async function versions(app) {
+  const p = app.project; if (!p) return;
+  const list = el('div.snap-list');
+  const m = modal({title: t('Versiones guardadas'), body: el('div', {},
+    el('p.hint', {}, t('Se guarda una versión cada 5 minutos de trabajo y antes de traer cambios de otro dispositivo (las 40 últimas, solo en este dispositivo).')),
+    el('button.btn.small.ghost', {type: 'button', onclick: async () => { await app.snapMaybe(t('Guardada a mano'), true); paint(); toast(t('Versión guardada'), 'ok', 1500); }}, t('Guardar versión ahora')),
+    list), actions: [{label: t('Cerrar')}]});
+  async function paint() {
+    list.innerHTML = '';
+    const snaps = await store.listSnaps(p.id);
+    if (!snaps.length) { list.append(el('p.hint.center', {}, t('Aún no hay versiones de este proyecto.'))); return; }
+    const ago = at => { const s = (Date.now() - at) / 1000; return s < 90 ? t('hace un momento') : s < 3600 ? t('hace {n} min', {n: Math.round(s / 60)}) : s < 86400 ? t('hace {n} h', {n: Math.round(s / 3600)}) : new Date(at).toLocaleDateString(); };
+    for (const sn of snaps) list.append(el('div.snap-row', {},
+      el('div.grow', {}, el('b', {}, new Date(sn.at).toLocaleString()), el('small', {}, [ago(sn.at), sn.label].filter(Boolean).join(' · '))),
+      el('button.btn.small', {type: 'button', onclick: async () => { m.close(); await app.restoreSnap(sn.at); }}, t('Volver a esta'))));
+  }
+  paint();
+}
+
 /* ================= transición en un corte ================= */
 /** Pone la transición `type` de `d` segundos en el corte entre a (sale) y b (entra), con fundido cruzado del sonido si withAudio */
 export function applyCutTransition(P_, a, b, type, d, withAudio) {
@@ -375,7 +421,15 @@ export function cutTransition(app, a, b) {
   modal({title: t('Transición en el corte'), wide: true, body, actions: [
     {label: t('Quitar'), danger: true, onClick: () => { b.transIn = {type: 'none', dur: b.transIn?.dur || 0.5}; a.transOut = {type: 'none', dur: a.transOut?.dur || 0.5}; app.commit(t('Quitar transición')); }},
     {label: t('Cancelar')},
+    {label: t('Escuchar'), close: false, onClick: () => {
+      // aplica lo elegido y lo hace sonar desde 3 s antes del corte hasta 2 s después de la transición
+      const d = clamp(+durIn.value || 1, 0.05, 10);
+      applyCutTransition(app.project, a, b, type, d, audio.querySelector('input').checked); app.commit(t('Transición'));
+      clearTimeout(app._auditionT); app.pause(); app.seek(Math.max(0, b.start - 3)); app.play();
+      app._auditionT = setTimeout(() => { if (app.playing) app.pause(); }, (3 + d + 2) * 1000);
+    }},
     {label: t('Aplicar'), primary: true, onClick: () => {
+      clearTimeout(app._auditionT);
       const d = clamp(+durIn.value || 1, 0.05, 10);
       app._lastTransDur = d;
       applyCutTransition(app.project, a, b, type, d, audio.querySelector('input').checked);
