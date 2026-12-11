@@ -7,7 +7,7 @@
 <meta name="description" content="Controla ZeroPlayer desde el navegador del coche (Tesla), una tablet o el ordenador: escucha YouTube Music en el propio navegador o manda la música del móvil por Bluetooth. Letras sincronizadas, cola, biblioteca y temporizador. Gratis y sin anuncios.">
 <meta name="keywords" content="ZeroPlayer, web player, Tesla, navegador del coche, YouTube Music, mando a distancia, control remoto, Bluetooth, reproductor de música, letras sincronizadas">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="author" content="Xito Development">
+<meta name="author" content="firework Innovations">
 <meta name="application-name" content="ZeroPlayer Web Player">
 <link rel="canonical" href="https://zeroplayer.pages.dev/web-player/">
 <link rel="alternate" hreflang="es" href="https://zeroplayer.pages.dev/web-player/">
@@ -34,7 +34,7 @@
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"ZeroPlayer Web Player","url":"https://zeroplayer.pages.dev/web-player/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","inLanguage":["es","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Mando a distancia y reproductor web de ZeroPlayer: YouTube Music en el navegador del coche o la música del móvil por Bluetooth, con letras, cola y biblioteca.","author":{"@type":"Organization","name":"Xito Development"},"isPartOf":{"@type":"WebSite","name":"ZeroPlayer","url":"https://zeroplayer.pages.dev/"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"ZeroPlayer Web Player","url":"https://zeroplayer.pages.dev/web-player/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","inLanguage":["es","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Mando a distancia y reproductor web de ZeroPlayer: YouTube Music en el navegador del coche o la música del móvil por Bluetooth, con letras, cola y biblioteca.","author":{"@type":"Organization","name":"firework Innovations"},"isPartOf":{"@type":"WebSite","name":"ZeroPlayer","url":"https://zeroplayer.pages.dev/"}}
 </script>
 <style>
 :root{--bg:#0b0b0d;--fg:#f5f5f7;--muted:#a1a1a6;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.12);--line:rgba(255,255,255,.1);--accent:#19c37d;--accent2:#5df2b0;--r:22px}
@@ -1551,6 +1551,19 @@ function barProfile(seed, n) {
   return out;
 }
 let seaT = 0;
+/** Color CSS (#rgb, #rrggbb o rgb()) → [r, g, b]. */
+function seaRgb(c) {
+  c = (c || '').trim();
+  if (c[0] === '#') { let h = c.slice(1); if (h.length === 3) h = h.replace(/./g, x => x + x); const n = parseInt(h.slice(0, 6), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  const m = c.match(/[\d.]+/g); return m && m.length >= 3 ? [+m[0], +m[1], +m[2]] : [255, 255, 255];
+}
+/** Gira el tono de un color [r, g, b] (para las capas del Mar, a juego con el principal). */
+function seaHue([r, g, b], deg) {
+  const a = deg * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), k = v => Math.min(255, Math.max(0, v));
+  return [k((.299 + .701 * co + .168 * si) * r + (.587 - .587 * co + .330 * si) * g + (.114 - .114 * co - .497 * si) * b),
+    k((.299 - .299 * co - .328 * si) * r + (.587 + .413 * co + .035 * si) * g + (.114 - .114 * co + .292 * si) * b),
+    k((.299 - .300 * co + 1.25 * si) * r + (.587 - .588 * co - 1.05 * si) * g + (.114 + .886 * co - .203 * si) * b)];
+}
 function drawBar(f, playing, seed) {
   const cv = barCv, dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
   if (!w || !h) return;
@@ -1583,52 +1596,48 @@ function drawBar(f, playing, seed) {
     }
     barKick = k;
   } else if (st === 'sea') {
-    // Mar (2.27.2): agua de verdad. Cada ola es la suma de varias ondas de distinto tamaño y velocidad, con marejadas
-    // lentas que crecen y se calman solas, así nunca se repite; con la música se agita y en pausa se queda casi quieta
-    // (sin pararse de golpe). Junto al mango el agua sube y salpica un poco al avanzar.
-    seaT += dt * (.25 + .9 * barAmp);
-    const t = seaT, hh = sw * 2.6, u = dpr;
-    const swell = .65 + .35 * Math.sin(t * .23) * Math.sin(t * .137 + 1.3);
-    const amp = hh * (.18 + .62 * barAmp) * swell;
-    const surf = (px, sd) => {
-      const v = (px - x0) / u;
-      return Math.sin(v / 41 - t * 1.05 + sd) * .46 + Math.sin(v / 19.5 + t * 1.6 + sd * 2.3) * .24
-        + Math.sin(v / 9.7 - t * 2.4 + sd * .7) * .1 + Math.sin(v / 83 + t * .47 + sd * 1.7) * .3;
-    };
-    const near = px => { const d = (x - px) / (14 * u); return d < 0 ? 0 : Math.exp(-d * d); };
-    const water = (from, to, fill, a, sd, lift, edge) => {
-      if (to - from < 1) return null;
-      const top = mid - hh / 2 + lift, bottom = mid + hh / 2, pts = [];
-      for (let px = from; px <= to + .1; px += 1.5 * u) {
-        const y = top + a * (.5 + .5 * surf(px, sd)) - (edge ? edge * near(px) : 0);
-        pts.push([Math.min(px, to), y]);
-      }
-      g.save(); g.beginPath();
-      if (g.roundRect) g.roundRect(from, mid - hh / 2 - a - 3 * u, to - from, hh + a + 3 * u, hh / 2); else g.rect(from, mid - hh / 2 - a - 3 * u, to - from, hh + a + 3 * u);
-      g.clip(); g.beginPath(); g.moveTo(from, bottom);
-      // Curva suave entre puntos (sin picos).
-      g.lineTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); }
-      g.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
-      g.lineTo(to, bottom); g.closePath(); g.fillStyle = fill; g.fill(); g.restore();
-      return pts;
-    };
-    // Lo que falta: mar en calma, con un rizo apenas visible.
-    water(x, x1, track, amp * .22, 4.1, amp * .25, 0);
-    // Fondo: otra capa de olas que va a su aire (más lenta y hacia el otro lado).
-    g.globalAlpha = .42; water(x0, x, barCol, amp * 1.1, 2.6 + t * .05, -amp * .2, amp * .5); g.globalAlpha = 1;
-    // Delante: la ola principal, con brillo arriba y espuma en la cresta.
-    const splash = amp * (.55 + .45 * Math.sin(t * 3.1)) * barAmp;
-    const pts = water(x0, x, barCol, amp * .9, 0, amp * .15, splash);
-    if (pts && x > x0) {
-      g.save(); g.beginPath(); if (g.roundRect) g.roundRect(x0, mid - hh / 2 - amp - 3 * u, x - x0, hh + amp + 3 * u, hh / 2); else g.rect(x0, mid - hh / 2 - amp - 3 * u, x - x0, hh + amp + 3 * u); g.clip();
-      const gr = g.createLinearGradient(0, mid - hh / 2 - amp, 0, mid + hh / 2); gr.addColorStop(0, 'rgba(255,255,255,.38)'); gr.addColorStop(.5, 'rgba(255,255,255,.06)'); gr.addColorStop(1, 'rgba(0,0,0,.08)');
-      g.globalCompositeOperation = 'source-atop'; g.fillStyle = gr; g.fillRect(x0, 0, x - x0, h); g.globalCompositeOperation = 'source-over';
-      if (amp > .4) {
-        g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
-        for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); }
-        g.strokeStyle = 'rgba(255,255,255,' + (.25 + .3 * barAmp).toFixed(2) + ')'; g.lineWidth = hh * .085; g.stroke();
-      }
+    // Mar (2.28): el Mar de siempre (una franja de agua con olas que nunca se repiten, brillo arriba, espuma en la
+    // cresta y salpicadura junto al mango; lo que falta, mar en calma) con toques de One UI 7: olas gorditas en tres
+    // capas de colores a juego. En pausa todo se aplana poco a poco.
+    seaT += dt;
+    const t = seaT * Math.PI * 2 * .8, P2 = Math.PI * 2, band = sw * 1.25, bottom = mid + band / 2, A = ampMax * 2.8 * barAmp, len = x - x0;
+    const rr = (a, b, top, bot, rad) => { g.beginPath(); if (g.roundRect) g.roundRect(a, top, b - a, bot - top, rad); else g.rect(a, top, b - a, bot - top); };
+    if (x < x1) {
+      const ra = band * .12 * barAmp, calmTop = mid - band * .3;
+      g.save(); rr(x, x1, calmTop - ra - 1, mid + band * .3, band * .3); g.clip();
+      g.beginPath(); g.moveTo(x, mid + band * .3);
+      for (let px = x; px <= x1; px += 2 * dpr) g.lineTo(px, calmTop + ra * Math.sin((px - x0) / (wl * 1.6) * P2 + t * .15));
+      g.lineTo(x1, mid + band * .3); g.closePath(); g.fillStyle = track; g.fill(); g.restore();
+    }
+    if (len > 0) {
+      const fin = Math.max(1, Math.min(len * .35, wl * 2)), rgb = seaRgb(barCol), L = [[6.5, 1, 4, -95, .7], [4.6, -1, 2.1, -45, .75], [5.4, 1, 0, 0, 1]];
+      g.save(); rr(x0, x, mid - band / 2 - A * 1.6 - 2, bottom, band / 2); g.clip();
+      L.forEach(([lm, dir, sd, hue, al], n) => {
+        const front = n === L.length - 1; if (!front && A < .4) return;
+        const fout = Math.max(1, front ? Math.min(len * .25, wl * .7) : Math.min(len * .3, wl * 1.5));
+        const lw = wl * lm, br = .72 + .28 * Math.sin(t * .2 + sd), splash = front ? A * .4 * (.55 + .45 * Math.sin(t * .6)) : 0;
+        const hh = px => {
+          const q = (px - x0) / lw * P2;
+          const surf = .46 * Math.sin(q - dir * t * .25 + sd) + .24 * Math.sin(q / .47 + dir * t * .4 + sd * 2.3) + .1 * Math.sin(q / .24 - dir * t * .6 + sd * .7) + .3 * Math.sin(q / 2 + dir * t * .1 + sd * 1.7);
+          const v = Math.min(1, Math.max(0, .5 + .5 * surf / 1.1)), i = Math.min(1, Math.max(0, (px - x0) / fin)), o = Math.min(1, Math.max(0, (x - px) / fout));
+          const ein = i * i * (3 - 2 * i), d = (x - px) / (wl * .45);
+          return A * br * ein * o * o * (3 - 2 * o) * (.3 + .7 * Math.pow(v, .7)) + splash * ein * Math.exp(-d * d);
+        };
+        const tops = []; g.beginPath(); g.moveTo(x0, bottom); let px = x0;
+        let y = mid - band / 2 - hh(px); g.lineTo(px, y); tops.push(px, y);
+        while (px < x) { px = Math.min(x, px + 2 * dpr); y = mid - band / 2 - hh(px); g.lineTo(px, y); tops.push(px, y); }
+        g.lineTo(x, bottom); g.closePath();
+        const [r, gg, b] = hue ? seaHue(rgb, hue) : rgb, lr = r + (255 - r) * .4, lg = gg + (255 - gg) * .4, lb = b + (255 - b) * .4;
+        const gr = g.createLinearGradient(0, mid - band / 2 - A, 0, bottom);
+        gr.addColorStop(0, `rgba(${lr | 0},${lg | 0},${lb | 0},${al})`); gr.addColorStop(1, `rgba(${r | 0},${gg | 0},${b | 0},${al * .85})`);
+        g.fillStyle = gr; g.fill();
+        if (front) {
+          // Espuma: una línea clara en la cresta de la ola de delante.
+          g.strokeStyle = `rgba(255,255,255,${(.22 + .28 * barAmp).toFixed(2)})`; g.lineWidth = sw * .3; g.lineJoin = 'round'; g.beginPath(); g.moveTo(tops[0], tops[1]);
+          for (let k = 2; k < tops.length; k += 2) g.lineTo(tops[k], tops[k + 1]);
+          g.stroke();
+        }
+      });
       g.restore();
     }
   } else if (st === 'bars') {
@@ -1652,10 +1661,10 @@ function drawBar(f, playing, seed) {
   } else { wave(ampMax * barAmp, wl, barPhase, sw); line(bx, x1, track); }
   if (st === 'sea') {
     // Mango redondo con borde blanco (como One UI).
-    const r = (dragging ? 11 : 9) * dpr;
+    const r = (dragging ? 10 : 7.5) * dpr;
     g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.arc(x, mid + dpr, r + 1.5 * dpr, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#fff'; g.beginPath(); g.arc(x, mid, r, 0, Math.PI * 2); g.fill();
-    g.fillStyle = barCol; g.beginPath(); g.arc(x, mid, r - 2.6 * dpr, 0, Math.PI * 2); g.fill();
+    g.fillStyle = barCol; g.beginPath(); g.arc(x, mid, r - 2.2 * dpr, 0, Math.PI * 2); g.fill();
     return;
   }
   // Mango: una píldora vertical (más alta al arrastrar; late con el latido).

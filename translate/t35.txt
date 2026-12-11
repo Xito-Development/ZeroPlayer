@@ -26,3 +26,18 @@ Inicio|Home|Início|Accueil|Start|Home
 Ver todo|See all|Ver tudo|Tout voir|Alle ansehen|Vedi tutto
 Archivos|Files|Ficheiros|Fichiers|Dateien|File
 Escuchando…|Listening…|A ouvir…|Écoute…|Hört zu…|In ascolto…
+Icono de la app|App icon|Ícone da app|Icône de l'app|App-Symbol|Icona dell'app
+Cambia el icono de ZeroPlayer en la pantalla de inicio|Change ZeroPlayer's icon on your home screen|Muda o ícone do ZeroPlayer no ecrã principal|Change l'icône de ZeroPlayer sur l'écran d'accueil|Ändere das ZeroPlayer-Symbol auf dem Startbildschirm|Cambia l'icona di ZeroPlayer nella schermata Home
+Listo: el icono cambiará en unos segundos|Done: the icon will change in a few seconds|Pronto: o ícone vai mudar daqui a uns segundos|C'est fait : l'icône changera dans quelques secondes|Fertig: Das Symbol ändert sich in ein paar Sekunden|Fatto: l'icona cambierà tra qualche secondo
+Clásico|Classic|Clássico|Classique|Klassisch|Classico
+Medianoche|Midnight|Meia-noite|Minuit|Mitternacht|Mezzanotte
+Mar|Sea|Mar|Mer|Meer|Mare
+Atardecer|Sunset|Pôr do sol|Coucher de soleil|Sonnenuntergang|Tramonto
+Uva|Grape|Uva|Raisin|Traube|Uva
+Neón|Neon|Néon|Néon|Neon|Neon
+Papel|Paper|Papel|Papier|Papier|Carta
+Oro|Gold|Ouro|Or|Gold|Oro
+Arcoíris|Rainbow|Arco-íris|Arc-en-ciel|Regenbogen|Arcobaleno
+Retro|Retro|Retro|Rétro|Retro|Retrò
+Carátula al ritmo de la música|Cover moves to the beat|Capa ao ritmo da música|Pochette au rythme de la musique|Cover im Takt der Musik|Copertina a ritmo di musica
+La carátula da un saltito con cada golpe de los graves (usa el permiso de micrófono para oír lo que suena, no graba nada)|The cover gives a little hop on every bass hit (uses the microphone permission to hear what's playing, it records nothing)|A capa dá um pequeno salto a cada batida dos graves (usa a permissão do microfone para ouvir o que está a tocar, não grava nada)|La pochette fait un petit bond à chaque coup de basse (utilise l'autorisation du micro pour entendre ce qui joue, n'enregistre rien)|Das Cover hüpft bei jedem Bass-Schlag ein wenig (nutzt die Mikrofonberechtigung, um zu hören, was läuft – es wird nichts aufgenommen)|La copertina fa un saltello a ogni colpo di bassi (usa il permesso del microfono per sentire cosa suona, non registra nulla)

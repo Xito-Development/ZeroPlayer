@@ -99,6 +99,7 @@ data class AppSettings(
     val ytmHideShorts: Boolean = true,  // YouTube Music: no enseñar Shorts
     val uiDensity: Int = 1,           // tamaño de la interfaz: 0 compacta · 1 normal · 2 amplia
     val hideArt: Boolean = false,     // reproductor de música: la letra en lugar de la carátula
+    val coverBeat: Boolean = false,   // la carátula da un saltito con cada golpe de los graves
 )
 
 /** Escala de letra para cada opción de [AppSettings.fontScale]. */
@@ -199,7 +200,7 @@ object Prefs {
             ytmAutoRadio = sp.getBoolean("ytmAutoRadio", d.ytmAutoRadio), liquidGlass = sp.getBoolean("liquidGlass", d.liquidGlass), glassTilt = sp.getBoolean("glassTilt", d.glassTilt), playerBg = sp.getInt("playerBg", d.playerBg), castQuality = sp.getInt("castQuality", d.castQuality),
             lyricsStyle = sp.getInt("lyricsStyle", d.lyricsStyle), pauseOnMute = sp.getBoolean("pauseOnMute", d.pauseOnMute), resumeOnHeadphones = sp.getBoolean("resumeOnHeadphones", d.resumeOnHeadphones),
             ytmHideVideos = sp.getBoolean("ytmHideVideos", d.ytmHideVideos), ytmHideShorts = sp.getBoolean("ytmHideShorts", d.ytmHideShorts),
-            uiDensity = sp.getInt("uiDensity", d.uiDensity), hideArt = sp.getBoolean("hideArt", d.hideArt),
+            uiDensity = sp.getInt("uiDensity", d.uiDensity), hideArt = sp.getBoolean("hideArt", d.hideArt), coverBeat = sp.getBoolean("coverBeat", d.coverBeat),
         )
         introSp = context.getSharedPreferences("intro", Context.MODE_PRIVATE)
         recents.value = lines("recents")
@@ -250,7 +251,7 @@ object Prefs {
             .putBoolean("ytmAutoRadio", s.ytmAutoRadio).putBoolean("liquidGlass", s.liquidGlass).putBoolean("glassTilt", s.glassTilt).putInt("playerBg", s.playerBg).putInt("castQuality", s.castQuality)
             .putInt("lyricsStyle", s.lyricsStyle).putBoolean("pauseOnMute", s.pauseOnMute).putBoolean("resumeOnHeadphones", s.resumeOnHeadphones)
             .putBoolean("ytmHideVideos", s.ytmHideVideos).putBoolean("ytmHideShorts", s.ytmHideShorts)
-            .putInt("uiDensity", s.uiDensity).putBoolean("hideArt", s.hideArt)
+            .putInt("uiDensity", s.uiDensity).putBoolean("hideArt", s.hideArt).putBoolean("coverBeat", s.coverBeat)
             .apply()
     }
 

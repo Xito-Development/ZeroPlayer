@@ -765,6 +765,10 @@ fun SettingsScreen() {
                     Text("PixelPlayer", Modifier.pointerHoverIcon(Hand).clickable { runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI("https://github.com/PixelPlayerHQ/PixelPlayer")) } },
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                 }
+                // Marca: firework Innovations (antes Xito Development).
+                val darkBg = MaterialTheme.colorScheme.surface.red + MaterialTheme.colorScheme.surface.green + MaterialTheme.colorScheme.surface.blue < 1.5f
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(if (darkBg) "firework_logo_dark.png" else "firework_logo_light.png"), "firework Innovations",
+                    Modifier.padding(top = 12.dp).height(40.dp))
                 if (!Engine.available && Engine.initError != null) Text("VLC: " + Engine.initError, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
         }

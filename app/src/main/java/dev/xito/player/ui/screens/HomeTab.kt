@@ -80,13 +80,13 @@ fun HomeTab(
     val history by Library.history.collectAsState()
     val videos by MediaRepo.videos.collectAsState()
     val audios by MediaRepo.audios.collectAsState()
-    Prefs.resumeVersion.collectAsState().value
+    val resumeV = Prefs.resumeVersion.collectAsState().value
     val played = remember(history, videos, audios) {
         val byKey = (videos + audios).associateBy { it.key }
-        history.mapNotNull { byKey[it] }.take(12)
+        history.mapNotNull { byKey[it] }.distinctBy { it.key }.take(12)
     }
-    val newVideos = remember(videos) { videos.sortedByDescending { it.added }.take(12) }
-    val newSongs = remember(audios) { audios.sortedByDescending { it.added }.take(12) }
+    val newVideos = remember(videos) { videos.distinctBy { it.key }.sortedByDescending { it.added }.take(12) }
+    val newSongs = remember(audios) { audios.distinctBy { it.key }.sortedByDescending { it.added }.take(12) }
     var listen by remember { mutableStateOf(false) }
     if (listen) WhatsPlayingDialog { listen = false }
     var dialog by remember { mutableStateOf(false) }
@@ -102,7 +102,7 @@ fun HomeTab(
         // Lo que suena ahora (o el vídeo que dejaste a medias).
         item {
             val cur = state.current
-            val last = remember { Prefs.lastVideoInfo() }
+            val last = remember(resumeV, state.current?.key) { Prefs.lastVideoInfo() }
             when {
                 cur != null && state.audioMode -> NowCard(cur.art, cur.title, cur.artist.ifBlank { I18n.L("Sonando ahora") }, state.playing, onExpandPlayer) { Player.toggle() }
                 last != null && last.second in 0.02f..0.97f -> ContinueCard(last.first, last.second, onContinueVideo)

@@ -455,6 +455,10 @@ fun TvSettings() {
                 }
             }
             item { TvSetting(I18n.L("Código abierto (GPL-3.0)"), "github.com/Xito-Development/ZeroPlayer") {} }
+            item {
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(dev.xito.player.R.drawable.firework_logo_dark), "firework Innovations",
+                    Modifier.padding(top = 14.dp, start = 12.dp).height(48.dp))
+            }
         }
     }
     if (rename) TvRenameDialog({ rename = false }) { TvReceiver.rename(it); rename = false; tick++ }

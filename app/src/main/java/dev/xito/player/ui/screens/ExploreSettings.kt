@@ -131,6 +131,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.asImageBitmap
@@ -571,6 +572,7 @@ private fun SettingsPage(sec: Section, bottomPad: Dp, showBack: Boolean = true, 
                                 }
                             }
                         }
+                        AppIconPicker()
                         SwitchItem(I18n.L("Liquid Glass"), I18n.L("Barras y botones flotantes de cristal que dejan ver, desenfocado, lo que hay detrás"), s.liquidGlass) { v -> Prefs.update { it.copy(liquidGlass = v) } }
                         if (s.liquidGlass) SwitchItem(I18n.L("Brillo que sigue al móvil"), I18n.L("El reflejo del cristal se mueve un poco al inclinar el teléfono"), s.glassTilt) { v -> Prefs.update { it.copy(glassTilt = v) } }
                         ChoiceItem(I18n.L("Fondo del reproductor"), null, listOf(I18n.L("Degradado"), I18n.L("Carátula viva")), s.playerBg) { v -> Prefs.update { it.copy(playerBg = v) } }
@@ -649,6 +651,14 @@ private fun SettingsPage(sec: Section, bottomPad: Dp, showBack: Boolean = true, 
                         SwitchItem(I18n.L("Recordar la última cola"), I18n.L("Al abrir la app, deja lista la música donde la dejaste"), s.restoreQueue) { v -> Prefs.update { it.copy(restoreQueue = v) } }
                         SwitchItem(I18n.L("Ocultar audios cortos"), I18n.L("No muestra notas de voz ni audios de menos de 30 segundos"), s.hideShort) { v -> Prefs.update { it.copy(hideShort = v) }; scope.launch { dev.xito.player.data.MediaRepo.refresh(context) } }
                         SwitchItem(I18n.L("Letra en lugar de la carátula"), I18n.L("Oculta la carátula del reproductor de música y enseña la letra"), s.hideArt) { v -> Prefs.update { it.copy(hideArt = v) } }
+                        run {
+                            val ctx = androidx.compose.ui.platform.LocalContext.current
+                            val mic = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok -> if (ok) Prefs.update { it.copy(coverBeat = true) } }
+                            SwitchItem(I18n.L("Carátula al ritmo de la música"), I18n.L("La carátula da un saltito con cada golpe de los graves (usa el permiso de micrófono para oír lo que suena, no graba nada)"), s.coverBeat) { v ->
+                                if (v && androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) mic.launch(android.Manifest.permission.RECORD_AUDIO)
+                                else Prefs.update { it.copy(coverBeat = v) }
+                            }
+                        }
                         SwitchItem(I18n.L("Pausar al silenciar"), I18n.L("Si bajas el volumen del todo se pausa, y al subirlo sigue"), s.pauseOnMute) { v -> Prefs.update { it.copy(pauseOnMute = v) } }
                         SwitchItem(I18n.L("Seguir al conectar los auriculares"), I18n.L("Si se pausó al quitarlos, vuelve a sonar al conectarlos (cable o Bluetooth)"), s.resumeOnHeadphones) { v -> Prefs.update { it.copy(resumeOnHeadphones = v) } }
                         SwitchItem(I18n.L("Ocultar vídeos en YouTube Music"), I18n.L("En el inicio, Explorar y la búsqueda solo salen canciones"), s.ytmHideVideos) { v -> Prefs.update { it.copy(ytmHideVideos = v) } }
@@ -820,7 +830,10 @@ private fun SettingsPage(sec: Section, bottomPad: Dp, showBack: Boolean = true, 
                             if (taps >= 7 && Prefs.getString("hidden") != "1") { Prefs.putString("hidden", "1"); Player.notices.tryEmit(I18n.L("Funciones ocultas desbloqueadas")) }
                         }) {
                             Text(I18n.L("ZeroPlayer {0}", BuildConfig.VERSION_NAME), style = MaterialTheme.typography.titleMedium)
-                            Text(I18n.L("Xito Development"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            // Marca: firework Innovations (antes Xito Development).
+                            val darkBg = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+                            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(if (darkBg) dev.xito.player.R.drawable.firework_logo_dark else dev.xito.player.R.drawable.firework_logo_light),
+                                "firework Innovations", Modifier.padding(top = 8.dp).height(44.dp))
                         }
                         GroupItem {
                             Text(I18n.L("Motor de reproducción"), style = MaterialTheme.typography.titleSmall)
@@ -1527,3 +1540,39 @@ private fun DiscordTokenDialog(onToken: (String) -> Unit, onDismiss: () -> Unit)
     )
 }
 
+
+/** Elegir el icono de la app en el inicio (Clásico, Mar, Neón…). */
+@Composable
+private fun AppIconPicker() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var cur by remember { mutableStateOf(dev.xito.player.data.AppIcons.current(ctx)) }
+    GroupItem(modifier = Modifier.settingFocus("Icono de la app")) {
+        Text(I18n.L("Icono de la app"), style = MaterialTheme.typography.titleSmall)
+        Text(I18n.L("Cambia el icono de ZeroPlayer en la pantalla de inicio"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Gap(12.dp)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            dev.xito.player.data.AppIcons.all.forEach { v ->
+                val sel = v.id == cur
+                val img = remember(v.id) {
+                    runCatching { androidx.core.content.ContextCompat.getDrawable(ctx, v.icon)?.let { d ->
+                        val b = android.graphics.Bitmap.createBitmap(168, 168, android.graphics.Bitmap.Config.ARGB_8888)
+                        val c = android.graphics.Canvas(b); d.setBounds(0, 0, 168, 168); d.draw(c); b.asImageBitmap()
+                    } }.getOrNull()
+                }
+                val ring by androidx.compose.animation.animateColorAsState(if (sel) MaterialTheme.colorScheme.primary else Color.Transparent, label = "iconRing")
+                Column(Modifier.width(72.dp).clip(RoundedCornerShape(18.dp)).clickable {
+                    if (!sel && dev.xito.player.data.AppIcons.set(ctx, v.id)) {
+                        cur = v.id
+                        android.widget.Toast.makeText(ctx, I18n.L("Listo: el icono cambiará en unos segundos"), android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(62.dp).border(3.dp, ring, CircleShape).padding(5.dp), contentAlignment = Alignment.Center) {
+                        img?.let { androidx.compose.foundation.Image(it, v.name, Modifier.fillMaxSize().clip(CircleShape)) }
+                    }
+                    Text(I18n.L(v.name), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.labelMedium, maxLines = 1,
+                        color = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                }
+            }
+        }
+    }
+}

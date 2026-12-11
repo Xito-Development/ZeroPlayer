@@ -1,5 +1,43 @@
 [
  {
+  "version": "2.29.0",
+  "date": "2026-12-11",
+  "title": {
+   "es": "Nuevo «Mar», iconos a elegir y carátula al ritmo en el móvil",
+   "en": "New “Sea” bar, choose your app icon and a cover that moves to the beat on phones"
+  },
+  "items": [
+   {
+    "es": "Barra «Mar» renovada en el móvil, la tele, Windows y el Web Player: franja de agua con olas que nunca se repiten, espuma y salpicadura, y detrás olas gorditas de colores como en One UI 7. En pausa se calma.",
+    "en": "Renewed “Sea” bar on phone, TV, Windows and the Web Player: a band of water with never-repeating waves, foam and splash, plus chunky One UI 7-style coloured waves behind. It calms down when paused."
+   },
+   {
+    "es": "La tele usa ahora la barra «Mar» en el reproductor.",
+    "en": "The TV player now uses the “Sea” bar."
+   },
+   {
+    "es": "Android: 10 iconos para elegir (Clásico, Medianoche, Mar, Atardecer, Uva, Neón, Papel, Oro, Arcoíris y Retro) en Ajustes › Apariencia › Icono de la app.",
+    "en": "Android: 10 app icons to choose from (Classic, Midnight, Sea, Sunset, Grape, Neon, Paper, Gold, Rainbow and Retro) in Settings › Appearance › App icon."
+   },
+   {
+    "es": "Android: la carátula puede dar un saltito con cada golpe de los graves, como en la tele (Ajustes › Reproductor de música).",
+    "en": "Android: the cover can hop on every bass hit, like on TV (Settings › Music player)."
+   },
+   {
+    "es": "Nueva marca: ZeroPlayer es de firework Innovations (antes Xito Development).",
+    "en": "New brand: ZeroPlayer is made by firework Innovations (formerly Xito Development)."
+   },
+   {
+    "es": "Inicio: «Seguir viendo» se actualiza al terminar un vídeo y se evita un posible cierre con archivos repetidos.",
+    "en": "Home: “Continue watching” updates after a video, and a possible crash with duplicate files is fixed."
+   },
+   {
+    "es": "Aviso: al actualizar, en algunos móviles el icono de ZeroPlayer puede desaparecer una vez de la pantalla de inicio; vuelve a ponerlo desde el cajón de apps.",
+    "en": "Note: after updating, on some phones the ZeroPlayer icon may disappear once from the home screen; add it again from the app drawer."
+   }
+  ]
+ },
+ {
   "version": "2.28.1",
   "date": "2026-12-09",
   "title": {

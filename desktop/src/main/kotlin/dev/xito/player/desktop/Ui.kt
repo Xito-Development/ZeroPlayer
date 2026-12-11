@@ -251,32 +251,76 @@ private fun simKick(phase: Float): Pair<Float, Float> {
 
 private fun lerpWhite(c: Color, t: Float) = Color(c.red + (1f - c.red) * t, c.green + (1f - c.green) * t, c.blue + (1f - c.blue) * t, c.alpha)
 
-/** Mar (estilo One UI): agua con dos capas de olas en lo reproducido; lo que falta, mar en calma. */
-fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSea(ax: Float, bx: Float, mid: Float, h: Float, color: Color, track: Color, amp: Float, wl: Float, phase: Float) {
-    val w = size.width
-    fun water(from: Float, to: Float, c: Color, a: Float, l: Float, ph: Float, lift: Float, brush: androidx.compose.ui.graphics.Brush? = null) {
-        if (to - from < 1f) return
-        val top = mid - h / 2 + lift; val bottom = mid + h / 2
-        val path = Path(); path.moveTo(from, bottom)
-        var x = from
-        while (x <= to) { path.lineTo(x, top + a * (0.5f + 0.5f * sin(x / l * 2 * PI.toFloat() - ph))); x += 2f }
-        path.lineTo(to, top + a * (0.5f + 0.5f * sin(to / l * 2 * PI.toFloat() - ph))); path.lineTo(to, bottom); path.close()
-        val clip = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(from, mid - h / 2 - a, to, bottom, androidx.compose.ui.geometry.CornerRadius(h / 2))) }
-        clipPath(clip) {
-            if (brush != null) drawPath(path, brush) else drawPath(path, c)
-            // Espuma: línea clara en la cresta de la ola de delante.
-            if (brush != null && a > 0.5f) {
-                val crest = Path(); var cx = from
-                crest.moveTo(cx, top + a * (0.5f + 0.5f * sin(cx / l * 2 * PI.toFloat() - ph)))
-                while (cx <= to) { crest.lineTo(cx, top + a * (0.5f + 0.5f * sin(cx / l * 2 * PI.toFloat() - ph))); cx += 2f }
-                drawPath(crest, Color.White.copy(alpha = 0.45f), style = Stroke(h * 0.09f, cap = StrokeCap.Round))
+private fun hueShift(c: Color, deg: Float): Color {
+    val r = Math.toRadians(deg.toDouble()); val co = kotlin.math.cos(r).toFloat(); val si = kotlin.math.sin(r).toFloat()
+    val nr = (0.299f + 0.701f * co + 0.168f * si) * c.red + (0.587f - 0.587f * co + 0.330f * si) * c.green + (0.114f - 0.114f * co - 0.497f * si) * c.blue
+    val ng = (0.299f - 0.299f * co - 0.328f * si) * c.red + (0.587f + 0.413f * co + 0.035f * si) * c.green + (0.114f - 0.114f * co + 0.292f * si) * c.blue
+    val nb = (0.299f - 0.300f * co + 1.250f * si) * c.red + (0.587f - 0.588f * co - 1.050f * si) * c.green + (0.114f + 0.886f * co - 0.203f * si) * c.blue
+    return Color(nr.coerceIn(0f, 1f), ng.coerceIn(0f, 1f), nb.coerceIn(0f, 1f), c.alpha)
+}
+
+/**
+ * Mar (2.28): el Mar de siempre (franja de agua con olas que nunca se repiten, brillo, espuma, salpicadura y mar en
+ * calma en lo que falta) con olas gorditas en tres capas de colores a juego, como One UI 7. Velocidades en múltiplos de 1/20 de la fase: sin saltos.
+ */
+fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSea(ax: Float, bx: Float, cy: Float, stroke: Float, active: Color, inactive: Color, amp: Float, ampMax: Float, wl: Float, phase: Float) {
+    val x0 = 0f; val x1 = size.width; val TWO_PI = 2 * PI.toFloat()
+    val band = stroke * 1.25f
+    val bottom = cy + band / 2
+    // Lo que falta: mar en calma, una franja baja con un rizo apenas visible.
+    if (bx < x1) {
+        val ra = band * 0.12f * amp
+        val p = Path(); var px = bx
+        val calmTop = cy - band * 0.3f
+        p.moveTo(px, cy + band * 0.3f)
+        while (px <= x1) { p.lineTo(px, calmTop + ra * sin((px - x0) / (wl * 1.6f) * TWO_PI + phase * 0.15f)); px += 2f }
+        p.lineTo(x1, cy + band * 0.3f); p.close()
+        clipPath(Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(bx, calmTop - ra - 1f, x1, cy + band * 0.3f, androidx.compose.ui.geometry.CornerRadius(band * 0.3f))) }) { drawPath(p, inactive) }
+    }
+    if (ax <= x0) return
+    val len = ax - x0
+    val a = ampMax * 2.8f * amp
+    val fin = kotlin.math.min(len * 0.35f, wl * 2f).coerceAtLeast(1f)
+    // (largo de ola, sentido, desfase, giro de color, opacidad); la última es la ola de delante.
+    val layers = listOf(
+        floatArrayOf(6.5f, 1f, 4.0f, -95f, 0.7f),
+        floatArrayOf(4.6f, -1f, 2.1f, -45f, 0.75f),
+        floatArrayOf(5.4f, 1f, 0f, 0f, 1f),
+    )
+    val clip = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(x0, cy - band / 2 - a * 1.6f - 2f, ax, bottom, androidx.compose.ui.geometry.CornerRadius(band / 2))) }
+    clipPath(clip) {
+        for ((n, l) in layers.withIndex()) {
+            val front = n == layers.lastIndex
+            if (!front && a < 0.4f) continue
+            val fout = (if (front) kotlin.math.min(len * 0.25f, wl * 0.7f) else kotlin.math.min(len * 0.3f, wl * 1.5f)).coerceAtLeast(1f)
+            val lw = wl * l[0]; val dir = l[1]; val sd = l[2]
+            val breath = 0.72f + 0.28f * sin(phase * 0.2f + sd)
+            // Junto al mango el agua sube y salpica un poco al avanzar.
+            val splash = if (front) a * 0.4f * (0.55f + 0.45f * sin(phase * 0.6f)) else 0f
+            fun h(px: Float): Float {
+                val q = (px - x0) / lw * TWO_PI
+                // Cada ola es la suma de varias de distinto tamaño y velocidad: nunca se repite.
+                val surf = 0.46f * sin(q - dir * phase * 0.25f + sd) + 0.24f * sin(q / 0.47f + dir * phase * 0.4f + sd * 2.3f) +
+                    0.1f * sin(q / 0.24f - dir * phase * 0.6f + sd * 0.7f) + 0.3f * sin(q / 2f + dir * phase * 0.1f + sd * 1.7f)
+                val v = (0.5f + 0.5f * surf / 1.1f).coerceIn(0f, 1f)
+                val i = ((px - x0) / fin).coerceIn(0f, 1f); val o = ((ax - px) / fout).coerceIn(0f, 1f)
+                val ein = i * i * (3 - 2 * i)
+                val d = (ax - px) / (wl * 0.45f)
+                return a * breath * ein * (o * o * (3 - 2 * o)) * (0.3f + 0.7f * Math.pow(v.toDouble(), 0.7).toFloat()) + splash * ein * kotlin.math.exp(-d * d)
             }
+            val top = Path(); val path = Path()
+            var px = x0
+            path.moveTo(px, bottom)
+            val y0 = cy - band / 2 - h(px); path.lineTo(px, y0); top.moveTo(px, y0)
+            while (px < ax) { px = kotlin.math.min(ax, px + 2f); val y = cy - band / 2 - h(px); path.lineTo(px, y); top.lineTo(px, y) }
+            path.lineTo(ax, bottom); path.close()
+            val c = if (l[3] == 0f) active else hueShift(active, l[3])
+            // Brillo arriba, como el agua de antes.
+            drawPath(path, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(lerpWhite(c, 0.4f).copy(alpha = l[4]), c.copy(alpha = l[4] * 0.85f)), startY = cy - band / 2 - a, endY = bottom))
+            // Espuma: una línea clara en la cresta de la ola de delante.
+            if (front) drawPath(top, Color.White.copy(alpha = 0.22f + 0.28f * amp), style = Stroke(stroke * 0.3f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         }
     }
-    val a = h * 0.75f * amp
-    water(bx, w, track, a * 0.35f, wl * 1.4f, phase * 0.5f, a * 0.2f)
-    water(0f, ax, color.copy(alpha = 0.45f), a, wl * 1.35f, -phase * 0.75f + 1.9f, -a * 0.15f)
-    water(0f, ax, color, a * 0.85f, wl, phase, a * 0.25f, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(lerpWhite(color, 0.35f), color), startY = mid - h / 2 - a, endY = mid + h / 2))
 }
 
 private fun barProfile(seed: Int, n: Int): FloatArray {
@@ -312,7 +356,7 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSeekTrack(style: Int, a
                 drawCircle(color.copy(alpha = 0.55f * (1f - t) * (1f - t)), sw * 0.9f + sw * 4.6f * (1f - (1f - t) * (1f - t)), Offset(ax, mid), style = Stroke(2.dp.toPx() * (1f - t * 0.6f)))
             }
         }
-        6 -> drawSea(ax, bx, mid, sw * 2.6f, color, track, amp, wl * 1.7f, phase)
+        6 -> drawSea(ax, bx, mid, sw, color, track, amp, ampMax, wl * 1.25f, phase)
         3 -> {
             val bw = sw * 0.7f; val step = bw + sw * 0.75f
             val n = (w / step).toInt().coerceAtLeast(2); val prof = barProfile(seed, n); val maxH = ampMax * 3.4f

@@ -19,6 +19,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -159,3 +166,37 @@ fun PlayingBars(playing: Boolean, modifier: Modifier = Modifier, color: Color = 
         }
     }
 }
+
+/**
+ * Cuánto crece la carátula ahora mismo (1 = nada): da un pequeño salto con cada golpe de los graves.
+ * Escucha el sonido que sale de ZeroPlayer (Android pide el permiso de micrófono para eso, aunque no graba nada).
+ */
+@androidx.compose.runtime.Composable
+fun rememberBeat(enabled: Boolean): Float {
+    val scale = remember { Animatable(1f) }
+    if (enabled) {
+        DisposableEffect(Unit) { AudioViz.acquire(); onDispose { AudioViz.release() } }
+        LaunchedEffect(Unit) {
+            var avg = 0f
+            var last = 0L
+            AudioViz.bands.collect { b ->
+                if (!Player.state.value.playing || b.size < 8) return@collect
+                var bass = 0f
+                for (i in 0 until 8) bass += b[i]
+                bass /= 8f
+                val now = android.os.SystemClock.uptimeMillis()
+                if (bass > 0.28f && bass > avg * 1.16f && now - last > 260) {
+                    last = now
+                    val kick = ((bass - avg).coerceIn(0.03f, 0.25f) * 0.35f).coerceIn(0.025f, 0.075f)
+                    launch {
+                        scale.animateTo(1f + kick, tween(70, easing = FastOutSlowInEasing))
+                        scale.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow))
+                    }
+                }
+                avg = avg * 0.92f + bass * 0.08f
+            }
+        }
+    } else LaunchedEffect(Unit) { scale.snapTo(1f) }
+    return scale.value
+}
+

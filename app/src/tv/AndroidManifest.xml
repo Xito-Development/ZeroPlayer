@@ -27,6 +27,16 @@
         <activity android:name=".MainActivity" tools:node="merge">
             <intent-filter tools:node="removeAll" />
         </activity>
+        <activity-alias android:name=".IconClasico" tools:node="remove" />
+        <activity-alias android:name=".IconMedianoche" tools:node="remove" />
+        <activity-alias android:name=".IconMar" tools:node="remove" />
+        <activity-alias android:name=".IconAtardecer" tools:node="remove" />
+        <activity-alias android:name=".IconUva" tools:node="remove" />
+        <activity-alias android:name=".IconNeon" tools:node="remove" />
+        <activity-alias android:name=".IconPapel" tools:node="remove" />
+        <activity-alias android:name=".IconOro" tools:node="remove" />
+        <activity-alias android:name=".IconArcoiris" tools:node="remove" />
+        <activity-alias android:name=".IconRetro" tools:node="remove" />
         <activity-alias android:name=".PlayShared" tools:node="remove" />
         <activity-alias android:name=".SendFiles" tools:node="remove" />
         <service android:name=".features.RecognizeTile" tools:node="remove" />

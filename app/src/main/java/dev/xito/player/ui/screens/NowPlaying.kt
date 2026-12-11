@@ -347,9 +347,11 @@ private fun FullPlayer(state: Player.State, current: MediaEntry, wavy: Boolean, 
                     else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         Box(Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
                             AnimatedContent(current, transitionSpec = { fadeIn(tween(350)) togetherWith fadeOut(tween(350)) }, contentKey = { it.key }, label = "art") { e ->
+                                // Carátula al ritmo (opcional): un saltito con cada golpe de los graves.
+                                val beat = dev.xito.player.features.rememberBeat(settings.coverBeat && micGranted && state.playing)
                                 Artwork(
                                     e.art,
-                                    Modifier.aspectRatio(1f).graphicsLayer { scaleX = artScale; scaleY = artScale },
+                                    Modifier.aspectRatio(1f).graphicsLayer { scaleX = artScale * beat; scaleY = artScale * beat },
                                     RoundedCornerShape(artCorner.dp), iconSize = 96.dp,
                                     container = MaterialTheme.colorScheme.primaryContainer,
                                 )

@@ -24,6 +24,10 @@ def blocks():
             if fn:
                 f = re.search(r'private fun ' + fn.group(1) + r'\(.*?\n}\n', s, re.S)
                 body = f.group(0) if f else ''
+        # Selectores en su propia función (p. ej. AppIconPicker()): se mira también dentro.
+        for fn in set(re.findall(r'\b(\w+Picker)\(\)', body)):
+            f = re.search(r'private fun ' + fn + r'\(.*?\n}\n', s, re.S)
+            if f: body += f.group(0)
         for sec in secs: yield sec, body
 
 pat = re.compile(r'(SwitchItem|ChoiceItem|StepItem)\(\s*(?:I18n\.L\()?"((?:[^"\\]|\\.)+)"\)?\s*,\s*(?:(?:if \([^)]*\) )?(?:I18n\.L\()?"((?:[^"\\]|\\.)*)")?')

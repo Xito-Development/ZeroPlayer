@@ -1,5 +1,6 @@
 package dev.xito.player.tv
 
+import dev.xito.player.features.rememberBeat
 import androidx.compose.ui.graphics.graphicsLayer
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
@@ -216,9 +217,9 @@ fun TvPlayer(onClose: () -> Unit) {
                 }
                 if (!cur.live && state.duration > 0) {
                     val shown = if (seekPreview >= 0) seekPreview else position
-                    Box(Modifier.padding(top = 20.dp).fillMaxWidth().height(6.dp).clip(CircleShape).background(Color(0x44FFFFFF))) {
-                        Box(Modifier.fillMaxHeight().fillMaxWidth((shown / state.duration.toFloat()).coerceIn(0f, 1f)).background(TvGreen))
-                    }
+                    // Barra «Mar» (como la de la notificación de One UI): ola mientras suena, lisa en pausa.
+                    dev.xito.player.ui.components.SeaBar((shown / state.duration.toFloat()).coerceIn(0f, 1f), state.playing && seekPreview < 0,
+                        Modifier.padding(top = 12.dp), color = TvGreen, track = Color(0x44FFFFFF), stroke = 6.dp)
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                         Text(formatTime(shown), color = Color.White, style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.weight(1f))

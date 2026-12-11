@@ -5,7 +5,7 @@
 ; GitHub Actions lo compila con:  ISCC /DMyAppVersion=1.5.0 /DSourceDir=<carpeta de la app> ZeroPlayer.iss
 
 #ifndef MyAppVersion
-  #define MyAppVersion "2.28.0"
+  #define MyAppVersion "2.29.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\build\compose\binaries\main\app\ZeroPlayer"
@@ -18,13 +18,13 @@ AppId={{6F1C2B9E-6C0A-4F63-9F4E-2D6F2F0A7C11}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
-AppPublisher=Xito Development
+AppPublisher=firework Innovations
 AppPublisherURL=https://github.com/Xito-Development/ZeroPlayer
 AppSupportURL=https://github.com/Xito-Development/ZeroPlayer/issues
 VersionInfoVersion={#MyAppVersion}
 VersionInfoDescription={#MyAppName} Setup
-VersionInfoCompany=Xito Development
-VersionInfoCopyright=© Xito Development
+VersionInfoCompany=firework Innovations
+VersionInfoCopyright=© firework Innovations
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 ; Firma digital "Xito Development" del instalador y del desinstalador (GitHub Actions pasa /DSignIt=1 y /Szp=…).
